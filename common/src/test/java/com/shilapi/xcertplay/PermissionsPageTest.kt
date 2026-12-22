@@ -210,6 +210,43 @@ class PermissionsPageTest {
         }
     }
 
+    // Before Android 10 an app may open itself from the background, so opening after the car starts needs no grant.
+    @Test
+    @Config(sdk = [28], shadows = [AdbAccessProbe::class])
+    fun openingAfterTheCarStartsNeedsNoOverlayGrantOnOlderAndroid() {
+        ShadowSettings.setCanDrawOverlays(false)
+        AirPlayPersistence.saveAutoStartOnBoot(context, true)
+        val screen = openSettings()
+        openPermissionsCategory(screen)
+        val overlay = screen.getString(R.string.settings_permission_overlay_missing)
+        assertEquals(DiPlayPalette.DARK.secondaryText, texts(screen).single { it.text == overlay }.currentTextColor)
+    }
+
+    // The floating map warns about Usage Access only while it is told to hide outside the home screen.
+    @Test fun usageAccessIsNoWarningForAMapThatStaysOnEveryScreen() {
+        shadowOf(context.getSystemService(android.app.AppOpsManager::class.java)).setMode(
+            android.app.AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), context.packageName,
+            android.app.AppOpsManager.MODE_IGNORED)
+        AirPlayPersistence.saveCenterMapOverlay(context, true)
+        val screen = openSettings()
+        for (hides in listOf(true, false)) {
+            AirPlayPersistence.saveCenterMapAutoHide(context, hides)
+            openPermissionsCategory(screen)
+            val usage = screen.getString(R.string.center_map_auto_hide_needed)
+            assertEquals(if (hides) DiPlayPalette.DARK.warning else DiPlayPalette.DARK.secondaryText,
+                texts(screen).single { it.text == usage }.currentTextColor)
+        }
+    }
+
+    /** Renders the Permissions page and waits for its ADB worker, so the settled page is what is read. */
+    private fun openPermissionsCategory(screen: DiPlayActivity) {
+        AdbAccessProbe.entered = CountDownLatch(1)
+        openCategory(screen, SettingsCategory.PERMISSIONS)
+        assertTrue(AdbAccessProbe.entered.await(10, TimeUnit.SECONDS))
+        AdbAccessProbe.joinPermissionsChecks()
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
     // The cards that ran the ADB grant themselves now lead to the one page that does.
     @Test fun connectionLinksToThePermissionsPage() {
         val screen = openSettings()
