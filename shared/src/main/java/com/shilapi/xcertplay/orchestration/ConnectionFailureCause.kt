@@ -15,6 +15,9 @@ enum class ConnectionFailureCause {
      * to enter it in "Hotspot interface (optional)".
      */
     HOTSPOT_INTERFACE_REQUIRED,
+
+    /** The shared Wi-Fi has no password saved, or is open; iPhones never use it for CarPlay (#1232). */
+    EXISTING_WIFI_NEEDS_PASSWORD,
 }
 
 /** Unlike a [com.shilapi.xcertplay.network.WirelessStartupException], it changes what the screen says, not the retries. */

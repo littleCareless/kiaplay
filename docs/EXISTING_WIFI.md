@@ -14,9 +14,9 @@ an iPhone told to use an open network never opens the CarPlay connection:
 every attempt ended in the first-TCP timeout with the iPhone already joined,
 while the same router on WPA2-Personal connected within seconds. So do not
 leave the password empty expecting an open network to work; put a WPA2
-password on the router/hotspot instead. This build does not yet stop an
-open-network attempt early with that reason, so an open network currently
-presents as a connection timeout.
+password on the router/hotspot instead. KiaPlay stops the attempt early
+with that reason — an empty saved password, or a network Android reports
+as open — instead of retrying into a connection timeout.
 
 Use WPA2-Personal or WPA2/WPA3 mixed mode. WPA3-only, enterprise authentication and
 captive portals are outside this mode’s current scope. Both clients must be able to
