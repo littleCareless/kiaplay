@@ -806,7 +806,7 @@
     <string name="settings_speech_without_low_rates">Voz de navegación más clara por USB (experimental)</string>
     <string name="settings_speech_without_low_rates_description">Por USB, el iPhone puede enviar las indicaciones de navegación y las respuestas habladas de Siri con calidad telefónica de 8 kHz. Esta opción deja de ofrecer 8 y 16 kHz para ese audio y el iPhone elige una frecuencia mayor. Si las indicaciones dejan de oírse, desactívala. Reconecta CarPlay.</string>
     <string name="settings_call_at_call_rate">Llamadas a su propia frecuencia (experimental)</string>
-    <string name="settings_call_at_call_rate_description">Ofrece las llamadas como PCM a su propia frecuencia (8, 16, 24 o 32 kHz) en lugar de Opus a 48 kHz, como el receptor CarPlay original. Se aplica en la próxima conexión. Si una llamada no tiene sonido, desactívalo.</string>
+    <string name="settings_call_at_call_rate_description">Ofrece las llamadas como PCM a su propia frecuencia (8, 16, 24 o 32 kHz) en lugar de Opus a 48 kHz, como el receptor CarPlay original. Solo con cable USB: por Wi-Fi el iPhone se quedaba entonces con todo el sonido de CarPlay, así que la conexión inalámbrica ofrece los formatos habituales. Se aplica en la próxima conexión. Si una llamada no tiene sonido, desactívalo.</string>
     <string name="bluetooth_connections_not_real">El Bluetooth de Android de esta unidad principal indica una conexión, pero nada llega al iPhone: incluso la conexión a un servicio que no existe tiene éxito. Aquí el Bluetooth lo gestiona un módulo propio del fabricante que las apps no pueden usar, por lo que CarPlay inalámbrico no puede funcionar en esta unidad principal. Prueba una conexión USB.</string>
     <string name="bluetooth_cannot_open_connections">El Bluetooth de Android de esta unidad principal no puede abrir conexiones para las apps: al firmware le falta la parte por la que se conectan las apps. Las llamadas y la música por el Bluetooth del coche no se ven afectadas, pero CarPlay inalámbrico no puede funcionar en esta unidad principal. Prueba una conexión USB.</string>
     <string name="bluetooth_will_not_stay_on_hint">Si el Bluetooth no se queda activado ahí, esta unidad principal reserva el Bluetooth para sus propias llamadas y música, y las apps no pueden usarlo. En ese caso CarPlay inalámbrico no puede funcionar: usa un cable USB.</string>
@@ -908,4 +908,24 @@
     <string name="settings_permission_open">Abrir Permisos</string>
     <string name="settings_weak_device_mode">Modo de unidad principal débil (experimental)</string>
     <string name="settings_weak_device_mode_description">Un interruptor para unidades principales lentas: baja la Resolución al 75 % si es mayor, usa la Salida de vídeo directa y pone el Búfer de música (inalámbrico) en su valor más estable, así la música empieza y se pausa más tarde. Mientras está activado, los ajustes de imagen no se aplican. Al desactivarlo se deshacen los cambios realizados en esos ajustes mientras estaba activado. Se aplica en la próxima conexión de CarPlay.</string>
+    <string name="settings_wifi_channel_scan">Exploración de canales Wi-Fi</string>
+    <string name="settings_wifi_channel_scan_description">Explora el Wi-Fi de 2,4 GHz y recomienda el canal más libre entre 1, 6 y 11 para Wi-Fi Direct. Solo se cuentan las redes de los canales 1, 6 y 11 exactamente.</string>
+    <string name="settings_wifi_channel_scan_button">Explorar canales Wi-Fi</string>
+    <string name="settings_wifi_channel_scan_scanning">Buscando redes Wi-Fi…</string>
+    <string name="settings_wifi_channel_scan_empty">No se encontraron redes en los canales 1, 6 ni 11. Solo se cuentan las redes que están exactamente en esos canales.</string>
+    <string name="settings_wifi_channel_scan_channel">Canal %1$d: %2$d redes, señal más fuerte %3$d dBm</string>
+    <string name="settings_wifi_channel_scan_channel_empty">Canal %1$d: sin redes</string>
+    <string name="settings_wifi_channel_scan_recommend">Canal recomendado: %1$d</string>
+    <string name="settings_wifi_channel_scan_apply">Usar el canal %1$d</string>
+    <string name="settings_wifi_channel_scan_needs_location">Activa la ubicación y concede el permiso de ubicación precisa para explorar redes Wi-Fi.</string>
+    <string name="settings_wifi_channel_scan_failed">La exploración Wi-Fi falló. Inténtalo de nuevo en un momento.</string>
+    <string name="settings_wifi_channel_scan_wifi_off">Enciende el Wi-Fi del coche para explorar redes.</string>
+    <string name="settings_wifi_channel_scan_band_change">Tu elección actual es %1$s. Usar el canal %2$d cambiará Wi-Fi Direct a 2,4 GHz.</string>
+    <string name="settings_wifi_channel_scan_session_running">La exploración no está disponible mientras CarPlay está conectado.</string>
+    <string name="settings_bluetooth_auto_on">Activar el Bluetooth automáticamente</string>
+    <string name="settings_bluetooth_auto_on_description">Para unidades principales que apagan el Bluetooth de Android mientras el coche está en reposo. Si el Bluetooth está apagado al abrir KiaPlay o al iniciar CarPlay inalámbrico, KiaPlay lo activa. Si apagas el Bluetooth mientras KiaPlay está en marcha, sigue apagado hasta que el coche salga del reposo o KiaPlay se reinicie. En Android 13 y versiones posteriores se necesita ADB.</string>
+    <string name="settings_call_media_output">Llamadas por la salida multimedia (experimental)</string>
+    <string name="settings_call_media_output_description">Para una unidad principal en la que la música suena pero las llamadas de CarPlay no: reproduce las llamadas como la música, sin el modo de llamada de Android, y graba con el micrófono normal. La cancelación de eco y la reducción de ruido de Android para llamadas no se ejecutan; si la otra persona oye eco, activa la cancelación de eco en llamadas. La llamada sigue el volumen multimedia. No tiene efecto mientras «Audio telefónico del coche en llamadas de CarPlay» está activado. Déjalo desactivado si las llamadas ya tienen sonido. Se aplica desde la próxima llamada.</string>
+    <string name="settings_call_attenuation">Nivel de voz en llamadas</string>
+    <string name="settings_call_attenuation_description">Baja la voz de quien llama en las llamadas de CarPlay sin cambiar el volumen de llamadas del coche. Se aplica al instante, sea cual sea la salida que use la llamada. Déjalo en 0 dB salvo que tus llamadas suenen con ruido o poco claras.</string>
 </resources>

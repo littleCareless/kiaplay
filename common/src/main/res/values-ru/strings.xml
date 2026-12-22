@@ -806,7 +806,7 @@
     <string name="settings_speech_without_low_rates">Более чёткий голос навигации по USB (экспериментально)</string>
     <string name="settings_speech_without_low_rates_description">По USB iPhone может передавать подсказки навигации и ответы Siri в телефонном качестве 8 кГц. Этот параметр перестаёт предлагать 8 и 16 кГц для такого звука, и iPhone выбирает более высокую частоту. Если подсказки пропадут, выключите его. Переподключает CarPlay.</string>
     <string name="settings_call_at_call_rate">Звонки на собственной частоте (экспериментально)</string>
-    <string name="settings_call_at_call_rate_description">Предлагает звонки как PCM на собственной частоте звонка (8, 16, 24 или 32 кГц) вместо Opus 48 кГц, как штатный приёмник CarPlay. Применяется при следующем подключении. Если во время звонка нет звука, отключите.</string>
+    <string name="settings_call_at_call_rate_description">Предлагает звонки как PCM на собственной частоте звонка (8, 16, 24 или 32 кГц) вместо Opus 48 кГц, как штатный приёмник CarPlay. Только для USB-кабеля: без проводов iPhone тогда оставлял весь звук CarPlay у себя, поэтому беспроводное подключение предлагает обычные форматы. Применяется при следующем подключении. Если во время звонка нет звука, отключите.</string>
     <string name="bluetooth_connections_not_real">Bluetooth Android на этом головном устройстве сообщает о подключении, но до iPhone ничего не доходит: «успешно» подключается даже несуществующая служба. Bluetooth здесь обслуживает собственный модуль производителя, недоступный приложениям, поэтому беспроводной CarPlay на этом головном устройстве работать не может. Попробуйте подключение по USB.</string>
     <string name="bluetooth_cannot_open_connections">Bluetooth Android на этом головном устройстве не может открывать соединения для приложений: в прошивке нет части, через которую подключаются приложения. Звонки и музыка по Bluetooth автомобиля работают как обычно, но беспроводной CarPlay на этом головном устройстве работать не может. Попробуйте подключение по USB.</string>
     <string name="bluetooth_will_not_stay_on_hint">Если Bluetooth там не остаётся включённым, это головное устройство оставляет Bluetooth только для собственных звонков и музыки, и приложениям он недоступен. В таком случае беспроводной CarPlay работать не может: используйте USB-кабель.</string>
@@ -908,4 +908,24 @@
     <string name="settings_permission_open">Открыть разрешения</string>
     <string name="settings_weak_device_mode">Режим слабого головного устройства (экспериментально)</string>
     <string name="settings_weak_device_mode_description">Один переключатель для медленных головных устройств: снижает Разрешение до 75 %, если оно выше, включает Прямой вывод видео и ставит Буфер музыки (беспроводной CarPlay) на самое стабильное значение, поэтому музыка начинает играть и ставится на паузу позже. Пока он включён, настройки изображения не применяются. Выключение отменяет любые изменения этих настроек, сделанные пока режим был включён. Применяется при следующем подключении CarPlay.</string>
+    <string name="settings_wifi_channel_scan">Сканирование каналов Wi-Fi</string>
+    <string name="settings_wifi_channel_scan_description">Сканирует Wi-Fi 2,4 ГГц и рекомендует самый свободный канал из 1, 6 и 11 для Wi-Fi Direct. Учитываются только сети, находящиеся ровно на каналах 1, 6 и 11.</string>
+    <string name="settings_wifi_channel_scan_button">Сканировать каналы Wi-Fi</string>
+    <string name="settings_wifi_channel_scan_scanning">Поиск сетей Wi-Fi…</string>
+    <string name="settings_wifi_channel_scan_empty">Сети на каналах 1, 6 и 11 не найдены. Учитываются только сети, находящиеся именно на этих каналах.</string>
+    <string name="settings_wifi_channel_scan_channel">Канал %1$d: сетей: %2$d, самый сильный сигнал %3$d дБм</string>
+    <string name="settings_wifi_channel_scan_channel_empty">Канал %1$d: сетей нет</string>
+    <string name="settings_wifi_channel_scan_recommend">Рекомендуемый канал: %1$d</string>
+    <string name="settings_wifi_channel_scan_apply">Использовать канал %1$d</string>
+    <string name="settings_wifi_channel_scan_needs_location">Включите геолокацию и разрешите точное определение местоположения, чтобы сканировать сети Wi-Fi.</string>
+    <string name="settings_wifi_channel_scan_failed">Сканирование Wi-Fi не удалось. Попробуйте ещё раз через минуту.</string>
+    <string name="settings_wifi_channel_scan_wifi_off">Включите Wi-Fi автомобиля, чтобы сканировать сети.</string>
+    <string name="settings_wifi_channel_scan_band_change">Текущий выбор: %1$s. Использование канала %2$d переключит Wi-Fi Direct на 2,4 ГГц.</string>
+    <string name="settings_wifi_channel_scan_session_running">Сканирование недоступно, пока подключён CarPlay.</string>
+    <string name="settings_bluetooth_auto_on">Включать Bluetooth автоматически</string>
+    <string name="settings_bluetooth_auto_on_description">Для головных устройств, которые выключают Bluetooth Android, пока автомобиль спит. Если при открытии KiaPlay или запуске беспроводного CarPlay Bluetooth выключен, KiaPlay включает его. Если вы сами выключите Bluetooth во время работы KiaPlay, он останется выключенным до следующего пробуждения автомобиля или перезапуска KiaPlay. На Android 13 и новее нужен ADB.</string>
+    <string name="settings_call_media_output">Звонки через медиавыход (экспериментально)</string>
+    <string name="settings_call_media_output_description">Для головного устройства, на котором музыка звучит, а звонки CarPlay — нет: звонки воспроизводятся так же, как музыка, без режима звонка Android, а запись идёт с обычного микрофона. Встроенное в Android подавление эха и шума для звонков не работает; если собеседник слышит эхо, включите подавление эха в звонках. Громкость звонка следует громкости мультимедиа. Не действует, пока включён «Телефонный звук автомобиля для звонков CarPlay». Если звонки уже слышны, оставьте выключенным. Применяется со следующего звонка.</string>
+    <string name="settings_call_attenuation">Уровень голоса в звонках</string>
+    <string name="settings_call_attenuation_description">Уменьшает громкость голоса собеседника в звонках CarPlay, не меняя громкость звонков в автомобиле. Применяется сразу, какой бы выход ни использовал звонок. Оставьте 0 дБ, если звонки не звучат с шумом или нечётко.</string>
 </resources>

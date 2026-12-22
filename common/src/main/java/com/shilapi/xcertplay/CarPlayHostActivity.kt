@@ -99,6 +99,7 @@ import com.shilapi.xcertplay.media.AndroidMediaSink
 import com.shilapi.xcertplay.media.CarPlayTouchMapper
 import com.shilapi.xcertplay.airplay.KiaVehicleState
 import com.shilapi.xcertplay.airplay.fixedCenterSize
+import com.shilapi.xcertplay.airplay.forTransport
 import com.shilapi.xcertplay.media.CarPlayVideoLayout
 import com.shilapi.xcertplay.network.CarPlayVpnService
 import com.shilapi.xcertplay.orchestration.CarPlayController
@@ -4882,12 +4883,14 @@ open class CarPlayHostActivity : ComponentActivity() {
             mediaChannel = AirPlayPersistence.loadMediaAudioChannel(this),
             navigationChannel = AirPlayPersistence.loadNavigationAudioChannel(this),
             navigationAttenuationDb = AirPlayPersistence.loadNavigationAudioAttenuationDb(this),
+            callAttenuationDb = AirPlayPersistence.loadCallAudioAttenuationDb(this),
             context = this,
             navigationStreamType = navigationStreamType,
             onScreenStreamActiveChanged = { type, active ->
                 onScreenStreamStateChanged(controllerGeneration, type, active)
             },
             mediaBufferMillis = AirPlayPersistence.loadMediaBufferMillis(this, wireless = wirelessEnabled),
+            callBufferMillis = com.shilapi.xcertplay.media.MediaAudioBuffer.callMillis(wireless = wirelessEnabled),
             onAudioDiagnostic = { message ->
                 if (message.startsWith("Microphone: ")) {
                     AsyncDiagnosticLog.append(diagnosticLog, message)
@@ -4899,6 +4902,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             callEchoCancellation = AirPlayPersistence.loadCallEchoCancellation(this),
             callVoiceFilter = AirPlayPersistence.loadCallVoiceFilter(this),
             callSpeakerphone = { AirPlayPersistence.loadCallSpeakerphone(this) },
+            callMediaOutput = { AirPlayPersistence.loadCallMediaOutput(this) },
             // Only a SurfaceView honours release timestamps; smooth video always selects one.
             videoPacingDelayMillis = if (smoothVideo) smoothVideoDelayMillis(fps) else 0,
             mainVideoFrameRate = fps,
@@ -5193,7 +5197,11 @@ open class CarPlayHostActivity : ComponentActivity() {
         } else {
             size
         }
-        val airPlayConfig = createAirPlayConfig(effectiveSize)
+        val requestedConfig = createAirPlayConfig(effectiveSize)
+        val airPlayConfig = requestedConfig.forTransport(config.transport == CarPlayTransport.WIRELESS)
+        if (airPlayConfig.callAtCallRate != requestedConfig.callAtCallRate) {
+            appendLog("Calls at the call's own rate: wired only, not offered over Wi-Fi")
+        }
         val locationProvider: Iap2LocationProvider? =
             when {
                 !config.locationReportingEnabled -> null

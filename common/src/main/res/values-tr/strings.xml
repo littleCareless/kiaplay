@@ -967,7 +967,7 @@
     <string name="preview_list_separator">, </string>
     <string name="preview_transport_hevc">HEVC (H.265, %1$s)</string>
     <string name="settings_call_at_call_rate">Aramalar kendi örnekleme hızında (deneysel)</string>
-    <string name="settings_call_at_call_rate_description">Orijinal CarPlay alıcısının yaptığı gibi, aramaları 48 kHz Opus yerine aramanın kendi hızında (8, 16, 24 veya 32 kHz) PCM olarak sunar. Bir sonraki bağlantıda geçerli olur. Bir aramada ses yoksa bunu kapatın.</string>
+    <string name="settings_call_at_call_rate_description">Orijinal CarPlay alıcısının yaptığı gibi, aramaları 48 kHz Opus yerine aramanın kendi hızında (8, 16, 24 veya 32 kHz) PCM olarak sunar. Yalnızca USB kablosu: Wi-Fi üzerinden iPhone bu durumda tüm CarPlay sesini kendinde tutuyordu, bu yüzden kablosuz bağlantı olağan biçimleri sunar. Bir sonraki bağlantıda geçerli olur. Bir aramada ses yoksa bunu kapatın.</string>
     <string name="settings_carplay_same_task">CarPlay\'i başlatıcı kartında tut (deneysel)</string>
     <string name="settings_carplay_same_task_description">Kart veya resim içinde resim destekleyen başlatıcılarda CarPlay, KiaPlay penceresinde gösterilir. Sonraki bağlantıda uygulanır.</string>
     <string name="settings_cluster_speedometer_album_color">Hız göstergesi arka planı için albüm rengini kullan</string>
@@ -996,4 +996,24 @@
     <string name="settings_permission_open">İzinleri aç</string>
     <string name="settings_weak_device_mode">Zayıf ana ünite modu (deneysel)</string>
     <string name="settings_weak_device_mode_description" formatted="false">Yavaş ana üniteler için tek anahtar: Çözünürlük %75\'ten yüksekse %75\'e düşürür, Doğrudan video çıkışı kullanır ve Müzik arabelleğini (kablosuz CarPlay) en kararlı değerine ayarlar, bu yüzden müzik daha geç başlar ve duraklatılır. Açıkken Görüntü ayarları geçerli değildir. Kapatmak, açıkken bu ayarlarda yapılan değişiklikleri geri alır. Sonraki CarPlay bağlantısında geçerli olur.</string>
+    <string name="settings_wifi_channel_scan">Wi-Fi kanal taraması</string>
+    <string name="settings_wifi_channel_scan_description">2,4 GHz Wi-Fi tarar ve Wi-Fi Direct için 1, 6 ve 11 arasından en sakin kanalı önerir. Yalnızca tam olarak 1, 6 ve 11 kanallarındaki ağlar sayılır.</string>
+    <string name="settings_wifi_channel_scan_button">Wi-Fi kanallarını tara</string>
+    <string name="settings_wifi_channel_scan_scanning">Wi-Fi ağları aranıyor…</string>
+    <string name="settings_wifi_channel_scan_empty">1, 6 ve 11. kanallarda ağ bulunamadı. Yalnızca tam olarak bu kanallardaki ağlar sayılır.</string>
+    <string name="settings_wifi_channel_scan_channel">Kanal %1$d: %2$d ağ, en güçlü sinyal %3$d dBm</string>
+    <string name="settings_wifi_channel_scan_channel_empty">Kanal %1$d: ağ yok</string>
+    <string name="settings_wifi_channel_scan_recommend">Önerilen kanal: %1$d</string>
+    <string name="settings_wifi_channel_scan_apply">Kanal %1$d kullan</string>
+    <string name="settings_wifi_channel_scan_needs_location">Wi-Fi ağlarını taramak için konumu açın ve hassas konum izni verin.</string>
+    <string name="settings_wifi_channel_scan_failed">Wi-Fi taraması başarısız oldu. Bir süre sonra yeniden deneyin.</string>
+    <string name="settings_wifi_channel_scan_wifi_off">Ağları taramak için araç Wi-Fi\'sini açın.</string>
+    <string name="settings_wifi_channel_scan_band_change">Geçerli seçiminiz %1$s. %2$d. kanalı kullanmak Wi-Fi Direct\'i 2,4 GHz\'e geçirir.</string>
+    <string name="settings_wifi_channel_scan_session_running">CarPlay bağlıyken tarama kullanılamaz.</string>
+    <string name="settings_bluetooth_auto_on">Bluetooth\'u otomatik olarak aç</string>
+    <string name="settings_bluetooth_auto_on_description">Araç uykudayken Android Bluetooth\'unu kapatan ana üniteler için. KiaPlay açıldığında veya kablosuz CarPlay başladığında Bluetooth kapalıysa KiaPlay onu açar. KiaPlay çalışırken Bluetooth\'u kapatırsanız araç uykudan uyanana veya KiaPlay yeniden başlayana kadar kapalı kalır. Android 13 ve daha yenisinde ADB gerekir.</string>
+    <string name="settings_call_media_output">Medya çıkışından aramalar (deneysel)</string>
+    <string name="settings_call_media_output_description">Müziğin çaldığı ama CarPlay aramalarının sessiz kaldığı ana üniteler içindir: aramaları müzik gibi, Android\'in arama modu olmadan oynatır ve normal mikrofonla kaydeder. Android\'in aramalar için yankı ve gürültü azaltması çalışmaz; karşı taraf yankı duyarsa arama yankı engellemeyi açın. Arama, medya ses düzeyini izler. CarPlay aramaları için araç telefon sesi açıkken etkisi yoktur. Aramalarda zaten ses varsa kapalı bırakın. Sonraki aramadan itibaren geçerli olur.</string>
+    <string name="settings_call_attenuation">Arama sesi düzeyi</string>
+    <string name="settings_call_attenuation_description">Aracın arama ses düzeyini değiştirmeden CarPlay aramalarında arayanın sesini azaltır. Arama hangi çıkışı kullanırsa kullansın hemen geçerli olur. Aramalarınız cızırtılı veya anlaşılmaz değilse 0 dB\'de bırakın.</string>
 </resources>

@@ -975,7 +975,7 @@
     <string name="settings_carplay_same_task">런처 카드에서 CarPlay 열기 (실험 기능)</string>
     <string name="settings_carplay_same_task_description">카드나 화면 속 화면을 지원하는 런처에서 KiaPlay 창으로 CarPlay를 표시합니다. 다음 연결부터 적용됩니다.</string>
     <string name="settings_call_at_call_rate">통화의 원래 샘플링 레이트 사용 (실험 기능)</string>
-    <string name="settings_call_at_call_rate_description">기본 CarPlay 수신기처럼 통화 오디오를 48 kHz Opus 대신 통화의 원래 샘플링 레이트(8, 16, 24 또는 32 kHz)의 PCM으로 제공합니다. 다음 연결부터 적용됩니다. 통화 소리가 들리지 않으면 끄세요.</string>
+    <string name="settings_call_at_call_rate_description">기본 CarPlay 수신기처럼 통화 오디오를 48 kHz Opus 대신 통화의 원래 샘플링 레이트(8, 16, 24 또는 32 kHz)의 PCM으로 제공합니다. USB 케이블 전용: Wi-Fi에서는 iPhone이 CarPlay 소리를 모두 자체에서 재생했기 때문에 무선 연결은 일반 형식을 제공합니다. 다음 연결부터 적용됩니다. 통화 소리가 들리지 않으면 끄세요.</string>
     <string name="chosen_iphone_not_paired">KiaPlay에서 선택한 iPhone이 더 이상 차량과 페어링되어 있지 않습니다</string>
     <string name="connection_help_chosen_iphone_not_paired">iPhone을 차량의 Bluetooth와 다시 페어링하거나, KiaPlay로 돌아가 iPhone 선택을 눌러 다른 기기를 선택하세요. 그런 다음 다시 시도하세요.</string>
     <string name="connection_help_choose_iphone">여러 기기가 차량과 페어링되어 있습니다. KiaPlay로 돌아가 iPhone 선택을 누르고 사용할 iPhone을 선택한 뒤 다시 시도하세요.</string>
@@ -1004,4 +1004,24 @@
     <string name="settings_permission_open">권한 열기</string>
     <string name="settings_weak_device_mode">저사양 헤드 유닛 모드 (실험 기능)</string>
     <string name="settings_weak_device_mode_description" formatted="false">느린 헤드 유닛용 스위치 하나: 해상도가 75%보다 높으면 75%로 낮추고, 직접 영상 출력을 사용하며, 음악 버퍼(무선 CarPlay)를 가장 안정적인 값으로 설정합니다(음악 시작과 일시 정지가 늦어집니다). 켜져 있는 동안에는 화면 조정이 적용되지 않습니다. 끄면 켜져 있는 동안 해당 설정에 가한 변경이 모두 되돌려집니다. 다음 CarPlay 연결부터 적용됩니다.</string>
+    <string name="settings_wifi_channel_scan">Wi-Fi 채널 스캔</string>
+    <string name="settings_wifi_channel_scan_description">2.4 GHz Wi-Fi를 스캔하여 Wi-Fi Direct용으로 채널 1, 6, 11 중 가장 한산한 채널을 추천합니다. 정확히 채널 1, 6, 11에 있는 네트워크만 계산됩니다.</string>
+    <string name="settings_wifi_channel_scan_button">Wi-Fi 채널 스캔</string>
+    <string name="settings_wifi_channel_scan_scanning">Wi-Fi 네트워크 스캔 중…</string>
+    <string name="settings_wifi_channel_scan_empty">채널 1, 6, 11에서 네트워크를 찾지 못했습니다. 해당 채널에 정확히 있는 네트워크만 계산됩니다.</string>
+    <string name="settings_wifi_channel_scan_channel">채널 %1$d: 네트워크 %2$d개, 가장 강한 신호 %3$d dBm</string>
+    <string name="settings_wifi_channel_scan_channel_empty">채널 %1$d: 네트워크 없음</string>
+    <string name="settings_wifi_channel_scan_recommend">추천 채널: %1$d</string>
+    <string name="settings_wifi_channel_scan_apply">채널 %1$d 사용</string>
+    <string name="settings_wifi_channel_scan_needs_location">Wi-Fi 네트워크를 스캔하려면 위치를 켜고 정확한 위치 권한을 허용하세요.</string>
+    <string name="settings_wifi_channel_scan_failed">Wi-Fi 스캔에 실패했습니다. 잠시 후 다시 시도하세요.</string>
+    <string name="settings_wifi_channel_scan_wifi_off">네트워크를 스캔하려면 차량 Wi-Fi를 켜세요.</string>
+    <string name="settings_wifi_channel_scan_band_change">현재 선택은 %1$s입니다. 채널 %2$d을 사용하면 Wi-Fi Direct가 2.4 GHz로 전환됩니다.</string>
+    <string name="settings_wifi_channel_scan_session_running">CarPlay가 연결된 동안에는 스캔할 수 없습니다.</string>
+    <string name="settings_bluetooth_auto_on">Bluetooth 자동으로 켜기</string>
+    <string name="settings_bluetooth_auto_on_description">차량이 절전 상태일 때 Android Bluetooth를 끄는 헤드 유닛용입니다. KiaPlay를 열거나 무선 CarPlay를 시작할 때 Bluetooth가 꺼져 있으면 KiaPlay가 켭니다. KiaPlay가 실행 중일 때 Bluetooth를 끄면 차량이 절전 상태에서 깨어나거나 KiaPlay가 다시 시작될 때까지 꺼진 상태로 유지됩니다. Android 13 이상에서는 ADB가 필요합니다.</string>
+    <string name="settings_call_media_output">미디어 출력으로 통화 (실험 기능)</string>
+    <string name="settings_call_media_output_description">음악은 나오지만 CarPlay 통화가 들리지 않는 헤드 유닛용 설정입니다. 통화를 음악과 같은 방식으로 재생하고 Android 통화 모드를 사용하지 않으며 일반 마이크로 녹음합니다. Android 자체 통화 에코 제거와 소음 감소가 작동하지 않으므로 상대방에게 에코가 들리면 ‘통화 에코 제거’를 켜세요. 통화 음량은 미디어 음량을 따릅니다. ‘CarPlay 통화에 차량 전화 오디오 사용’이 켜져 있으면 적용되지 않습니다. 통화 소리가 이미 나오면 끄세요. 다음 통화부터 적용됩니다.</string>
+    <string name="settings_call_attenuation">통화 상대 음성 크기</string>
+    <string name="settings_call_attenuation_description">차량의 통화 음량은 바꾸지 않고 CarPlay 통화에서 상대방 음성을 낮춥니다. 통화가 어떤 출력을 사용하든 즉시 적용됩니다. 통화 음성이 거칠거나 또렷하지 않을 때가 아니면 0 dB로 두세요.</string>
 </resources>

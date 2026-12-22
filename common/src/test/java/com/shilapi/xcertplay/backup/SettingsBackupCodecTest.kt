@@ -308,6 +308,38 @@ class SettingsBackupCodecTest {
     }
 
     @Test
+    fun aFreshInstallTakesBluetoothAutoOnOnlyAsABoolean() {
+        fun import(value: String) = SettingsBackupCodec.import(context,
+            """{"format": "diplay-settings", "version": 1, "settings": {"xcertplay_airplay": {"bluetooth_auto_on": $value}}}""".toByteArray())
+        for (wrong in listOf("\"yes\"", "1", "1.5")) {
+            prefs("xcertplay_airplay").edit().clear().commit()
+            val outcome = import(wrong)
+            assertEquals(wrong, 0, outcome.applied)
+            assertEquals(wrong, 1, outcome.skipped)
+            assertFalse(wrong, prefs("xcertplay_airplay").contains("bluetooth_auto_on"))
+            assertFalse(wrong, AirPlayPersistence.loadBluetoothAutoOn(context))
+        }
+        assertEquals(1, import("true").applied)
+        assertTrue(AirPlayPersistence.loadBluetoothAutoOn(context))
+    }
+
+    @Test
+    fun aFreshInstallTakesCallAudioAttenuationOnlyAsAnInt() {
+        fun import(value: String) = SettingsBackupCodec.import(context,
+            """{"format": "diplay-settings", "version": 1, "settings": {"xcertplay_airplay": {"call_audio_attenuation_db": $value}}}""".toByteArray())
+        for (wrong in listOf("\"-12\"", "true", "-12.5")) {
+            prefs("xcertplay_airplay").edit().clear().commit()
+            val outcome = import(wrong)
+            assertEquals(wrong, 0, outcome.applied)
+            assertEquals(wrong, 1, outcome.skipped)
+            assertFalse(wrong, prefs("xcertplay_airplay").contains("call_audio_attenuation_db"))
+            assertEquals(wrong, 0, AirPlayPersistence.loadCallAudioAttenuationDb(context))
+        }
+        assertEquals(1, import("-12").applied)
+        assertEquals(-12, AirPlayPersistence.loadCallAudioAttenuationDb(context))
+    }
+
+    @Test
     fun aStoredDeclaredKeyStillRejectsAWrongType() {
         AirPlayPersistence.saveHevcEnabled(context, false)
         AirPlayPersistence.saveFps(context, 30)

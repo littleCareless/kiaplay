@@ -51,6 +51,7 @@ object AirPlayPersistence {
     private const val KEY_MEDIA_AUDIO_CHANNEL = "media_audio_channel"
     private const val KEY_NAVIGATION_AUDIO_CHANNEL = "navigation_audio_channel"
     private const val KEY_NAVIGATION_AUDIO_ATTENUATION = "navigation_audio_attenuation_db"
+    private const val KEY_CALL_AUDIO_ATTENUATION = "call_audio_attenuation_db"
     private const val KEY_NAVIGATION_STREAM_TYPE = "navigation_stream_type"
     private const val KEY_WIRELESS_ENABLED = "wireless_enabled"
     private const val KEY_WIRELESS_OFFER_ALL_ADDRESSES = "wireless_offer_all_addresses"
@@ -138,6 +139,7 @@ object AirPlayPersistence {
     private const val KEY_ADAPT_PIP_RESOLUTION = "adapt_pip_resolution"
     private const val KEY_AUTO_START_ON_BOOT = "auto_start_on_boot"
     private const val KEY_BT_SUSPEND_DURING_CARPLAY = "bt_suspend_during_carplay"
+    private const val KEY_BLUETOOTH_AUTO_ON = "bluetooth_auto_on"
     private const val KEY_BT_SUSPEND_DELAY = "bt_suspend_delay_seconds"
     private const val KEY_LOCATION_REPORTING_ENABLED = "location_reporting_enabled"
     private const val KEY_EXTERNAL_CONTROLLER = "external_controller"
@@ -339,6 +341,30 @@ object AirPlayPersistence {
             .putInt(KEY_NAVIGATION_AUDIO_ATTENUATION,
                 com.shilapi.xcertplay.media.NavigationAudioGain.clamp(db))
             .apply()
+    }
+
+    /** Call voice level, independent of the navigation level and of Clearer call voices. */
+    fun loadCallAudioAttenuationDb(context: Context): Int =
+        com.shilapi.xcertplay.media.NavigationAudioGain.clamp(
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getInt(KEY_CALL_AUDIO_ATTENUATION, 0),
+        )
+
+    fun saveCallAudioAttenuationDb(context: Context, db: Int) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putInt(KEY_CALL_AUDIO_ATTENUATION,
+                com.shilapi.xcertplay.media.NavigationAudioGain.clamp(db))
+            .apply()
+    }
+
+    /** Turn Android Bluetooth on when KiaPlay opens or wireless CarPlay starts (#918); CarPlayController reads it too. */
+    fun loadBluetoothAutoOn(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean(KEY_BLUETOOTH_AUTO_ON, false)
+
+    fun saveBluetoothAutoOn(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_BLUETOOTH_AUTO_ON, enabled).apply()
     }
 
     /** Applies a nonzero setup-guide default only when no current or legacy choice exists. */

@@ -15,6 +15,9 @@ internal enum class AudioChannel {
     NAVIGATION,
 }
 
+/** How a channel is named in diagnostic lines: a saved report drops every line with "PHONE " in it. */
+internal fun AudioChannel?.reportName(): String = if (this == AudioChannel.PHONE) "CALL" else toString()
+
 internal enum class AudioContentType {
     MUSIC,
     SPEECH,

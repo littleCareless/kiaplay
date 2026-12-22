@@ -158,7 +158,8 @@ internal class AudioFocusCoordinator(
         requestedChannel = primary.channel
         val result = manager?.let(next::request)
         if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) setMediaVolume(FULL_VOLUME)
-        val line = "Audio: focus requested channel=${primary.channel} gain=$gain granted=$result activeTracks=${active.size}"
+        val line = "Audio: focus requested channel=${primary.channel.reportName()} gain=$gain granted=$result " +
+            "activeTracks=${active.size}"
         Log.i(TAG, line)
         runCatching { report(line) }
     }
@@ -203,10 +204,13 @@ class AndroidMediaSink(
     private val mediaChannel: Int = 0,
     private val navigationChannel: Int = 0,
     navigationAttenuationDb: Int = 0,
+    callAttenuationDb: Int = 0,
     context: Context? = null,
     private val navigationStreamType: Int = AudioChannelMapper.DEFAULT_NAVIGATION_STREAM_TYPE,
     onScreenStreamActiveChanged: ((Int, Boolean) -> Unit)? = null,
     private val mediaBufferMillis: Int = MediaAudioBuffer.DEFAULT_MILLIS,
+    /** Start level for calls; 0 keeps the low-latency level (see [MediaAudioBuffer.plan]). */
+    private val callBufferMillis: Int = 0,
     private val onAudioDiagnostic: (String) -> Unit = {},
     /** True while any music ("media") audio stream is running; called from media threads. */
     private val onMediaAudioChanged: (Boolean) -> Unit = {},
@@ -216,6 +220,8 @@ class AndroidMediaSink(
     private val callVoiceFilter: Boolean = false,
     /** Read at each call: a phone or tablet used as the head unit plays calls on its loudspeaker (#701). */
     private val callSpeakerphone: () -> Boolean = { false },
+    /** Read at each call: play calls like music on a head unit whose call path is silent ([callPlaysAsMedia]). */
+    private val callMediaOutput: () -> Boolean = { false },
     /**
      * Smooth video: show main-screen frames at the iPhone's frame time plus a delay that starts here and
      * then follows how late the decoder releases frames ([PacingDelay]); 0 shows each as soon as it is
@@ -297,6 +303,14 @@ class AndroidMediaSink(
     fun setNavigationAttenuationDb(db: Int) {
         navigationAttenuationDb = NavigationAudioGain.clamp(db)
         audioRenderers.values.forEach { it.setNavigationAttenuationDb(navigationAttenuationDb) }
+    }
+
+    @Volatile private var callAttenuationDb = NavigationAudioGain.clamp(callAttenuationDb)
+
+    /** Apply a saved Audio setting to calls already playing, without reconnecting CarPlay. */
+    fun setCallAttenuationDb(db: Int) {
+        callAttenuationDb = NavigationAudioGain.clamp(db)
+        audioRenderers.values.forEach { it.setCallAttenuationDb(callAttenuationDb) }
     }
     private val microphoneUplinks = ConcurrentHashMap<AudioStreamId, MicrophoneUplink>()
     /** Set by [close]; a start still queued then is dropped. */
@@ -593,8 +607,7 @@ class AndroidMediaSink(
         if (microphoneClosed) return
         // Microphone failures must not stop playback or later microphone work.
         try {
-            val speakerphoneCall = config.audioType == "telephony" &&
-                appContext != null && CarBluetoothSuspend.isSuspendedByUs(appContext)
+            val speakerphoneCall = config.audioType == "telephony" && callPlaysAsMedia()
             if (config.audioType == "telephony" && !speakerphoneCall) enterCommunicationMode(id)
             val uplink = microphoneUplinks.computeIfAbsent(id) {
                 MicrophoneUplink(config, onAudioDiagnostic,
@@ -654,6 +667,16 @@ class AndroidMediaSink(
     /** Waits until the microphone work queued before this call has run; for tests. */
     internal fun awaitMicrophoneWork(timeoutMillis: Long = 5_000L): Boolean =
         MicrophoneLifecycleWorker.runAndWait(timeoutMillis)
+
+    /**
+     * A call plays on the media output, without Android's call mode, while KiaPlay has paused the car Bluetooth (no
+     * SCO), or when the driver chose it for a head unit whose call path stays silent although music plays (#1198,
+     * #1214). The car's phone audio state needs the call mode, so it overrides the driver's choice; that keeps
+     * the Kia/HUMAX phone-audio routing conclusion intact while "Car phone audio" is on.
+     */
+    private fun callPlaysAsMedia(): Boolean =
+        (appContext != null && CarBluetoothSuspend.isSuspendedByUs(appContext)) ||
+            (runCatching(callMediaOutput).getOrDefault(false) && !PhoneAudioRoute.carPlayCallsUseCarAudio())
 
     private fun enterCommunicationMode(id: AudioStreamId) {
         val manager = audioManager ?: return
@@ -847,17 +870,19 @@ class AndroidMediaSink(
             navigationStreamType,
             mediaBufferMillis,
             onAudioDiagnostic,
-            speakerphoneCall = format.audioType == "telephony" &&
-                appContext != null && CarBluetoothSuspend.isSuspendedByUs(appContext),
+            speakerphoneCall = format.audioType == "telephony" && callPlaysAsMedia(),
             echoReference = echoReference,
             voiceFilter = callVoiceFilter && format.audioType == TELEPHONY_AUDIO_TYPE,
         ).also {
             it.readMusicVolume = ::readMusicVolume
+            if (format.audioType == TELEPHONY_AUDIO_TYPE) it.callBufferMillis = callBufferMillis
             it.setNavigationAttenuationDb(navigationAttenuationDb)
+            it.setCallAttenuationDb(callAttenuationDb)
             if (format.audioType == TELEPHONY_AUDIO_TYPE) it.onRoutedToEarpiece = { moveCallToLoudspeaker(id) }
             audioRenderers[id] = it
             // Cover a Settings change made while this renderer was being prepared.
             it.setNavigationAttenuationDb(navigationAttenuationDb)
+            it.setCallAttenuationDb(callAttenuationDb)
         }
     }
 
@@ -1989,6 +2014,8 @@ private class AudioRenderer(
     private var track: AudioTrack? = null
     @Volatile private var navigationAttenuationDb = 0
     private var appliedNavigationAttenuationDb: Int? = null
+    @Volatile private var callAttenuationDb = 0
+    private var appliedCallAttenuationDb: Int? = null
     private var pcm = ByteArray(64 * 1024)
     private var playbackStarted = false
     private var prebufferBytes = 0
@@ -2051,7 +2078,12 @@ private class AudioRenderer(
      */
     private val focusRestart =
         if (!speakerphoneCall && mappedSelection().channel == AudioChannel.MEDIA) MediaFocusRestart() else null
-    /** Reads Android's music volume for the report. */
+    /**
+     * Start level for a call, set before [start]; 0 keeps the low-latency level. A property, not a
+     * constructor parameter: tests find the constructor by its parameter count.
+     */
+    var callBufferMillis = 0
+    /** Reads Android's music volume for the report; a property like [callBufferMillis]. */
     var readMusicVolume: () -> MusicVolume? = { null }
     private var musicVolume: MusicVolume? = null
     private var mediaStartReported = false
@@ -2132,6 +2164,7 @@ private class AudioRenderer(
             while (running) {
                 // Report Settings changes from this worker, never from the UI thread, also between prompts.
                 applyNavigationAttenuation()
+                applyCallAttenuation()
                 diagnosticStage = "packet"
                 queue.poll(AUDIO_POLL_MILLIS, TimeUnit.MILLISECONDS)?.let(::handle)
                 // Output becomes ready asynchronously, including after the last packet of a burst.
@@ -2227,8 +2260,8 @@ private class AudioRenderer(
         actualLegacyStreamType = streamOverride.takeIf { it != 0 }
         var attributes = audioAttributesFor(selection, streamOverride)
         trackAttributes = attributes
-        val plan = MediaAudioBuffer.plan(selection.channel == AudioChannel.MEDIA,
-            format.sampleRate, format.channels, minBuffer, mediaBufferMillis)
+        val plan = MediaAudioBuffer.plan(streamChannel() == AudioChannel.MEDIA,
+            format.sampleRate, format.channels, minBuffer, mediaBufferMillis, callBufferMillis)
         bytesPerSecond = format.sampleRate * frameBytes
         val built: AudioTrack
         var routeLabel: String
@@ -2280,9 +2313,9 @@ private class AudioRenderer(
         diagnosticStage = "track-capacity"
         val capacityBytes = built.bufferSizeInFrames * frameBytes
         startThresholdBytes = MediaAudioBuffer.startBytesFor(plan.startBytes, capacityBytes, PREBUFFER_WRITE_CHUNK_BYTES)
-        if (mappedChannel == AudioChannel.MEDIA && trackStall == null) trackStall = MediaTrackStall()
+        if (streamChannel() == AudioChannel.MEDIA && trackStall == null) trackStall = MediaTrackStall()
         // Only music plays long enough for the clocks to drift apart; calls keep their echo reference exact.
-        clockTrim = if (mappedChannel == AudioChannel.MEDIA) MediaClockTrim(format.sampleRate, (startThresholdBytes / frameBytes).toLong(),
+        clockTrim = if (streamChannel() == AudioChannel.MEDIA) MediaClockTrim(format.sampleRate, (startThresholdBytes / frameBytes).toLong(),
             measuresTarget = true) else null
         val trackMetadata = runCatching {
             "api=${Build.VERSION.SDK_INT} trackState=${built.state} trackRate=${built.sampleRate} " +
@@ -2348,6 +2381,32 @@ private class AudioRenderer(
         streamOverride: Int,
     ): AudioAttributes = LegacyAudioFallback.attributes(streamOverride) ?: audioAttributesFor(selection)
 
+    /**
+     * What the stream is, where [mappedChannel] is where it plays: a call on the media output still takes focus,
+     * buffers and keeps its clock like a call, so the coordinator never mutes it and the echo reference stays exact.
+     */
+    private fun streamChannel(): AudioChannel? = if (speakerphoneCall) AudioChannel.PHONE else mappedChannel
+
+    fun setCallAttenuationDb(db: Int) {
+        callAttenuationDb = NavigationAudioGain.clamp(db)
+    }
+
+    /** Worker-thread only. Reports each call level change once, when it reaches this call. */
+    private fun applyCallAttenuation() {
+        if (format.audioType != "telephony") return
+        val requestedDb = callAttenuationDb
+        if (requestedDb == 0 && appliedCallAttenuationDb == null) return
+        if (appliedCallAttenuationDb == requestedDb) return
+        appliedCallAttenuationDb = requestedDb
+        runCatching { report("Audio: call attenuation=" + requestedDb + "dB channel=" + mappedChannel.reportName() + " applied=true") }
+    }
+
+    /** Lowers a call in the PCM itself, whichever output it plays on; other streams and 0 dB pass through untouched. */
+    private fun attenuateCall(data: ByteArray, offset: Int, length: Int) {
+        if (format.audioType != "telephony") return
+        NavigationAudioGain.scalePcm16(data, offset, length, callAttenuationDb)
+    }
+
     private fun mappedSelection(): AudioChannelSelection {
         val mode = if (advancedAudioChannelMapping) {
             AudioChannelMappingMode.AUTOMOTIVE_BUS
@@ -2374,7 +2433,7 @@ private class AudioRenderer(
      * [NavigationPromptFocus] requests focus for each prompt, between duckAudio and unduckAudio.
      */
     private fun requestAudioFocus() {
-        val channel = mappedChannel ?: return
+        val channel = streamChannel() ?: return
         val attributes = trackAttributes ?: return
         if (channel == AudioChannel.NAVIGATION) {
             Log.i(TAG, "audio focus skipped channel=NAVIGATION; overlays without ducking")
@@ -2634,6 +2693,8 @@ private class AudioRenderer(
         voiceFilter?.process(data, offset, length)
         applyNavigationAttenuation()
         attenuateNavigation(data, offset, length)
+        applyCallAttenuation()
+        attenuateCall(data, offset, length)
         if (!fadeApplied) {
             applyFadeIn(data, offset, length)
             fadeApplied = true
@@ -2892,7 +2953,7 @@ private class AudioRenderer(
 
     private fun maintainPlaybackBuffer() {
         val track = track ?: return
-        if (bufferProgress.shouldRebuffer(mappedChannel == AudioChannel.MEDIA, playbackStarted,
+        if (bufferProgress.shouldRebuffer(streamChannel() == AudioChannel.MEDIA, playbackStarted,
                 track.underrunCount > underrunsAtPlaybackStart, queue.isEmpty(), track.playbackHeadPosition,
                 startThresholdBytes / 2L)) {
             // The hardware buffer has starved below the recovery floor. Pause without flushing
