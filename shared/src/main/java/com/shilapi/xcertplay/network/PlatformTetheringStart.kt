@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.os.Build
 import android.os.IBinder
 import android.os.ResultReceiver
+import com.shilapi.xcertplay.compat.HiddenApiExemptions
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Method
 
@@ -56,7 +57,7 @@ internal object PlatformTetheringStart {
         }
         if (attempt()) return
         // Android 9 and 10 may hide these non-SDK members from apps that target a newer SDK.
-        if (Build.VERSION.SDK_INT in 28..29 && exemptHiddenApis()) {
+        if (Build.VERSION.SDK_INT in 28..29 && HiddenApiExemptions.add(HIDDEN_API_EXEMPTIONS)) {
             log("car hotspot start: retrying with the hidden API exemption")
             if (attempt()) return
         }
@@ -132,26 +133,13 @@ internal object PlatformTetheringStart {
     /**
      * Signature prefixes exempted from the hidden API checks: only the members this call uses. The
      * first prefix also covers IConnectivityManager.Stub and its Proxy. An exemption lasts for the
-     * process's life and DiPlay's process also runs CarPlay, so nothing else may be exempted.
+     * process's life and KiaPlay's process also runs CarPlay, so nothing else may be exempted.
      */
     internal val HIDDEN_API_EXEMPTIONS = arrayOf(
         "Landroid/net/IConnectivityManager",
         "Landroid/net/ConnectivityManager;->mService",
         "Landroid/os/ServiceManager;",
     )
-
-    /** Meta-reflection reaches VMRuntime.setHiddenApiExemptions on Android 9 and 10 only. */
-    private fun exemptHiddenApis(): Boolean = runCatching {
-        val forName = Class::class.java.getDeclaredMethod("forName", String::class.java)
-        val getDeclaredMethod = Class::class.java.getDeclaredMethod(
-            "getDeclaredMethod", String::class.java, arrayOf<Class<*>>()::class.java)
-        val vmRuntime = forName.invoke(null, "dalvik.system.VMRuntime") as Class<*>
-        val getRuntime = getDeclaredMethod.invoke(vmRuntime, "getRuntime", null) as Method
-        val setExemptions = getDeclaredMethod.invoke(
-            vmRuntime, "setHiddenApiExemptions", arrayOf<Class<*>>(Array<String>::class.java)) as Method
-        setExemptions.invoke(getRuntime.invoke(null), HIDDEN_API_EXEMPTIONS)
-        true
-    }.getOrDefault(false)
 
     internal fun describe(error: Throwable): String {
         val cause = (error as? InvocationTargetException)?.targetException ?: error.cause
