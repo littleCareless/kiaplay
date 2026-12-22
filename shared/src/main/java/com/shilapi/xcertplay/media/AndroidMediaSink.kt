@@ -45,6 +45,8 @@ internal class AudioFocusCoordinator(
     private val enabled: Boolean,
     private val muteMediaOnTransientLoss: Boolean = true,
     private val report: (String) -> Unit = {},
+    /** A change Android sent to this coordinator's own music request, outside its monitor; not external changes. */
+    private val onMediaFocusChange: (Int) -> Unit = {},
 ) {
     private data class Entry(val channel: AudioChannel, val attributes: AudioAttributes, var appliedVolume: Float = FULL_VOLUME)
 
@@ -56,10 +58,16 @@ internal class AudioFocusCoordinator(
     private var mediaVolume = FULL_VOLUME
     private var closed = false
     private var focusGeneration = 0L
+    private var listenerGeneration = focusGeneration
     private var currentListener = listenerFor(focusGeneration)
     internal val listener: AudioManager.OnAudioFocusChangeListener get() = currentListener
 
     private fun listenerFor(generation: Long) = AudioManager.OnAudioFocusChangeListener { change ->
+        if (applyFocusChange(generation, change) == AudioChannel.MEDIA) runCatching { onMediaFocusChange(change) }
+    }
+
+    /** The channel of the request [change] was applied to, or null when it was dropped. */
+    private fun applyFocusChange(generation: Long, change: Int): AudioChannel? =
         synchronized(this) {
             // Android may have queued callbacks before a request was abandoned or replaced.
             if (generation != focusGeneration || request == null || active.isEmpty()) {
@@ -71,7 +79,7 @@ internal class AudioFocusCoordinator(
                         " stale=${generation != focusGeneration} noRequest=${request == null}" +
                         " activeTracks=${active.size}")
                 }
-                return@synchronized
+                return@synchronized null
             }
             runCatching { report("Audio: focus change=$change activeTracks=${active.size}") }
             when (change) {
@@ -88,8 +96,8 @@ internal class AudioFocusCoordinator(
                 // Keep CarPlay audio running on permanent loss. Some head units
                 // do not send a later gain callback after taking focus back.
             }
+            requestedChannel
         }
-    }
 
     @Synchronized
     fun acquire(track: AudioTrack, channel: AudioChannel, attributes: AudioAttributes) {
@@ -104,9 +112,20 @@ internal class AudioFocusCoordinator(
         if (active.remove(track) != null) refreshRequest()
     }
 
+    /**
+     * Puts a rebuilt track in its predecessor's place. The focus request stays as it is: asking again can make
+     * the car's Bluetooth music, which holds focus too, pause the iPhone (#1229).
+     */
+    @Synchronized
+    fun replace(old: AudioTrack, rebuilt: AudioTrack) {
+        val entry = active.remove(old)?.copy(appliedVolume = FULL_VOLUME) ?: return
+        active[rebuilt] = entry
+        applyMediaVolume(rebuilt, entry)
+    }
+
+    /** A change to the media-key session's request; the sink passes it to its renderers itself. */
     fun onExternalFocusChange(change: Int) {
-        val current = synchronized(this) { currentListener }
-        current.onAudioFocusChange(change)
+        applyFocusChange(synchronized(this) { listenerGeneration }, change)
     }
 
     @Synchronized
@@ -132,6 +151,7 @@ internal class AudioFocusCoordinator(
         focusGeneration += 1
         manager?.let { request?.abandon(it) }
         val gain = VehicleAudioFocusPolicy.gain(primary.channel, humax)
+        listenerGeneration = focusGeneration
         currentListener = listenerFor(focusGeneration)
         val next = AudioFocusRequestCompat(gain, primary.attributes, currentListener, Handler(Looper.getMainLooper()))
         request = next
@@ -223,6 +243,7 @@ class AndroidMediaSink(
         audioFocusEnabled,
         audioFocusAutoYield,
         onAudioDiagnostic,
+        onMediaFocusChange = ::onMediaFocusChange,
     )
 
     private val navigationPromptFocus = NavigationPromptFocus(
@@ -240,6 +261,12 @@ class AndroidMediaSink(
     /** The media-key session may own Android's current focus request for this same sink. */
     fun onMediaAudioFocusChanged(change: Int) {
         audioFocusCoordinator.onExternalFocusChange(change)
+        onMediaFocusChange(change)
+    }
+
+    /** The music focus changed, through the media-key session or the sink's own request; any thread. */
+    private fun onMediaFocusChange(change: Int) {
+        audioRenderers.values.forEach { it.onMediaFocusChanged(change) }
     }
 
     private val screenStateLock = Any()
@@ -270,8 +297,11 @@ class AndroidMediaSink(
         audioRenderers.values.forEach { it.setNavigationAttenuationDb(navigationAttenuationDb) }
     }
     private val microphoneUplinks = ConcurrentHashMap<AudioStreamId, MicrophoneUplink>()
+    /** Set by [close]; a start still queued then is dropped. */
+    @Volatile private var microphoneClosed = false
     private val audioModeLock = Any()
     private var communicationModeStream: AudioStreamId? = null
+    private var mayLeaveCommunicationMode = false // guarded by audioModeLock; see leaveCommunicationMode
     private var callSpeaker: CallSpeaker? = null // guarded by audioModeLock
     private var earpieceFallbackTried = false // guarded by audioModeLock
     private val pendingVideoCodec = ConcurrentHashMap<Int, VideoCodec>()
@@ -546,8 +576,20 @@ class AndroidMediaSink(
         if (before != after) onMediaAudioChanged(after)
     }
 
+    /**
+     * Queues the start on [MicrophoneLifecycleWorker]: it runs after every microphone stop asked for before it, so a
+     * new call never opens a recorder or enters communication mode before the previous call has let go of both.
+     * The caller, a downlink thread inside the engine's pending-microphone bin, never waits for it.
+     */
     override fun onMicrophoneStarted(id: AudioStreamId, config: MicrophoneConfig) {
-        // This callback runs on the downlink thread; microphone failures must not stop playback.
+        MicrophoneLifecycleWorker.execute { startMicrophone(id, config) }
+    }
+
+    /** On [MicrophoneLifecycleWorker]. */
+    private fun startMicrophone(id: AudioStreamId, config: MicrophoneConfig) {
+        // After close() nothing would stop it again.
+        if (microphoneClosed) return
+        // Microphone failures must not stop playback or later microphone work.
         try {
             val speakerphoneCall = config.audioType == "telephony" &&
                 appContext != null && CarBluetoothSuspend.isSuspendedByUs(appContext)
@@ -555,6 +597,7 @@ class AndroidMediaSink(
             val uplink = microphoneUplinks.computeIfAbsent(id) {
                 MicrophoneUplink(config, onAudioDiagnostic,
                     speakerphoneCall = speakerphoneCall,
+                    leaveCommunicationMode = { stillRecording -> leaveCommunicationMode(id, stillRecording) },
                     echoReference = if (config.audioType == TELEPHONY_AUDIO_TYPE) callEchoReferences[id] else null,
                     audioManager = audioManager)
             }
@@ -565,17 +608,50 @@ class AndroidMediaSink(
         } catch (error: Exception) {
             Log.e("xcertplay-usb", "microphone start failed stream=$id", error)
             MicrophoneCaptureStats.reportStartFailure(config, error, onAudioDiagnostic)
-            onMicrophoneStopped(id)
+            stopMicrophone(id, System.nanoTime())
         }
     }
 
+    /**
+     * Queues the stop on [MicrophoneLifecycleWorker] and returns at once. The AirPlay control thread calls this while
+     * it answers TEARDOWN, and on #1172 stopping the recorder and restoring the audio mode took about 13 s, longer than
+     * the iPhone waits for the answer.
+     */
     override fun onMicrophoneStopped(id: AudioStreamId) {
+        val queuedNs = System.nanoTime()
+        MicrophoneLifecycleWorker.execute { stopMicrophone(id, queuedNs) }
+    }
+
+    /** On [MicrophoneLifecycleWorker]; [queuedNs] is when the stop was asked for. */
+    private fun stopMicrophone(id: AudioStreamId, queuedNs: Long) {
+        val startNs = System.nanoTime()
         try {
             microphoneUplinks.remove(id)?.close()
         } finally {
+            val recorderNs = System.nanoTime()
             restoreAudioMode(id)
+            reportSlowMicrophoneStop(id, queuedNs, startNs, recorderNs, System.nanoTime())
         }
     }
+
+    /**
+     * On #1172 the audio mode once came back about 13 s after the call's last audio, and the iPhone had ended the
+     * session by then. TEARDOWN no longer waits for the stop, but a slow one still delays the next call's microphone;
+     * this line says how long the recorder and the audio mode each took, and how long the stop waited behind earlier
+     * microphone work.
+     */
+    private fun reportSlowMicrophoneStop(id: AudioStreamId, queuedNs: Long, startNs: Long, recorderNs: Long, endNs: Long) {
+        if (endNs - startNs < SLOW_MICROPHONE_STOP_NS) return
+        val line = "Audio: slow microphone stop elapsedMs=${(endNs - startNs) / 1_000_000} " +
+            "recorderMs=${(recorderNs - startNs) / 1_000_000} modeMs=${(endNs - recorderNs) / 1_000_000} " +
+            "queuedMs=${(startNs - queuedNs) / 1_000_000} stream=$id"
+        Log.w("xcertplay-usb", line)
+        runCatching { onAudioDiagnostic(line) }
+    }
+
+    /** Waits until the microphone work queued before this call has run; for tests. */
+    internal fun awaitMicrophoneWork(timeoutMillis: Long = 5_000L): Boolean =
+        MicrophoneLifecycleWorker.runAndWait(timeoutMillis)
 
     private fun enterCommunicationMode(id: AudioStreamId) {
         val manager = audioManager ?: return
@@ -588,6 +664,7 @@ class AndroidMediaSink(
             earpieceFallbackTried = false
             val speakerRequested = runCatching(callSpeakerphone).getOrDefault(false)
             if (speakerRequested) callSpeaker = CallSpeaker.on(manager)
+            mayLeaveCommunicationMode = before == AudioManager.MODE_NORMAL && !speakerRequested
             Log.i("xcertplay-usb", "audio mode $before -> ${manager.mode} for telephony stream=$id")
             // The report, not just logcat: a head unit left in the voice path plays no media,
             // and that cannot be diagnosed from a car without adb. A failing report must not
@@ -606,10 +683,33 @@ class AndroidMediaSink(
         val line = synchronized(audioModeLock) {
             if (communicationModeStream != id || callSpeaker != null || earpieceFallbackTried) return
             earpieceFallbackTried = true
+            mayLeaveCommunicationMode = false
             callSpeaker = CallSpeaker.on(manager)
             "Audio: call routed to the earpiece; loudspeaker=${callSpeaker != null} stream=$id"
         }
         runCatching { onAudioDiagnostic(line) }
+    }
+
+    /**
+     * Ends communication mode in the middle of the call [id], whose microphone only records silence in it (#1172), and
+     * returns whether the mode read back is normal. Only this call's own mode: not one that was already on when the
+     * call began, such as for a call on the car's own phone, and not on a device that needs the mode to play the call
+     * on its loudspeaker. [stillRecording] is false once the call's stream ended: its capture thread can outlive it,
+     * and by then the mode can belong to the next call, which has the same [id].
+     */
+    private fun leaveCommunicationMode(id: AudioStreamId, stillRecording: () -> Boolean): Boolean {
+        val manager = audioManager ?: return false
+        val left = synchronized(audioModeLock) {
+            if (communicationModeStream != id || !mayLeaveCommunicationMode || !stillRecording()) return false
+            // Reports the mode it reads back.
+            restoreAudioMode(id)
+            val normal = runCatching { manager.mode == AudioManager.MODE_NORMAL }.getOrDefault(false)
+            // Another process holds the mode, or Android refused the change: try again when the call ends.
+            if (!normal) communicationModeStream = id
+            normal
+        }
+        runCatching { onAudioDiagnostic("Audio: call microphone silent, communication mode left=$left stream=$id") }
+        return left
     }
 
     private fun restoreAudioMode(id: AudioStreamId?) {
@@ -666,12 +766,25 @@ class AndroidMediaSink(
         callEchoReferences.clear()
         val hadMedia = synchronized(mediaAudioTypes) { mediaAudioTypes.isNotEmpty().also { mediaAudioTypes.clear() } }
         if (hadMedia) onMediaAudioChanged(false)
-        try {
-            microphoneUplinks.values.forEach(MicrophoneUplink::close)
-        } finally {
-            microphoneUplinks.clear()
-            restoreAudioMode(null)
+        closeMicrophones()
+    }
+
+    /**
+     * Stops every microphone and gives the audio mode back after the microphone work already queued, and waits a
+     * bounded time for that. If the wait runs out it still happens, in order: the next sink's microphone work queues
+     * behind it on the same worker.
+     */
+    private fun closeMicrophones() {
+        microphoneClosed = true
+        val done = MicrophoneLifecycleWorker.runAndWait(CLOSE_MICROPHONE_WAIT_MILLIS) {
+            try {
+                microphoneUplinks.values.forEach(MicrophoneUplink::close)
+            } finally {
+                microphoneUplinks.clear()
+                restoreAudioMode(null)
+            }
         }
+        if (!done) Log.w("xcertplay-usb", "sink closed; microphone stop still running after ${CLOSE_MICROPHONE_WAIT_MILLIS}ms")
     }
 
     private fun videoDecoder(type: Int): VideoDecoder = synchronized(videoOwnershipLock) {
@@ -735,6 +848,7 @@ class AndroidMediaSink(
             echoReference = echoReference,
             voiceFilter = callVoiceFilter && format.audioType == TELEPHONY_AUDIO_TYPE,
         ).also {
+            it.readMusicVolume = ::readMusicVolume
             it.setNavigationAttenuationDb(navigationAttenuationDb)
             if (format.audioType == TELEPHONY_AUDIO_TYPE) it.onRoutedToEarpiece = { moveCallToLoudspeaker(id) }
             audioRenderers[id] = it
@@ -743,8 +857,22 @@ class AndroidMediaSink(
         }
     }
 
+    private fun readMusicVolume(): MusicVolume? = audioManager?.let { manager ->
+        runCatching {
+            MusicVolume(
+                value = manager.getStreamVolume(AudioManager.STREAM_MUSIC),
+                max = manager.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
+                muted = manager.isStreamMute(AudioManager.STREAM_MUSIC),
+                fixed = manager.isVolumeFixed,
+            )
+        }.getOrNull()
+    }
+
     private companion object {
         const val TELEPHONY_AUDIO_TYPE = "telephony"
+        const val SLOW_MICROPHONE_STOP_NS = 1_000_000_000L
+        /** How long [close] waits for the microphones to stop; see [closeMicrophones]. */
+        const val CLOSE_MICROPHONE_WAIT_MILLIS = 2_000L
     }
 }
 
@@ -1808,7 +1936,10 @@ private class AudioRenderer(
     private var firstPcmLogged = false
     private val packetsReceived = AtomicInteger()
     private val packetsDropped = AtomicInteger()
+    /** Packets dropped because the queue was full. */
     private val packetsDroppedTotal = AtomicInteger()
+    /** Stale packets the lag guard discarded. */
+    private val packetsDiscardedTotal = AtomicInteger()
     private val lastArrivalNs = AtomicLong()
     private val maxArrivalGapMs = AtomicLong()
     private val frameBytes = if (format.channels >= 2) 4 else 2
@@ -1823,10 +1954,11 @@ private class AudioRenderer(
     private var statsWindowStartNs = 0L
     private var statsLastUnderruns = 0
     private var bytesPerSecond = 0
-    private val bufferProgress = AudioBufferProgress(if (format.channels >= 2) 4 else 2)
+    private var bufferProgress = AudioBufferProgress(frameBytes)
     private var underrunsAtPlaybackStart = 0
     private var headAtPlaybackStart = 0
     private var droppedAtLastTrim = 0
+    private var discardedAtLastTrim = 0
     private var clockTrim: MediaClockTrim? = null
     /** Called when this call's track is routed to the earpiece; the sink moves the call to the loudspeaker. */
     @Volatile var onRoutedToEarpiece: (() -> Unit)? = null
@@ -1836,6 +1968,24 @@ private class AudioRenderer(
     private var rebufferPauseReportCount = 0
     private var rebufferRecoverReportCount = 0
     private var queueFullReportCount = 0
+    /** Music only, set with the track; see [MediaTrackStall]. */
+    @Volatile private var trackStall: MediaTrackStall? = null
+    /** Set once, when [trackStall] asks for a new track; writes stop until the worker has built it. */
+    @Volatile private var rebuildPending = false
+    private var awaitingRebuiltTrack = false
+    /**
+     * Music only; see [MediaFocusRestart]. It exists before the track, so a gain between "Audio: starting" and the
+     * track is kept. The channel is the one createTrack() maps: both depend only on what this renderer was built with.
+     */
+    private val focusRestart =
+        if (!speakerphoneCall && mappedSelection().channel == AudioChannel.MEDIA) MediaFocusRestart() else null
+    /** Reads Android's music volume for the report. */
+    var readMusicVolume: () -> MusicVolume? = { null }
+    private var musicVolume: MusicVolume? = null
+    private var mediaStartReported = false
+    private var playbackStartedNs = 0L
+    /** The clock of the stall and media-start checks; tests replace it. */
+    private var nanoTime: () -> Long = System::nanoTime
     private var diagnosticStage = "starting"
     private var lastDecoderOutputMetadata: String? = null
     private var decoderOutputReports = 0
@@ -1854,12 +2004,13 @@ private class AudioRenderer(
             val previous = lastArrivalNs.getAndSet(now)
             if (previous != 0L) maxArrivalGapMs.accumulateAndGet((now - previous) / 1_000_000L, ::maxOf)
             newestRtpSample = sample
+            trackStall?.packetArrived(nanoTime(), ::interruptBlockedWrite)
             // Hold short Wi-Fi bursts intact. If compressed audio remains >1.5s behind for
             // another 1.5s, skip only stale undecoded packets to catch up to the live song.
             val removed = mediaLagGuard?.recover(queue, sample, AudioPacket::sample, now) ?: 0
             if (removed > 0) {
                 packetsDropped.addAndGet(removed)
-                packetsDroppedTotal.addAndGet(removed)
+                packetsDiscardedTotal.addAndGet(removed)
                 if (lagRecoveryReports < MAX_REBUFFER_REPORTS) {
                     lagRecoveryReports++
                     report("Audio: stale media packet backlog recovered audioType=${format.audioType} " +
@@ -1904,6 +2055,8 @@ private class AudioRenderer(
             createTrack()
             diagnosticStage = "focus"
             requestAudioFocus()
+            // Read before playback: these are binder calls, and nothing can run dry yet.
+            if (trackStall != null) musicVolume = runCatching { readMusicVolume() }.getOrNull()
             while (running) {
                 // Report Settings changes from this worker, never from the UI thread, also between prompts.
                 applyNavigationAttenuation()
@@ -1913,6 +2066,9 @@ private class AudioRenderer(
                 // Waiting for the next UDP packet can strand decoded sound for hundreds of ms.
                 diagnosticStage = "decoder-output"
                 codec?.let(::drainCodec)
+                recoverStalledTrack()
+                restartRefusedStart()
+                reportMediaStart()
                 diagnosticStage = "buffer-maintenance"
                 maintainPlaybackBuffer()
                 diagnosticStage = "stats"
@@ -1930,6 +2086,7 @@ private class AudioRenderer(
             if (running) reportFailure(error)
             throw error
         } finally {
+            runCatching { reportMediaStart(force = true) }
             runCatching { logStatsIfDue(force = true) }
             release()
         }
@@ -2051,6 +2208,7 @@ private class AudioRenderer(
         diagnosticStage = "track-capacity"
         val capacityBytes = built.bufferSizeInFrames * frameBytes
         startThresholdBytes = MediaAudioBuffer.startBytesFor(plan.startBytes, capacityBytes, PREBUFFER_WRITE_CHUNK_BYTES)
+        if (mappedChannel == AudioChannel.MEDIA && trackStall == null) trackStall = MediaTrackStall()
         // Only music plays long enough for the clocks to drift apart; calls keep their echo reference exact.
         clockTrim = if (mappedChannel == AudioChannel.MEDIA) MediaClockTrim(format.sampleRate, (startThresholdBytes / frameBytes).toLong(),
             measuresTarget = true) else null
@@ -2391,6 +2549,8 @@ private class AudioRenderer(
 
     private fun writePcm(data: ByteArray, offset: Int = 0, length: Int = data.size) {
         val track = track ?: return
+        // What is left of the stalled track's music; the rebuilt track starts with what comes next.
+        if (rebuildPending) return
         diagnosticStage = "track-write"
         if (!firstPcmLogged && length > 0) {
             firstPcmLogged = true
@@ -2407,15 +2567,22 @@ private class AudioRenderer(
             fadeApplied = true
         }
         var written = 0
-        while (written < length && running) {
+        while (written < length && running && !rebuildPending) {
             val writeLength = if (playbackStarted) {
                 length - written
             } else {
                 minOf(length - written, PREBUFFER_WRITE_CHUNK_BYTES)
             }
             val writeStarted = System.nanoTime()
+            val stallWatch = trackStall?.takeIf { playbackStarted }
+            val stallStartNs = if (stallWatch != null) nanoTime() else 0L
+            stallWatch?.writeStarted()
             diagnosticStage = "track-write"
-            val count = track.write(data, offset + written, writeLength, AudioTrack.WRITE_BLOCKING)
+            val count = try {
+                track.write(data, offset + written, writeLength, AudioTrack.WRITE_BLOCKING)
+            } finally {
+                stallWatch?.writeEnded()
+            }
             maxWriteMs = maxOf(maxWriteMs, (System.nanoTime() - writeStarted) / 1_000_000L)
             if (count < 0) {
                 writeErrorsThisWindow++
@@ -2424,8 +2591,11 @@ private class AudioRenderer(
             }
             if (count == 0) {
                 zeroWritesThisWindow++
+                if (playbackStarted) focusRestart?.refused()
+                stallWatch?.let { noteRefusedWrite(it, track, stallStartNs) }
                 break
             }
+            trackStall?.clear()
             if (count < writeLength) partialWritesThisWindow++
             val framesWritten = count / frameBytes
             written += count
@@ -2459,12 +2629,124 @@ private class AudioRenderer(
         headAtPlaybackStart = track.playbackHeadPosition
         clockTrim?.measureAgain()
         track.play()
+        focusRestart?.played()
         playbackStarted = true
+        trackStall?.clear()
+        if (playbackStartedNs == 0L) playbackStartedNs = nanoTime()
         reportNavigationPlayback(track)
         if (rebufferCount > 0 && rebufferRecoverReportCount < MAX_REBUFFER_REPORTS) {
             rebufferRecoverReportCount++
             report("Audio: rebuffer recovered audioType=${format.audioType} rebufferCount=$rebufferCount")
         }
+    }
+
+    /** Worker: the playing track took nothing. Says so once the car has taken nothing for long enough. */
+    private fun noteRefusedWrite(watch: MediaTrackStall, track: AudioTrack, startedNs: Long) {
+        // A track that close() or the rebuffer paused refuses writes on purpose.
+        if (!running || rebuildPending || track.playState != AudioTrack.PLAYSTATE_PLAYING) {
+            watch.clear()
+            return
+        }
+        reportStall(watch.refused(startedNs, nanoTime(), track.playbackHeadPosition) ?: return)
+    }
+
+    /** Network thread, while the worker's write is blocked: only a pause makes that write return. */
+    private fun interruptBlockedWrite(stall: MediaTrackStall.Stall) {
+        if (!running) return
+        reportStall(stall)
+        // As in close(): quick calls that never wait for the worker.
+        if (stall.rebuild) runCatching { track?.pause() }
+    }
+
+    private fun reportStall(stall: MediaTrackStall.Stall) {
+        if (stall.rebuild) rebuildPending = true
+        val line = MediaAudioLines.notConsuming(stall.headFrames, stall.stalledNs, stall.zeroWrites, queue.size, stall.rebuild)
+        Log.w(TAG, line)
+        runCatching { report(line) }
+    }
+
+    /** Worker: replaces a track the car takes nothing from, once per stream, and reports whether that helped. */
+    private fun recoverStalledTrack() {
+        if (rebuildPending) {
+            if (running) rebuildTrack()
+            rebuildPending = false
+        } else if (awaitingRebuiltTrack && playbackStarted) {
+            val head = (track?.playbackHeadPosition ?: 0).toLong() and 0xffff_ffffL
+            if (head == 0L) return
+            awaitingRebuiltTrack = false
+            runCatching { report(MediaAudioLines.consumingAgain(head)) }
+        }
+    }
+
+    /** Any thread: the music focus changed. */
+    fun onMediaFocusChanged(change: Int) {
+        focusRestart?.focusChanged(change)
+    }
+
+    /**
+     * Worker: once music focus is back, starts a track again whose start the car refused, and again a little
+     * later while the car still refuses it. Only play() again: the track keeps what it holds, and [trackStall] keeps
+     * its evidence and rebuild.
+     */
+    private fun restartRefusedStart() {
+        val restart = focusRestart ?: return
+        val track = track ?: return
+        if (!running || rebuildPending) return
+        val due = restart.due(nanoTime()) {
+            (playbackStarted && track.playState == AudioTrack.PLAYSTATE_PLAYING) to track.playbackHeadPosition
+        } ?: return
+        diagnosticStage = "track-restart"
+        underrunsAtPlaybackStart = track.underrunCount
+        clockTrim?.measureAgain()
+        // A track that cannot be told to play was not started again, so the report does not say it was.
+        if (runCatching { track.play() }.isFailure) return
+        restart.played()
+        val line = MediaAudioLines.startNotAccepted(due.zeroWrites, due.number)
+        Log.w(TAG, line)
+        runCatching { report(line) }
+    }
+
+    private fun rebuildTrack() {
+        val old = track ?: return
+        diagnosticStage = "track-rebuild"
+        runCatching { old.pause() }
+        runCatching { old.flush() }
+        // A new or flushed track counts its frames from zero.
+        playbackStarted = false
+        prebufferBytes = 0
+        totalWrittenFrames = 0L
+        bufferProgress = AudioBufferProgress(frameBytes)
+        lastPlaybackHeadFrames = null
+        statsLastUnderruns = 0
+        fadeApplied = false
+        trackStall?.clear()
+        // Build the new track first: if the head unit refuses it, the old one is filled and started again.
+        try {
+            createTrack()
+        } catch (error: Exception) {
+            reportFailure(error)
+        }
+        val rebuilt = track
+        val recreated = rebuilt != null && rebuilt !== old
+        if (recreated) {
+            audioFocusCoordinator.replace(old, rebuilt!!)
+            runCatching { old.release() }
+        } else {
+            statsLastUnderruns = runCatching { old.underrunCount }.getOrDefault(0)
+        }
+        awaitingRebuiltTrack = true
+        runCatching { report(MediaAudioLines.rebuilt(recreated)) }
+    }
+
+    /** Worker: once per music stream, the volume it started with and, once it has settled, where it plays. */
+    private fun reportMediaStart(force: Boolean = false) {
+        if (mediaStartReported || playbackStartedNs == 0L || trackStall == null) return
+        if (!force && nanoTime() - playbackStartedNs < MEDIA_START_REPORT_NS) return
+        mediaStartReported = true
+        val line = MediaAudioLines.started(musicVolume, runCatching { track?.routedDevice?.type }.getOrNull(),
+            actualLegacyStreamType ?: 0)
+        Log.i(TAG, line)
+        runCatching { report(line) }
     }
 
     private fun reportNavigationPlayback(track: AudioTrack) {
@@ -2490,13 +2772,24 @@ private class AudioRenderer(
             ?: 0L
         val compressedPcmFrames = compressedRtpFrames * format.sampleRate /
             format.rtpClockRate.coerceAtLeast(1)
-        val dropped = packetsDroppedTotal.get() + inputDropped
-        if (dropped != droppedAtLastTrim) {
-            droppedAtLastTrim = dropped
-            trim.measureAgain()
+        // The lag guard cuts a second or more of queued music at once, which lowers the level for good: measure it
+        // again. A full queue or a busy decoder drops one packet at a time. Measuring again on each of those kept the
+        // trim at the slow rate it learned in a stall, so the queue stayed full and kept dropping (#1177).
+        val discarded = packetsDiscardedTotal.get()
+        if (discarded != discardedAtLastTrim) {
+            discardedAtLastTrim = discarded
+            trim.measureAgain(afterCut = true)
         }
         val head = track.playbackHeadPosition
-        trim.sample(bufferProgress.queuedBytes(head) / frameBytes, now, compressedPcmFrames,
+        val queuedFrames = bufferProgress.queuedBytes(head) / frameBytes
+        val dropped = packetsDroppedTotal.get()
+        if (dropped != droppedAtLastTrim) {
+            droppedAtLastTrim = dropped
+            // Across an RTP timestamp restart the waiting packets read as no time at all, and the track alone is not
+            // what overflowed: a target lowered to it would play music 1.5 % fast for a minute.
+            if (compressedRtpFrames > 0L || queue.size <= 1) trim.overflowed(queuedFrames + compressedPcmFrames)
+        }
+        trim.sample(queuedFrames, now, compressedPcmFrames,
             headMoving = head != headAtPlaybackStart, arrivedFrameNs = queuedFrameNsSince(trim.lastSampleNs, now))
         val rate = trim.rateDue(now) ?: return
         val result = runCatching { track.setPlaybackRate(rate) }.getOrDefault(AudioTrack.ERROR)
@@ -2690,7 +2983,10 @@ private class AudioRenderer(
         const val AUDIO_INPUT_WAIT_NS = 100_000_000L
         const val AUDIO_POLL_MILLIS = 10L
         const val BUFFER_TAIL_WAIT_NS = 500_000_000L
-        // Holds a burst after a Wi-Fi gap (~4 s of AAC) instead of dropping it.
+        /** The route is only known once the track plays. */
+        const val MEDIA_START_REPORT_NS = 1_000_000_000L
+        // Holds a burst after a Wi-Fi gap (~4 s of AAC) instead of dropping it. Wired LPCM packets hold about 7 ms,
+        // so the same count is only ~1.4 s of wired music (#1177).
         const val MAX_QUEUED_PACKETS = 192
         const val PREBUFFER_WRITE_CHUNK_BYTES = 2 * 1024
         const val STATS_TAG = "DiPlay-AudioStats"
