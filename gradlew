@@ -87,18 +87,26 @@ done
 APP_BASE_NAME=${0##*/}
 # Discard cd standard output in case $CDPATH is set (https://github.com/gradle/gradle/issues/25036)
 APP_HOME=$( cd -P "${APP_HOME:-./}" > /dev/null && printf '%s\n' "$PWD" ) || exit
-# Source-only checkout: use the explicitly installed Gradle when the wrapper JAR is absent.
-if [ ! -f "$APP_HOME/gradle/wrapper/gradle-wrapper.jar" ]; then
-    if [ -n "${GRADLE_HOME:-}" ] && [ -x "$GRADLE_HOME/bin/gradle" ]; then
-        exec "$GRADLE_HOME/bin/gradle" "$@"
+# Keep binary artifacts out of Git. Install only a verified Gradle wrapper.
+wrapper="$APP_HOME/gradle/wrapper/gradle-wrapper.jar"
+expected=497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7
+verify_wrapper() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        digest=$(sha256sum < "$1") || return 1
+    else
+        digest=$(shasum -a 256 < "$1") || return 1
     fi
-    if command -v gradle >/dev/null 2>&1; then
-        exec gradle "$@"
-    fi
-    echo 'Install Gradle 9.5.0 and set GRADLE_HOME or add gradle to PATH.' >&2
-    exit 1
+    [ "${digest%% *}" = "$expected" ]
+}
+if [ ! -f "$wrapper" ]; then
+    tmp=$(mktemp "$wrapper.XXXXXXXX") || exit 1
+    trap 'rm -f "$tmp"' EXIT
+    curl --proto '=https' --proto-redir '=https' -fsSL --retry 3 --connect-timeout 15 \
+        https://raw.githubusercontent.com/gradle/gradle/v9.5.0/gradle/wrapper/gradle-wrapper.jar -o "$tmp" || exit 1
+    verify_wrapper "$tmp" || { echo "Wrapper checksum mismatch" >&2; exit 1; }
+    mv "$tmp" "$wrapper" || exit 1
 fi
-
+verify_wrapper "$wrapper" || { echo "Unexpected Gradle wrapper. Remove the local wrapper JAR and retry." >&2; exit 1; }
 
 # Use the maximum available, or set MAX_FD != -1 to use that value.
 MAX_FD=maximum
