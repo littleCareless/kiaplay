@@ -160,8 +160,12 @@ class CarPlayHostSettingsTest {
         AirPlayPersistence.saveCustomAirPlayIcon(activity, icon)
         val file = AirPlayPersistence.loadCustomAirPlayIconFile(activity)!!.apply { setLastModified(1_000_000L) }
         runIconWork()
-        invoke("openSettingsMenu")
+        // The menu is prebuilt and reused, so its preview is already decoded; clearing it shows
+        // that opening does not decode again on the main thread.
         val preview = field("iconPreviewView") as ImageView
+        preview.setImageDrawable(null)
+        invoke("openSettingsMenu")
+        assertSame(preview, field("iconPreviewView"))
         assertNull(preview.drawable)
         assertTrue(runIconWork() > 0)
         assertNotNull((preview.drawable as BitmapDrawable).bitmap)

@@ -156,8 +156,12 @@ class WifiDirectChannelSettingsTest {
         assertFalse(prefs.getBoolean(AirPlayPersistence.KEY_WIFI_DIRECT_SCAN_PAUSE, true))
     }
 
-    @Test fun theScanPauseSwitchIsOnlyForWifiDirect() {
+    @Test fun theScanPauseSwitchIsForWifiDirectAndCarHotspotButNotSameLan() {
+        // A car hotspot can leave the Wi-Fi client searching beside it, so the pause applies there
+        // too; same LAN needs the search, so it never offers the switch.
         AirPlayPersistence.saveWirelessHotspotMode(activity, WirelessHotspotMode.MANUAL)
+        assertNotNull(findSwitch(controls(), activity.getString(R.string.settings_wifi_direct_scan_pause)))
+        AirPlayPersistence.saveWirelessHotspotMode(activity, WirelessHotspotMode.EXISTING_WIFI)
         assertNull(findSwitch(controls(), activity.getString(R.string.settings_wifi_direct_scan_pause)))
     }
 
