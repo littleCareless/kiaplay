@@ -1042,4 +1042,13 @@
     <string name="update_available_dialog_message">KiaPlay %1$s を利用できます。今すぐダウンロードするか、「設定 → アプリ情報」から後でインストールできます。</string>
     <string name="settings_update_offer_dialog">更新が見つかったらダイアログを表示</string>
     <string name="settings_update_offer_dialog_description">1日1回の確認で新しいバージョンが見つかると、KiaPlayのホーム画面でダウンロードするかどうかを一度だけ尋ねます。CarPlayの動作中や起動中には尋ねません。車が走行中かどうかは確認しません。</string>
+    <string name="settings_declare_automatic_appearance">CarPlayの外観モードを「自動」とiPhoneに通知（実験的機能）</string>
+    <string name="settings_declare_automatic_appearance_description">iPhoneの接続時に、CarPlayとその地図がライト／ダークを自動で選ぶことを通知します。KiaPlay 0.2.16以降と同じ動作です。CarPlayが「CarPlayの昼／夜モード」の設定に従わない場合は、オフにしてください。次回の接続から反映されます。</string>
+    <string name="settings_ambient_sensor_unavailable">光センサー：利用できません。この車載端末は光センサーをアプリに公開していません。代わりに「%1$s」または「%2$s」を選んでください。</string>
+    <string name="settings_ambient_sensor_waiting">光センサー：利用可能、測定値を待っています</string>
+    <string name="settings_ambient_sensor_silent">光センサー：利用可能ですが、測定値が届きません。代わりに「%1$s」または「%2$s」を選んでください。</string>
+    <string name="settings_ambient_sensor_reading">光センサー：利用可能、現在%1$dルクス</string>
+    <string name="video_cannot_load">動画の読み込みが止まりました。接続を確認して、もう一度お試しください。</string>
+    <string name="video_cannot_play_here">この動画は車の画面で再生できません。車載端末がこの形式を読み込めないか、デコードできません。</string>
+    <string name="video_cannot_play_on_car">この動画は車の画面で再生できません。</string>
 </resources>

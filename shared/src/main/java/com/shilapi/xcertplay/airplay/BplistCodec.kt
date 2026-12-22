@@ -322,6 +322,15 @@ object BplistCodec {
 
     private class Limits(var reads: Long, var payload: Long)
 
+    /** A view of data inside a decoded plist, spooled to a file without copying when large. */
+    internal class DataSlice internal constructor(val source: ByteArray, val offset: Int, val size: Int) {
+        init { require(offset >= 0 && size >= 0 && offset <= source.size - size) }
+        fun copySmallBytes(): ByteArray {
+            require(size <= 256 * 1024) { "bplist: large data must be spooled without copying" }
+            return source.copyOfRange(offset, offset + size)
+        }
+    }
+
     private sealed class Node
     private class Leaf(val body: ByteArray) : Node()
     private class Container(val head: ByteArray, val refs: IntArray) : Node()

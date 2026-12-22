@@ -505,6 +505,8 @@ open class CarPlayHostActivity : ComponentActivity() {
         }
     }
     private var activeDisplaySize: DisplaySize? = null
+    /** The full-screen window last had in front, for a start while covered (see [startWindow]). */
+    private var frontWindow: CarPlayFrontWindow? = null
     private var pendingDisplaySize: DisplaySize? = null
     private var sessionDisplay: CarPlaySessionDisplay? = null
     private var touchOutsideContent = false
@@ -752,6 +754,21 @@ open class CarPlayHostActivity : ComponentActivity() {
         val size = pendingDisplaySize ?: return@Runnable
         pendingDisplaySize = null
         applyDisplaySize(size)
+    }
+
+    // A size change waited for the video player; checked again once the bars it hid are back.
+    private var videoPlayerHeldSize = false
+    private var videoPlayerSettling = false
+    private val recheckSizeAfterVideoPlayer = Runnable {
+        videoPlayerSettling = false
+        videoPlayerHeldSize = false
+        // SVM owns the picture while it is up; its recovery rebinds and must not race a resize.
+        if (svmWatcher.active) return@Runnable
+        val view = videoView ?: return@Runnable
+        if (view.width > 0 && view.height > 0) {
+            appendLog("Video player closed; checking the window again at ${view.width}x${view.height}")
+            scheduleDisplaySize(view.width, view.height)
+        }
     }
 
     private var svmStoppedAt = 0L
@@ -1306,6 +1323,11 @@ open class CarPlayHostActivity : ComponentActivity() {
         }
         applyFullscreenMode()
         if (systemBarsChanged) refreshDisplaySizeAfterLayout()
+        if (videoPlayerHeldSize) {
+            videoPlayerSettling = true
+            mainHandler.removeCallbacks(recheckSizeAfterVideoPlayer)
+            mainHandler.postDelayed(recheckSizeAfterVideoPlayer, VIDEO_PLAYER_SETTLE_MILLIS)
+        }
         videoView?.post {
             val view = videoView ?: return@post
             if (view.width > 0 && view.height > 0) {
@@ -4771,6 +4793,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             oemLabel = oemLabel,
             icons = listOf(loadAirPlayIcon()),
             mainBufferedAudio = AirPlayPersistence.loadMainBufferedAudio(this),
+            declareAutomaticAppearance = AirPlayPersistence.loadDeclareAutomaticAppearance(this),
             speechWithout8And16Khz = AirPlayPersistence.loadSpeechWithout8And16Khz(this),
             callAtCallRate = AirPlayPersistence.loadCallAtCallRate(this),
             disableAudioOutput = carBluetoothAudio,
@@ -5498,7 +5521,8 @@ open class CarPlayHostActivity : ComponentActivity() {
     private fun applyDisplaySize(size: DisplaySize) {
         val display = sessionDisplay
         if (display != null && applyViewArea(size, display)) return
-        val layoutChanged = displayLayoutChanged(size)
+        val layoutChange = layoutChange(size)
+        val layoutChanged = layoutChange != null
         if (shuttingDown.get()) return
         if (size == activeDisplaySize && !layoutChanged) {
             // Teardown may have removed the session that made this same-size rotation pending.
@@ -5506,7 +5530,20 @@ open class CarPlayHostActivity : ComponentActivity() {
             return
         }
         val previous = activeDisplaySize
+        if (display != null && previous != null && !menuOpen && !handshakeResetInProgress && videoPlayerOverHost()) {
+            // The video player hides the system bars, which grows this window behind it.
+            // Keep the session canvas until back; SVM takeover/recovery is untouched.
+            videoPlayerHeldSize = true
+            val message = "Display changed ${previous.width}x${previous.height} -> ${size.width}x${size.height} " +
+                "while the video player is open; keeping CarPlay session canvas=${display.width}x${display.height} " +
+                "until back" + (layoutChange?.let { " ($it)" } ?: "")
+            appendLog(message)
+            Log.i(TAG, message)
+            videoView?.let { updateVideoLayout(it.width, it.height) }
+            return
+        }
         activeDisplaySize = size
+        noteFrontWindow(size)
         recordDetectedMaximum(size)
         updateResolutionMenu()
         if (previous == null) {
@@ -5540,11 +5577,17 @@ open class CarPlayHostActivity : ComponentActivity() {
             Log.i(TAG, message)
             videoView?.let { updateVideoLayout(it.width, it.height) }
         } else {
+            val why = layoutChange ?: display?.let { "larger than the session window ${it.windowWidth}x${it.windowHeight}" }
             restartCarPlay(
-                "Display changed ${previous.width}x${previous.height} -> ${size.width}x${size.height}",
+                "Display changed ${previous.width}x${previous.height} -> ${size.width}x${size.height}" +
+                    (why?.let { " ($it)" } ?: ""),
             )
         }
     }
+
+    /** The video player is over this screen, or just closed and its bars have not returned yet. */
+    private fun videoPlayerOverHost(): Boolean =
+        videoPlayerSettling || (CarPlayVideo.playerOnScreen && !hostAppearanceResumed)
 
     /**
      * Entering or leaving the head unit's split screen, or turning the screen with a square canvas, moves
@@ -5568,7 +5611,9 @@ open class CarPlayHostActivity : ComponentActivity() {
             Log.i(TAG, "Screen turned before the window resized (${size.width}x${size.height}); waiting for its size")
             return true
         }
-        val turned = previous != null && !split && (previous.height > previous.width) != portrait
+        // Against the area in use, not last window shape: leaving a taller-than-wide split window
+        // on a landscape screen is not a turn and must return to full screen.
+        val turned = previous != null && !split && areas.currentPortrait != portrait
         if (turned && !areas.turnsWithScreen) return false
         if (split) {
 
@@ -5585,6 +5630,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         // The same whole-screen area without a turn (a camera window, say) keeps the usual handling.
         if (!turned && target == areas.current && areas.kindOf(target) == CarPlayViewAreas.Kind.FULL_SCREEN) return false
         activeDisplaySize = size
+        noteFrontWindow(size)
         sessionDisplay = display.copy(rotation = displayRotation())
         val sent = if (target == areas.current) true else controller?.showViewArea(target) == true
         if (sent) areas.use(target)
@@ -5607,23 +5653,35 @@ open class CarPlayHostActivity : ComponentActivity() {
     @Suppress("DEPRECATION")
     private fun displayRotation(): Int = videoView?.display?.rotation ?: windowManager.defaultDisplay.rotation
 
-    private fun displayLayoutChanged(newSize: DisplaySize? = activeDisplaySize): Boolean {
-        val display = sessionDisplay ?: return false
-        if (display.rotation != displayRotation()) return true
-        if (display.hideTopBar != hideTopBar || display.hideBottomBar != hideBottomBar) return true
+    private fun displayLayoutChanged(newSize: DisplaySize? = activeDisplaySize): Boolean = layoutChange(newSize) != null
+
+    /**
+     * Why the window no longer matches the session layout, or null. The multi-window aspect test
+     * applies only in multi-window/PiP; outside, a new shape is system bars coming and going
+     * (another app in front) and must not reconnect.
+     */
+    private fun layoutChange(newSize: DisplaySize? = activeDisplaySize): String? {
+        val display = sessionDisplay ?: return null
+        val rotation = displayRotation()
+        if (display.rotation != rotation) return "rotation ${display.rotation} -> $rotation"
+        if (display.hideTopBar != hideTopBar || display.hideBottomBar != hideBottomBar) {
+            return "saved bars hideTop=${display.hideTopBar} -> $hideTopBar hideBottom=${display.hideBottomBar} -> $hideBottomBar"
+        }
         if (newSize != null && newSize.width > 0 && newSize.height > 0 &&
-            display.windowWidth > 0 && display.windowHeight > 0) {
-            // The negotiated canvas may be square to support screen rotation; compare the
-            // actual startup window instead, or every return to a landscape window looks like PiP.
+            display.windowWidth > 0 && display.windowHeight > 0 && multiWindowOrPip()) {
             val baseAspect = display.windowWidth.toDouble() / display.windowHeight
             val currentAspect = newSize.width.toDouble() / newSize.height
             val aspectDiff = kotlin.math.abs(currentAspect / baseAspect - 1.0)
             if (aspectDiff > 0.08 && AirPlayPersistence.loadAdaptPipResolution(this)) {
-                return true
+                return String.format(java.util.Locale.ROOT, "multi-window aspect %.2f -> %.2f, adapt multi-window resolution on",
+                    baseAspect, currentAspect)
             }
         }
-        return false
+        return null
     }
+
+    private fun multiWindowOrPip(): Boolean = isMultiWindowActive() ||
+        (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode)
 
     private fun contentRect(viewWidth: Int, viewHeight: Int): CarPlayVideoLayout {
         val display = sessionDisplay ?: return CarPlayVideoLayout(0f, 0f, viewWidth.toFloat(), viewHeight.toFloat())
@@ -5717,7 +5775,29 @@ open class CarPlayHostActivity : ComponentActivity() {
         ) {
             return
         }
-        startCarPlay(size)
+        startCarPlay(startWindow(size))
+    }
+
+    /** Remembers [size] as the full-screen window when in front, not split, not SVM-covered. */
+    private fun noteFrontWindow(size: DisplaySize) {
+        if (!hostAppearanceResumed || temporarySystemBarsVisible || isMultiWindowActive() || svmWatcher.active) return
+        frontWindow = CarPlayFrontWindow(size.width, size.height, displayRotation(), hideTopBar, hideBottomBar)
+    }
+
+    /**
+     * Window a new session starts in. Covered by another app, the full-screen window shrinks as
+     * system bars return for the app in front; a covered reconnect then takes the last front
+     * window, or returning reconnects again only to grow. In front / multi-window / SVM, as-is.
+     */
+    private fun startWindow(size: DisplaySize): DisplaySize {
+        if (hostAppearanceResumed || isMultiWindowActive() || svmWatcher.active) return size
+        val front = frontWindow ?: return size
+        if (!front.replaces(size.width, size.height, displayRotation(), hideTopBar, hideBottomBar)) return size
+        val message = "Not in front; starting at full window ${front.width}x${front.height}, " +
+            "not the covered ${size.width}x${size.height}"
+        appendLog(message)
+        Log.i(TAG, message)
+        return DisplaySize(front.width, front.height)
     }
 
     private fun reconnectAfterLoss(
@@ -6271,10 +6351,12 @@ open class CarPlayHostActivity : ComponentActivity() {
             }
             return true
         }
+        if (event.actionMasked != MotionEvent.ACTION_UP) CarPlayVideo.onCarPlayTouch(event)
         if (gestureFingerCount > 0 && holdTouch(event, content)) return true
         flushHeldTouch()
         val contacts = CarPlayTouchMapper.contacts(event, content)
         val queued = controller?.sendTouch(contacts) ?: false
+        if (event.actionMasked == MotionEvent.ACTION_UP) CarPlayVideo.onCarPlayTouch(event, queued)
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN,
             MotionEvent.ACTION_POINTER_DOWN,
@@ -6616,6 +6698,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         private const val NO_PICTURE_RECHECK_MILLIS = 250L
         const val LOG_RETENTION_MILLIS = 5 * 60_000L
         const val DISPLAY_CHANGE_DEBOUNCE_MILLIS = 500L
+        const val VIDEO_PLAYER_SETTLE_MILLIS = 1_500L
         const val CONFIGURATION_POLL_INTERVAL_MILLIS = 2_000L
         const val RECONNECT_DELAY_MILLIS = 2_000L
         const val IAP_TUNNEL_RECONNECT_DELAY_MILLIS = 15_000L
@@ -6658,6 +6741,20 @@ open class CarPlayHostActivity : ComponentActivity() {
         val channel: Int? = null,
         val backend: String? = null,
     )
+}
+
+/** Full-screen window last in front, with screen turn and bars then. */
+internal data class CarPlayFrontWindow(
+    val width: Int,
+    val height: Int,
+    val rotation: Int,
+    val hideTopBar: Boolean,
+    val hideBottomBar: Boolean,
+) {
+    fun replaces(width: Int, height: Int, rotation: Int, hideTopBar: Boolean, hideBottomBar: Boolean): Boolean =
+        width > 0 && height > 0 && rotation == this.rotation &&
+            hideTopBar == this.hideTopBar && hideBottomBar == this.hideBottomBar &&
+            width <= this.width && height <= this.height && (width < this.width || height < this.height)
 }
 
 internal data class CarPlaySessionDisplay(

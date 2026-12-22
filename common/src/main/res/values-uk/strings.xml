@@ -952,4 +952,9 @@
     <string name="update_available_dialog_message">Доступний KiaPlay %1$s. Завантажте його зараз або встановіть пізніше в розділі «Налаштування → Про застосунок».</string>
     <string name="settings_update_offer_dialog">Показувати діалог, коли знайдено оновлення</string>
     <string name="settings_update_offer_dialog_description">Коли щоденна перевірка знаходить нову версію, KiaPlay також один раз запитує на своєму головному екрані, чи завантажити її. Поки CarPlay працює або запускається, запит не з’являється. KiaPlay не перевіряє, чи рухається автомобіль.</string>
+    <string name="settings_declare_automatic_appearance">Повідомляти iPhone, що оформлення CarPlay автоматичне (експериментально)</string>
+    <string name="settings_declare_automatic_appearance_description">Під час підключення iPhone KiaPlay повідомляє йому, що CarPlay і його карта вибирають світле чи темне оформлення автоматично, як це робиться починаючи з KiaPlay 0.2.16. Якщо CarPlay не дотримується налаштування «Денний/нічний режим CarPlay», вимкніть цей параметр. Застосовується з наступного підключення.</string>
+    <string name="video_cannot_load">Відео перестало завантажуватися. Перевірте підключення й спробуйте ще раз.</string>
+    <string name="video_cannot_play_here">Це відео не можна відтворити на екрані автомобіля: головний пристрій не може прочитати або декодувати його формат.</string>
+    <string name="video_cannot_play_on_car">Це відео не можна відтворити на екрані автомобіля.</string>
 </resources>

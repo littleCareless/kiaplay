@@ -5,6 +5,11 @@ import java.io.Closeable
 
 /** iOS 27 video in car, played by the host in the car's own player (see [VideoInCar]). */
 interface CarPlayVideoListener {
+    fun usesIphoneNetworkForVideo(): Boolean = false
+    fun onVideoResourceRejected(streamId: Long, reason: String, bodyBytes: Int) {}
+    fun claimVideoResourceResponse(streamId: Long, requestId: Long): Boolean = false
+    /** A playback control stream ended; its queue no longer owns the retained local player. */
+    fun onVideoStreamEnded(streamId: Long) {}
     /** Whether the car is in P, or null when it cannot tell. Blocking; read once a second while CarPlay runs. */
     fun readParked(): Boolean?
 

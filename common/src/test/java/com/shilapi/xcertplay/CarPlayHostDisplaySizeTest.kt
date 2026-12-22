@@ -100,10 +100,30 @@ class CarPlayHostDisplaySizeTest {
 
     @Test fun aNarrowWindowWithAdaptPipResolutionTriggersReconnect() {
         AirPlayPersistence.saveAdaptPipResolution(activity, true)
-        val display = startSession()
+        startSession()
+        shadowOf(activity).setInMultiWindowMode(true)
         applySize(700, 990)
         assertEquals(1, getField("restartGeneration"))
         assertNull(getField("sessionDisplay"))
+    }
+
+    @Test fun barsReturningAsAnotherAppOpensKeepTheSessionWithAdaptMultiWindowResolution() {
+        AirPlayPersistence.saveAdaptPipResolution(activity, true)
+        val display = startSession(windowHeight = 1080)
+        applySize(1920, 952)
+        assertSame(display, getField("sessionDisplay"))
+        assertEquals(0, getField("restartGeneration"))
+        applySize(1920, 1080)
+        assertSame(display, getField("sessionDisplay"))
+        assertEquals(0, getField("restartGeneration"))
+    }
+
+    @Test fun aNarrowFullScreenWindowWithAdaptPipResolutionKeepsTheSession() {
+        AirPlayPersistence.saveAdaptPipResolution(activity, true)
+        val display = startSession()
+        applySize(700, 990)
+        assertSame(display, getField("sessionDisplay"))
+        assertEquals(0, getField("restartGeneration"))
     }
 
     @Test fun resumingASquareCanvasInTheSameWindowDoesNotReconnect() {
@@ -127,6 +147,7 @@ class CarPlayHostDisplaySizeTest {
         AirPlayPersistence.saveAdaptPipResolution(activity, true)
         startSession(windowHeight = 1080, canvasHeight = 1920)
 
+        shadowOf(activity).setInMultiWindowMode(true)
         applySize(700, 1080)
 
         assertEquals(1, getField("restartGeneration"))

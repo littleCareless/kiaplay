@@ -1002,4 +1002,9 @@
     <string name="update_available_dialog_message">KiaPlay %1$s 已可下载。可以现在下载，也可以稍后在「设置 → 关于」中安装。</string>
     <string name="settings_update_offer_dialog">发现更新时弹窗提示</string>
     <string name="settings_update_offer_dialog_description">每日检查发现新版本后，KiaPlay 还会在自己的主屏幕上询问一次是否下载。CarPlay 运行或启动期间不会询问。KiaPlay 不会检查车辆是否正在行驶。</string>
+    <string name="settings_declare_automatic_appearance">告诉 iPhone CarPlay 外观为自动（实验性）</string>
+    <string name="settings_declare_automatic_appearance_description">iPhone 连接时告诉它 CarPlay 及其地图自动选择浅色或深色，KiaPlay 自 0.2.16 起一直这样做。如果 CarPlay 不跟随“CarPlay 日夜模式”设置，请关闭此项。下次连接时生效。</string>
+    <string name="video_cannot_load">视频已停止加载。请检查连接后重试。</string>
+    <string name="video_cannot_play_here">此视频无法在车机屏幕上播放：车机无法读取或解码其格式。</string>
+    <string name="video_cannot_play_on_car">此视频无法在车机屏幕上播放。</string>
 </resources>

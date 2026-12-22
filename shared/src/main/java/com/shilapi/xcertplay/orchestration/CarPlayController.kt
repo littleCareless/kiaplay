@@ -517,6 +517,10 @@ class CarPlayController(
             if (activeSession === session) videoListener?.onVideoUiRequested()
         }
 
+        override fun onVideoControlStreamEnded(session: AirPlaySession, streamId: Long) {
+            if (activeSession === session) videoListener?.onVideoStreamEnded(streamId)
+        }
+
         override fun onCommand(session: AirPlaySession, type: String, params: Map<String, Any?>) {
             debugLog(
                 "AirPlay command type=$type params=${params.keys.sorted().joinToString(",")}",
@@ -1972,6 +1976,9 @@ class CarPlayController(
 
             override fun onVideoPlaybackUiRequested(session: AirPlaySession) =
                 sessionListener.onVideoPlaybackUiRequested(session)
+
+            override fun onVideoControlStreamEnded(session: AirPlaySession, streamId: Long) =
+                sessionListener.onVideoControlStreamEnded(session, streamId)
         }
 
     private fun onWirelessTunnelReady(generation: Int) {

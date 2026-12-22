@@ -308,6 +308,22 @@ class SettingsBackupCodecTest {
     }
 
     @Test
+    fun aFreshInstallTakesDeclareAutomaticAppearanceOnlyAsABoolean() {
+        // Default on (prior unconditional declaration); a wrong type must not flip it.
+        prefs("xcertplay_airplay").edit().clear().commit()
+        assertTrue(AirPlayPersistence.loadDeclareAutomaticAppearance(context))
+        fun import(value: String) = SettingsBackupCodec.import(context,
+            """{"format": "diplay-settings", "version": 1, "settings": {"xcertplay_airplay": {"declare_automatic_appearance": $value}}}""".toByteArray())
+        for (wrong in listOf("\"yes\"", "1")) {
+            prefs("xcertplay_airplay").edit().clear().commit()
+            assertEquals(wrong, 0, import(wrong).applied)
+            assertTrue(wrong, AirPlayPersistence.loadDeclareAutomaticAppearance(context))
+        }
+        assertEquals(1, import("false").applied)
+        assertFalse(AirPlayPersistence.loadDeclareAutomaticAppearance(context))
+    }
+
+    @Test
     fun aFreshInstallTakesBluetoothAutoOnOnlyAsABoolean() {
         fun import(value: String) = SettingsBackupCodec.import(context,
             """{"format": "diplay-settings", "version": 1, "settings": {"xcertplay_airplay": {"bluetooth_auto_on": $value}}}""".toByteArray())

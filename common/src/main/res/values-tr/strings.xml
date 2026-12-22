@@ -1028,4 +1028,9 @@
     <string name="update_available_dialog_message">KiaPlay %1$s kullanıma sunuldu. Şimdi indirin veya daha sonra Ayarlar → Hakkında bölümünden yükleyin.</string>
     <string name="settings_update_offer_dialog">Güncelleme bulunduğunda iletişim kutusu göster</string>
     <string name="settings_update_offer_dialog_description">Günlük kontrol yeni bir sürüm bulduğunda KiaPlay, ana ekranında bunu indirmek isteyip istemediğinizi de bir kez sorar. CarPlay çalışırken veya başlatılırken sormaz. Aracın hareket edip etmediğini kontrol etmez.</string>
+    <string name="settings_declare_automatic_appearance">iPhone\'a CarPlay görünümünün otomatik olduğunu bildir (deneysel)</string>
+    <string name="settings_declare_automatic_appearance_description">iPhone bağlandığında ona CarPlay\'in ve haritasının açık veya koyu görünümü otomatik seçtiğini bildirir; KiaPlay 0.2.16\'dan beri böyle yapıyor. CarPlay, CarPlay gündüz/gece modu ayarını takip etmiyorsa bu ayarı kapatın. Sonraki bağlantıda geçerli olur.</string>
+    <string name="video_cannot_load">Videonun yüklenmesi durdu. Bağlantıyı kontrol edip yeniden deneyin.</string>
+    <string name="video_cannot_play_here">Bu video araç ekranında oynatılamıyor: ana ünite biçimini okuyamıyor veya çözemiyor.</string>
+    <string name="video_cannot_play_on_car">Bu video araç ekranında oynatılamıyor.</string>
 </resources>

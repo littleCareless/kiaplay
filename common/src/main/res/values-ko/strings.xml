@@ -1036,4 +1036,9 @@
     <string name="update_available_dialog_message">KiaPlay %1$s 버전을 사용할 수 있습니다. 지금 다운로드하거나 나중에 설정 → 정보에서 설치하세요.</string>
     <string name="settings_update_offer_dialog">업데이트를 찾으면 대화상자 표시</string>
     <string name="settings_update_offer_dialog_description">하루 한 번의 확인에서 새 버전을 찾으면 KiaPlay가 홈 화면에서 다운로드할지 한 번 묻습니다. CarPlay가 실행 중이거나 시작 중일 때는 묻지 않습니다. 차량이 움직이고 있는지는 확인하지 않습니다.</string>
+    <string name="settings_declare_automatic_appearance">CarPlay 모양이 자동임을 iPhone에 알리기 (실험 기능)</string>
+    <string name="settings_declare_automatic_appearance_description">iPhone이 연결될 때 CarPlay와 CarPlay 지도가 라이트 또는 다크를 자동으로 선택한다고 알립니다. KiaPlay 0.2.16부터의 동작과 같습니다. CarPlay가 CarPlay 주간/야간 모드 설정을 따르지 않으면 이 설정을 끄세요. 다음 연결부터 적용됩니다.</string>
+    <string name="video_cannot_load">동영상 불러오기가 중단되었습니다. 연결을 확인한 뒤 다시 시도하세요.</string>
+    <string name="video_cannot_play_here">이 동영상은 차량 화면에서 재생할 수 없습니다. 헤드 유닛이 이 형식을 읽거나 디코딩할 수 없습니다.</string>
+    <string name="video_cannot_play_on_car">이 동영상은 차량 화면에서 재생할 수 없습니다.</string>
 </resources>

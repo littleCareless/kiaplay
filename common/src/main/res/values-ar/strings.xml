@@ -989,4 +989,9 @@
     <string name="update_available_dialog_message">يتوفر KiaPlay %1$s. نزّله الآن أو ثبّته لاحقاً من الإعدادات ← حول.</string>
     <string name="settings_update_offer_dialog">إظهار نافذة حوار عند العثور على تحديث</string>
     <string name="settings_update_offer_dialog_description">عندما يعثر التحقق اليومي على إصدار جديد، يسألك KiaPlay أيضًا مرة واحدة في شاشته الرئيسية إن كنت تريد تنزيله. لا يسأل أثناء تشغيل CarPlay أو أثناء بدء تشغيله. ولا يتحقق مما إذا كانت السيارة تتحرك.</string>
+    <string name="settings_declare_automatic_appearance">إبلاغ iPhone بأن مظهر CarPlay تلقائي (تجريبي)</string>
+    <string name="settings_declare_automatic_appearance_description">عند اتصال iPhone، يُبلغه KiaPlay بأن CarPlay وخريطته يختاران المظهر الفاتح أو الداكن تلقائيًا، كما يفعل KiaPlay منذ الإصدار 0.2.16. إذا لم يتبع CarPlay إعداد وضع النهار والليل في CarPlay، فأوقف هذا الخيار. يُطبَّق عند الاتصال التالي.</string>
+    <string name="video_cannot_load">توقف تحميل الفيديو. تحقّق من الاتصال وحاول مرة أخرى.</string>
+    <string name="video_cannot_play_here">لا يمكن تشغيل هذا الفيديو على شاشة السيارة: لا تستطيع وحدة القيادة قراءة صيغته أو فك ترميزها.</string>
+    <string name="video_cannot_play_on_car">لا يمكن تشغيل هذا الفيديو على شاشة السيارة.</string>
 </resources>

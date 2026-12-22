@@ -28,6 +28,24 @@ class AirPlayInfoPlistTest {
     }
 
     @Test
+    fun optingOutOmitsAutomaticAppearanceKeysOnBothDisplays() {
+        val config = AirPlayConfig(
+            deviceName = "test", deviceId = "02:00:00:00:00:02", btMac = "02:00:00:00:00:02",
+            sourceVersion = "366.0",
+            main = AirPlayDisplayConfig(widthPixels = 1280, heightPixels = 720),
+            cluster = AirPlayDisplayConfig(widthPixels = 960, heightPixels = 360),
+            declareAutomaticAppearance = false,
+        )
+        val displays = AirPlayInfoPlist.build(config)["displays"] as List<*>
+        for (display in displays) {
+            val fields = display as Map<*, *>
+            for (key in listOf("uiAppearanceMode", "uiAppearanceSetting", "mapAppearanceMode", "mapAppearanceSetting")) {
+                assertFalse(key, fields.containsKey(key))
+            }
+        }
+    }
+
+    @Test
     fun defaultDisplayIncludesFullViewAndSafeAreas() {
         val info = AirPlayInfoPlist.build(
             AirPlayConfig(

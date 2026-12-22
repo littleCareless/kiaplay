@@ -175,6 +175,7 @@ internal object SettingsInformationArchitecture {
 /** DiAuto's visual language, with a connection flow for an independent CarPlay receiver. */
 class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
     private val handler = Handler(Looper.getMainLooper())
+    private var ambientSensorProbe: (() -> Unit)? = null
     private var appNight = true
     override val currentAppNight: Boolean get() = appNight
     private var palette = DiPlayPalette.DARK
@@ -2027,6 +2028,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             ) { index ->
                 AirPlayPersistence.saveCarPlayNightMode(this, nightModes[index])
                 ambientControls.visibility = if (nightModes[index] == CarPlayNightMode.AMBIENT) View.VISIBLE else View.GONE
+                if (nightModes[index] == CarPlayNightMode.AMBIENT) ambientSensorProbe?.invoke()
                 scheduleControls.visibility = if (nightModes[index] == CarPlayNightMode.SCHEDULE) View.VISIBLE else View.GONE
                 handler.post(::checkForAppearanceChange)
             }
@@ -2038,6 +2040,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             ambientControls.addView(label(getString(R.string.carplay_night_ambient_hint), 14, MUTED).apply {
                 setPadding(0, 0, 0, dp(18))
             })
+            ambientSensorStatus(ambientControls)
             ambientLightThresholdControl(ambientControls)
             nightDelaySettingControl(ambientControls, R.string.ambient_delay_title, R.string.ambient_delay_hint,
                 0..60, 2, R.string.ambient_delay_summary, { AirPlayPersistence.loadAmbientDelaySeconds(this) },
@@ -2049,6 +2052,11 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             scheduleTimeControl(scheduleControls, start = true)
             scheduleTimeControl(scheduleControls, start = false)
             card.addView(scheduleControls)
+            toggle(card, getString(R.string.settings_declare_automatic_appearance),
+                getString(R.string.settings_declare_automatic_appearance_description),
+                AirPlayPersistence.loadDeclareAutomaticAppearance(this)) {
+                AirPlayPersistence.saveDeclareAutomaticAppearance(this, it)
+            }
             card.addView(button(getString(R.string.picture_adjustments), false) {
                 OwnScreenStart.start(this, CarPlayScreen.intent(this)
                     .putExtra("picture_controls", true).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
@@ -4682,6 +4690,61 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         }
         parent.addView(control, matchButton(0, 60))
         parent.addView(space(12))
+    }
+
+    /**
+     * Sensor diagnostic for ambient mode: unavailable / waiting / silent / reading.
+     * Read only while the status line is shown; one-shot, unregisters on reading, timeout or detach.
+     * The fallback itself (follow Android) lives in CarPlayNightModeController; KiaNightSource is untouched.
+     */
+    private fun ambientSensorStatus(parent: LinearLayout) {
+        val status = label("", 14, MUTED).apply { setPadding(0, 0, 0, dp(18)) }
+        parent.addView(status)
+        fun otherModes(res: Int) = getString(res,
+            getString(R.string.carplay_night_system), getString(R.string.carplay_night_schedule))
+        var listener: android.hardware.SensorEventListener? = null
+        var manager: android.hardware.SensorManager? = null
+        val silent = Runnable {
+            listener?.let { manager?.unregisterListener(it) }; listener = null
+            if (status.isShown) status.text = otherModes(R.string.settings_ambient_sensor_silent)
+        }
+        fun probe() {
+            if (!status.isShown) return
+            handler.removeCallbacks(silent)
+            listener?.let { manager?.unregisterListener(it) }; listener = null
+            manager = getSystemService(android.hardware.SensorManager::class.java)
+            val sensor = manager?.getDefaultSensor(android.hardware.Sensor.TYPE_LIGHT)
+            if (manager == null || sensor == null) {
+                status.text = otherModes(R.string.settings_ambient_sensor_unavailable)
+                return
+            }
+            status.text = getString(R.string.settings_ambient_sensor_waiting)
+            val l = object : android.hardware.SensorEventListener {
+                override fun onSensorChanged(event: android.hardware.SensorEvent) {
+                    handler.removeCallbacks(silent)
+                    manager?.unregisterListener(this); listener = null
+                    val lux = event.values.firstOrNull() ?: return
+                    if (status.isShown) status.text =
+                        getString(R.string.settings_ambient_sensor_reading, lux.toInt())
+                }
+                override fun onAccuracyChanged(sensor: android.hardware.Sensor?, accuracy: Int) = Unit
+            }
+            listener = l
+            if (!manager!!.registerListener(l, sensor, android.hardware.SensorManager.SENSOR_DELAY_NORMAL)) {
+                listener = null
+                status.text = otherModes(R.string.settings_ambient_sensor_unavailable)
+                return
+            }
+            handler.postDelayed(silent, 3_000L)
+        }
+        ambientSensorProbe = ::probe
+        status.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) { v.post { probe() } }
+            override fun onViewDetachedFromWindow(v: View) {
+                handler.removeCallbacks(silent)
+                listener?.let { manager?.unregisterListener(it) }; listener = null
+            }
+        })
     }
 
     private fun ambientLightThresholdControl(parent: LinearLayout) {

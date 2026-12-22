@@ -1030,4 +1030,9 @@
     <string name="update_available_dialog_message">KiaPlay %1$s è disponibile. Scaricalo ora o installalo più tardi in Impostazioni → Info.</string>
     <string name="settings_update_offer_dialog">Mostra una finestra di dialogo quando viene trovato un aggiornamento</string>
     <string name="settings_update_offer_dialog_description">Quando il controllo giornaliero trova una nuova versione, KiaPlay chiede anche una volta, nella sua schermata Home, se vuoi scaricarla. Non lo chiede mentre CarPlay è in funzione o si sta avviando. Non controlla se l’auto è in movimento.</string>
+    <string name="settings_declare_automatic_appearance">Comunica all’iPhone che l’aspetto di CarPlay è automatico (sperimentale)</string>
+    <string name="settings_declare_automatic_appearance_description">Quando l’iPhone si connette, gli comunica che CarPlay e la sua mappa scelgono chiaro o scuro automaticamente, come fa KiaPlay dalla 0.2.16. Se CarPlay non segue l’impostazione Modalità giorno/notte di CarPlay, disattiva questa opzione. Si applica alla prossima connessione.</string>
+    <string name="video_cannot_load">Il video ha smesso di caricarsi. Controlla la connessione e riprova.</string>
+    <string name="video_cannot_play_here">Questo video non può essere riprodotto sullo schermo dell’auto: la head unit non riesce a leggerne o decodificarne il formato.</string>
+    <string name="video_cannot_play_on_car">Questo video non può essere riprodotto sullo schermo dell’auto.</string>
 </resources>

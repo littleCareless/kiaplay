@@ -42,6 +42,8 @@ interface AirPlaySessionListener {
     fun onRemoteControlMessage(session: AirPlaySession, streamId: Long, message: Map<String, Any?>) {}
     /** Video in car: requestUI "videoplayback:", the iPhone asks the car to show its video player. */
     fun onVideoPlaybackUiRequested(session: AirPlaySession) {}
+    /** Video in car: a video control stream was torn down by id. */
+    fun onVideoControlStreamEnded(session: AirPlaySession, streamId: Long) {}
     /** False when this listener drops "TRACE " lines: the session then skips building their hex dumps. */
     val wantsTrace: Boolean get() = true
     fun onDebugLog(message: String) {}
@@ -89,6 +91,7 @@ class AirPlaySession(
     internal var encBuf = ByteArray(0)
     internal var deviceBtMac = ""
     internal val activeStreams = linkedSetOf<Int>()
+    private var videoControlStreamIds = emptySet<Long>()
 
     /** Counts the iPhone's cluster stream setups; 0 while no cluster stream is up. */
     @Volatile var clusterStream = 0
@@ -875,6 +878,17 @@ class AirPlaySession(
                     if (streamResponse != null) {
                         activeStreams.add(type)
                         result.add(streamResponse)
+                        val videoControl = config.videoInCar && uuid in VideoInCar.REMOTE_CONTROL_UUIDS &&
+                            (stream["controlType"] as? Number)?.toInt() == 1
+                        val id = (streamResponse["streamID"] as? Number)?.toLong()
+                        if (videoControl && id != null && id > 2) {
+                            // Cap bounds the registry only; never refuse a video control stream for it.
+                            val tracked = (videoControlStreamIds + id).toList()
+                            if (tracked.size > MAX_VIDEO_CONTROL_STREAMS) {
+                                debugLog("video resource stream forgotten id=${tracked.first()} reason=stream_limit")
+                            }
+                            videoControlStreamIds = tracked.takeLast(MAX_VIDEO_CONTROL_STREAMS).toSet()
+                        }
                     }
                 }
                 else -> debugLog("airplay unsupported stream type=$type")
@@ -923,7 +937,13 @@ class AirPlaySession(
         else ((decodedBody as? Map<*, *>)?.get("streams") as? List<*>)?.filterIsInstance<Map<*, *>>()?.forEach {
             if ((it["type"] as? Number)?.toInt() == STREAM_TYPE_DATA) {
                 val id = it["streamID"]
-                if (id == null) closeVehicleStreams() else (id as? Number)?.let { number -> closeVehicleStreams(number.toLong()) }
+                if (id == null) closeVehicleStreams() else (id as? Number)?.let { number ->
+                    closeVehicleStreams(number.toLong())
+                    if (videoControlStreamIds.contains(number.toLong())) {
+                        videoControlStreamIds = videoControlStreamIds - number.toLong()
+                        listener.onVideoControlStreamEnded(this, number.toLong())
+                    }
+                }
             }
         }
 
@@ -1117,6 +1137,7 @@ class AirPlaySession(
         const val STREAM_TYPE_ALT_AUDIO = 101
         const val STREAM_TYPE_MAIN_HIGH_AUDIO = 102
         const val STREAM_TYPE_DATA = 130
+        private const val MAX_VIDEO_CONTROL_STREAMS = 16
         const val STREAM_TYPE_MAIN_BUFFERED_AUDIO = 103
         private val SESSION_METHODS = setOf("SETUP", "RECORD", "TEARDOWN", "SET_PARAMETER")
         private val BUFFERED_AUDIO_METHODS = setOf("SETRATE", "SETRATEANCHORTIME", "GETANCHOR", "FLUSHBUFFERED")
