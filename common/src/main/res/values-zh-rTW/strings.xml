@@ -746,6 +746,10 @@
     <string name="bt_suspend_during_carplay_description">手機與車機保持免提連線時，來電會同時彈出車機藍牙電話和 CarPlay 電話。開啟後：CarPlay 連線期間透過 ADB 暫停車機藍牙，來電只在 CarPlay 回應；藍牙關閉期間，CarPlay 通話改走中控喇叭和車機麥克風，不再走電話免提。CarPlay 結束或下次無線連線握手前會自動恢復藍牙。配對不受影響。變更在下次連線時生效。</string>
     <string name="settings_car_bluetooth_audio">透過車輛藍牙播放 CarPlay 音訊（實驗性）</string>
     <string name="settings_car_bluetooth_audio_description">KiaPlay 不向 iPhone 提供 CarPlay 音訊，因此音樂、導航和通話應透過 iPhone 與車輛的藍牙連線傳輸。請保持 iPhone 與車輛配對，並將車輛音源設為藍牙。如果聲音改從 iPhone 播放，請關閉此選項。變更後會重新連線至 CarPlay。</string>
+    <string name="settings_car_bluetooth_music_focus">恢復車輛藍牙音樂（實驗性）</string>
+    <string name="settings_car_bluetooth_music_focus_description">僅在「透過車輛藍牙播放 CarPlay 音訊」開啟時有效。當收音機等其他車用 App 佔用聲音後，在 iPhone 開始播放時，以及在 iPhone 播放期間回到 CarPlay 時，KiaPlay 會要求車輛的藍牙播放器取回聲音。不會傳送任何內容到 iPhone。適用於 Android 內建的藍牙播放器；具有自家藍牙 App 的車機可能會忽略此要求。</string>
+    <string name="settings_car_music_link_drop">CarPlay 期間中斷車機藍牙音樂（實驗性）</string>
+    <string name="settings_car_music_link_drop_description">在部分車機上，車輛自身與 iPhone 的藍牙音樂連線會在 CarPlay 音樂開始時立即將其暫停。開啟後，CarPlay 執行期間 KiaPlay 只中斷與本次工作階段 iPhone 的音樂連線，CarPlay 結束後嘗試重新連線；在部分車機上無法做到，CarPlay 結束後車機藍牙音樂可能保持中斷。在車機允許的情況下，CarPlay 執行期間 KiaPlay 還會關閉車機中該 iPhone 的藍牙音樂設定，並在結束後重新開啟；如果車機在此之前關機，KiaPlay 會在下次開啟時重新開啟該設定。車輛藍牙通話和配對保持不變。CarPlay 音訊透過車輛藍牙播放時不起作用。有線連線時使用在 KiaPlay 中選擇的 iPhone。下次連線時生效。</string>
     <string name="call_echo_cancellation">通話回音消除（實驗性）</string>
     <string name="call_echo_cancellation_description">嘗試減少 CarPlay 通話中傳送給對方的喇叭回音。效果取決於車用主機。下次連線至 CarPlay 時生效。</string>
     <string name="call_voice_filter">更清晰的通話人聲（實驗性）</string>
@@ -761,7 +765,7 @@
     <string name="settings_direct_video_output">直接影片輸出（實驗性）</string>
     <string name="settings_direct_video_output_description">將 CarPlay 畫面直接交給車機的系統合成器，而不是在 KiaPlay 視窗內繪製。可將延遲降低約一次螢幕更新。畫面調整不適用。會重新連線至 CarPlay。</string>
     <string name="settings_low_latency_decoder">低延遲解碼（實驗性）</string>
-    <string name="settings_low_latency_decoder_description">要求高通影片解碼器在每一幀解碼後立即輸出，而不是保留後續幀，並由專用執行緒立即顯示每個已解碼的幀，無需等待下一幀到達。可將延遲降低數十毫秒。如果畫面出現破圖或凍結，請關閉。下次連線時生效。</string>
+    <string name="settings_low_latency_decoder_description">要求影片解碼器在每一幀解碼後立即輸出，而不是保留後續幀，並由專用執行緒立即顯示每個已解碼的幀，無需等待下一幀到達。低延遲要求本身僅適用於高通解碼器；在包括 Spreadtrum 在內的其他解碼器上，此選項仍會啟用專用輸出執行緒。可將延遲降低數十毫秒。如果畫面出現破圖或凍結，請關閉。下次連線時生效。</string>
     <string name="settings_fps_counter">FPS 計數器</string>
     <string name="settings_fps_counter_description">在 CarPlay 右上角顯示計數器：每秒顯示的幀數（50 以上為綠色，30 以上為黃色，低於 30 為紅色）、每秒從 iPhone 接收的幀數以及解碼時間。畫面靜止時幀數很少，因為 iPhone 不會傳送幀。</string>
     <string name="manual_grant_cmd_hint">或在電腦上執行以下 ADB 指令：</string>
@@ -937,6 +941,9 @@
     <string name="settings_launcher_bubble_unlocked">位置已解鎖</string>
     <string name="settings_launcher_bubble_hold_to_lock">長按 鎖定</string>
     <string name="settings_launcher_bubble_hold_to_unlock">長按 解鎖</string>
+    <!-- 可选视频交接保护设置文案。 -->
+    <string name="settings_video_lifecycle_guard">視訊解碼器交接保護（實驗性）</string>
+    <string name="settings_video_lifecycle_guard_description">依序處理視訊解碼器啟動與釋放，原生操作忙碌時延後重複申請。無法取消已卡住的驅動程式呼叫。預設關閉，下次連線生效。</string>
 
     <string name="settings_hotspot_interface">熱點網路介面（選填）</string>
     <string name="settings_hotspot_interface_description">僅用於把熱點放在 Android 不認為是 Wi-Fi 熱點的網路介面上的車機，例如部分吉利、領克及其它高通車機上的 eth0.3。留空則自動尋找。</string>
@@ -949,4 +956,6 @@
     <string name="settings_cluster_speedometer_album_color">速度表背景使用專輯顏色</string>
     <string name="settings_cluster_speedometer_album_color_description">平滑過渡至專輯邊框的顏色，並保留所選的不透明度。</string>
     <string name="wired_teardown_pending">USB 清理仍在進行中。請拔除 iPhone，稍候，然後點按「%1$s」。</string>
+    <string name="settings_wifi_direct_unavailable">無法使用</string>
+    <string name="settings_wifi_direct_unsupported_help">請在「連線設定」選擇「車載熱點」或「現有 Wi-Fi / 同一區域網路」，再重試。</string>
 </resources>

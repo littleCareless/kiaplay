@@ -218,6 +218,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         hostName = "diplay-" + DiPlayBootstrap.deviceId(airPlayIdentity).replace(":", "").lowercase(),
         hostMac = DiPlayBootstrap.deviceId(airPlayIdentity).split(":").map { it.toInt(16).toByte() }.toByteArray(),
         wirelessBluetoothDeviceAddress = DiPlayPreferences.phoneAddress(this),
+        offerAllWirelessAddresses = AirPlayPersistence.loadWirelessOfferAllAddresses(this),
         transport = if (wirelessEnabled) CarPlayTransport.WIRELESS else CarPlayTransport.WIRED,
         wirelessHotspotMode = wirelessHotspotMode,
         wifiP2pPreferredChannel = AirPlayPersistence.loadWifiP2pPreferredChannel(this),
@@ -632,6 +633,8 @@ open class CarPlayHostActivity : ComponentActivity() {
     private var controlRunningCount = 0
     private var lossSinceControlRunning = false
     private var sessionLog: SessionLogFile? = null
+    /** This screen's sink for [com.shilapi.xcertplay.telecom.PhoneAudioRoute.diagnostics]; cleared only if still ours. */
+    private var phoneAudioDiagnostics: ((String) -> Unit)? = null
     private var gestureFingerCount = 3
     private var settingsGestureHint: TextView? = null
     private var gestureSequenceActive = false
@@ -1199,6 +1202,8 @@ open class CarPlayHostActivity : ComponentActivity() {
         CenterMapOverlay.onDiPlayScreenShown()
         LauncherBubble.attach(this)
         LauncherBubble.onAppScreenShown()
+        // Opt-in (#1450): with car Bluetooth audio, coming back while the iPhone plays brings the car's player back.
+        CarPlayMediaKeys.onCarPlayScreenShown()
         homeMonitor?.stop()
         homeScreenVisible = null
         // Read here so a change made in Settings applies when the projection comes back.
@@ -1612,6 +1617,12 @@ open class CarPlayHostActivity : ComponentActivity() {
         currentSurfaceTexture = null
         fallbackVideoView = null
         fallbackVideoBounds = null
+        phoneAudioDiagnostics?.let { own ->
+            if (com.shilapi.xcertplay.telecom.PhoneAudioRoute.diagnostics === own) {
+                com.shilapi.xcertplay.telecom.PhoneAudioRoute.diagnostics = null
+            }
+        }
+        phoneAudioDiagnostics = null
         sessionLog?.append("Activity destroyed")
         sessionLog?.close()
         sessionLog = null
@@ -4671,28 +4682,20 @@ open class CarPlayHostActivity : ComponentActivity() {
     }
 
     /** Car Bluetooth audio: shows whether the iPhone keeps A2DP/HFP with the car now and once CarPlay runs. */
+    /** Car Bluetooth audio: shows whether the iPhone keeps A2DP/HFP with the car now and once CarPlay runs (#1222). */
     private fun logCarBluetoothAudio() {
         appendLog("Car Bluetooth audio: on; CarPlay audio not offered")
         val adapter = runCatching { getSystemService(android.bluetooth.BluetoothManager::class.java)?.adapter ?: android.bluetooth.BluetoothAdapter.getDefaultAdapter() }.getOrNull()
             ?: return appendLog("Car Bluetooth audio: no Bluetooth adapter")
-        fun probe(moment: String) {
-            for ((name, profile) in listOf("A2DP" to android.bluetooth.BluetoothProfile.A2DP,
-                    "HFP" to android.bluetooth.BluetoothProfile.HEADSET)) {
-                runCatching {
-                    adapter.getProfileProxy(applicationContext, object : android.bluetooth.BluetoothProfile.ServiceListener {
-                        override fun onServiceConnected(id: Int, proxy: android.bluetooth.BluetoothProfile) {
-                            val devices = runCatching { proxy.connectedDevices.map { it.name ?: "?" } }
-                                .getOrElse { listOf("unreadable:${it.javaClass.simpleName}") }
-                            appendLog("Car Bluetooth audio: $moment $name connected=$devices")
-                            adapter.closeProfileProxy(id, proxy)
-                        }
-                        override fun onServiceDisconnected(id: Int) = Unit
-                    }, profile)
-                }.onFailure { appendLog("Car Bluetooth audio: $moment $name unavailable ${it.javaClass.simpleName}") }
-            }
-        }
-        probe("start")
-        mainHandler.postDelayed({ if (!isDestroyed) probe("after30s") }, 30_000L)
+        val probe = CarBluetoothAudioProbe(
+            connectionState = adapter::getProfileConnectionState,
+            requestProxy = { profile, listener -> adapter.getProfileProxy(applicationContext, listener, profile) },
+            closeProxy = adapter::closeProfileProxy,
+            after = { delayMillis, action -> mainHandler.postDelayed(action, delayMillis) },
+            log = ::appendLog,
+        )
+        probe.probe("start")
+        mainHandler.postDelayed({ if (!isDestroyed) probe.probe("after30s") }, 30_000L)
     }
 
     private fun loadAirPlayIcon(): AirPlayIcon {
@@ -4890,6 +4893,8 @@ open class CarPlayHostActivity : ComponentActivity() {
             mainVideoFrameRate = fps,
             vendorLowLatencyDecoder = AirPlayPersistence.loadLowLatencyDecoder(this),
             mtkDecoderTuningEnabled = AirPlayPersistence.loadMtkDecoderTuning(this),
+            // 在新连接的 sink 中应用视频交接保护偏好。
+            videoLifecycleGuardEnabled = AirPlayPersistence.loadVideoLifecycleGuard(this),
             navigationPromptAudioFocus = AirPlayPersistence.loadNavigationPromptAudioFocus(this),
         )
     }
@@ -5246,7 +5251,9 @@ open class CarPlayHostActivity : ComponentActivity() {
         )
         controller = next
         resetSidePanel() // a new session starts without the side panel
-        CarPlayMediaKeys.attach(this, next)
+        // Capture this session's log, as the sink's diagnostics do.
+        val mediaKeysLog = sessionLog
+        CarPlayMediaKeys.attach(this, next) { line -> AsyncDiagnosticLog.append(mediaKeysLog, line) }
         if (airPlayConfig.videoInCar) CarPlayVideo.attach(this, next)
         val display = CarPlaySessionDisplay(
             airPlayConfig.main.widthPixels, airPlayConfig.main.heightPixels,
@@ -5892,7 +5899,11 @@ open class CarPlayHostActivity : ComponentActivity() {
             applicationContext.stopService(Intent(applicationContext, DiPlaySessionService::class.java))
             teardownExecutor.shutdown()
             mainHandler.post { completion() }
-            if (terminateProcess) Process.killProcess(Process.myPid())
+            if (terminateProcess) {
+                // The car's Bluetooth music setting is given back 20 s after a session; this process ends now.
+                com.shilapi.xcertplay.hud.CarMusicLinkDrop.restoreBeforeExit(applicationContext)
+                Process.killProcess(Process.myPid())
+            }
         }
     }
 
@@ -6323,6 +6334,12 @@ open class CarPlayHostActivity : ComponentActivity() {
             )
         }
         sessionLog = activeLog
+        // Telecom's phone audio lines belong next to the call's microphone lines in the report (#1214).
+        val phoneAudio: (String) -> Unit = { message ->
+            activeLog.append(formattedLogLine(message, System.currentTimeMillis()))
+        }
+        phoneAudioDiagnostics = phoneAudio
+        com.shilapi.xcertplay.telecom.PhoneAudioRoute.diagnostics = phoneAudio
     }
 
     private fun refreshLogView(nowMillis: Long) {

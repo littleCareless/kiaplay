@@ -752,7 +752,7 @@ class AdaptiveSettingsUiTest {
         assertFalse(advanced.any { it.startsWith(text(R.string.settings_navigation_attenuation)) })
         assertTrue(audio.any { it.startsWith(text(R.string.settings_music_buffer_wireless)) })
         assertTrue(audio.any { it.startsWith(text(R.string.settings_music_buffer_wired)) })
-        listOf(R.string.main_buffered_audio, R.string.settings_car_bluetooth_audio, R.string.efficient_video, R.string.smooth_video, R.string.settings_direct_video_output, R.string.settings_low_latency_decoder, R.string.call_echo_cancellation, R.string.call_voice_filter, R.string.settings_disable_media_key_audio_focus, R.string.contrib_audio_home_toggle_audio_focus).forEach {
+        listOf(R.string.main_buffered_audio, R.string.settings_car_bluetooth_audio, R.string.settings_car_bluetooth_music_focus, R.string.settings_car_music_link_drop, R.string.efficient_video, R.string.smooth_video, R.string.settings_direct_video_output, R.string.settings_low_latency_decoder, R.string.call_echo_cancellation, R.string.call_voice_filter, R.string.settings_disable_media_key_audio_focus, R.string.contrib_audio_home_toggle_audio_focus).forEach {
             assertTrue(text(it), text(it) in advanced)
             assertFalse(text(it), text(it) in audio)
         }
@@ -769,6 +769,12 @@ class AdaptiveSettingsUiTest {
         assertFalse(text(R.string.settings_navigation_wheel_volume) in audio)
         assertFalse(text(R.string.settings_navigation_wheel_volume) in vehicle)
         assertTrue(text(R.string.side_panel) in advanced)
+        // Opt-in and not confirmed on a car (#1418): with the other experimental connection switches.
+        listOf(R.string.settings_wireless_performance).forEach {
+            assertTrue(text(it), text(it) in advanced)
+            assertFalse(text(it), text(it) in display)
+            assertFalse(text(it), text(it) in connection)
+        }
         assertTrue(display.any { it.startsWith(text(R.string.settings_app_appearance)) })
         assertFalse(audio.any { it.startsWith(text(R.string.settings_app_appearance)) })
         assertFalse(vehicle.any { it.startsWith(text(R.string.settings_app_appearance)) })
@@ -804,6 +810,38 @@ class AdaptiveSettingsUiTest {
             assertEquals(0, disconnects)
             assertSame(session, CarPlayBackgroundSession.snapshot()?.controller)
         } finally {
+            CarPlayBackgroundSession.clear()
+            PendingReconnect.clear()
+        }
+    }
+
+    @Test
+    @Config(sdk = [28, 33])
+    fun bringingBackTheCarsBluetoothMusicSavesAtOnceWithoutTouchingTheSession() {
+        val before = CarBluetoothMusicFocusSettings.load(context)
+        val screen = openSettings()
+        val session = mock(CarPlayController::class.java)
+        var stops = 0
+        CarPlayBackgroundSession.store(session, mock(AndroidMediaSink::class.java), 800, 480, Any(),
+            CarPlaySessionDisplay(800, 480, Surface.ROTATION_0, false, false, 800, 480)) { stops++ }
+        CarPlayBackgroundSession.active = true
+        try {
+            CarBluetoothMusicFocusSettings.save(context, false)
+            ReflectionHelpers.setField(screen, "settingsCategory", SettingsCategory.ADVANCED)
+            ReflectionHelpers.callInstanceMethod<Unit>(screen, "render")
+            val setting = descendants(screen.window.decorView).filterIsInstance<Switch>()
+                .single { it.contentDescription == screen.getString(R.string.settings_car_bluetooth_music_focus) }
+            assertFalse(setting.isChecked)
+            setting.performClick()
+            shadowOf(Looper.getMainLooper()).idle()
+            // Read at each use (#1450): saved at once, no reconnect asked for and none started.
+            assertTrue(CarBluetoothMusicFocusSettings.load(context))
+            assertNull(ShadowAlertDialog.getLatestAlertDialog())
+            assertFalse(PendingReconnect.isPending(session))
+            assertSame(session, CarPlayBackgroundSession.snapshot()?.controller)
+            assertEquals(0, stops)
+        } finally {
+            CarBluetoothMusicFocusSettings.save(context, before)
             CarPlayBackgroundSession.clear()
             PendingReconnect.clear()
         }

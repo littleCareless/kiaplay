@@ -688,6 +688,10 @@
     <string name="main_buffered_audio_description">Приложения, которые это поддерживают (например, Apple Music), присылают музыку примерно на две минуты вперёд, поэтому короткие провалы Wi-Fi не слышны. Остальные приложения работают как раньше. Переподключает CarPlay.</string>
     <string name="settings_car_bluetooth_audio">Звук CarPlay через Bluetooth автомобиля (экспериментально)</string>
     <string name="settings_car_bluetooth_audio_description">KiaPlay не предлагает iPhone звук CarPlay, поэтому музыка, навигация и звонки должны идти через Bluetooth-подключение iPhone к автомобилю. Оставьте iPhone сопряжённым с автомобилем и выберите Bluetooth источником звука в автомобиле. Если звук идёт из iPhone, выключите этот параметр. Переподключает CarPlay.</string>
+    <string name="settings_car_bluetooth_music_focus">Возвращать музыку Bluetooth автомобиля (экспериментально)</string>
+    <string name="settings_car_bluetooth_music_focus_description">Только со звуком CarPlay через Bluetooth автомобиля. Если звук забрало другое приложение автомобиля, например радио, KiaPlay просит Bluetooth-плеер автомобиля вернуть его, когда iPhone начинает воспроизведение и когда вы возвращаетесь в CarPlay, пока iPhone играет. На iPhone ничего не отправляется. Работает со встроенным Bluetooth-плеером Android; головные устройства со своим Bluetooth-приложением могут это игнорировать.</string>
+    <string name="settings_car_music_link_drop">Отключать Bluetooth-музыку автомобиля при CarPlay (экспериментально)</string>
+    <string name="settings_car_music_link_drop_description">На некоторых головных устройствах собственная Bluetooth-музыка автомобиля ставит музыку CarPlay на паузу, как только та начинает играть. Когда параметр включён, KiaPlay на время CarPlay отключает только музыкальное соединение с iPhone этой сессии и пытается подключить его снова, когда CarPlay завершится; на некоторых головных устройствах это невозможно, и Bluetooth-музыка автомобиля может остаться выключенной после завершения CarPlay. Если головное устройство это позволяет, KiaPlay на время CarPlay также выключает настройку Bluetooth-музыки автомобиля для этого iPhone и затем включает её снова; если головное устройство выключится раньше, KiaPlay включит её при следующем запуске. Звонки через Bluetooth автомобиля и сопряжение остаются. Ничего не делает, если звук CarPlay идёт через Bluetooth автомобиля. При подключении кабелем используется iPhone, выбранный в KiaPlay. Применяется при следующем подключении.</string>
     <string name="call_echo_cancellation">Подавление эха в звонках (экспериментально)</string>
     <string name="call_echo_cancellation_description">Пытается уменьшить эхо динамиков, которое слышит собеседник при звонках CarPlay. Результат зависит от головного устройства. Применяется при следующем подключении CarPlay.</string>
     <string name="call_voice_filter">Более чёткие голоса в звонках (экспериментально)</string>
@@ -703,7 +707,7 @@
     <string name="settings_direct_video_output">Прямой вывод видео (экспериментально)</string>
     <string name="settings_direct_video_output_description">Передаёт изображение CarPlay напрямую системному компоновщику головного устройства, а не рисует его внутри окна KiaPlay. Может уменьшить задержку примерно на одно обновление экрана. Настройки изображения не применяются. Переподключает CarPlay.</string>
     <string name="settings_low_latency_decoder">Декодирование с низкой задержкой (экспериментально)</string>
-    <string name="settings_low_latency_decoder_description">Просит видеодекодеры Qualcomm выдавать каждый кадр сразу после декодирования, не удерживая следующие, и показывает каждый декодированный кадр из отдельного потока, не дожидаясь прихода следующего. Может уменьшить задержку на десятки миллисекунд. Отключите, если на изображении появляются артефакты или оно зависает. Применяется при следующем подключении.</string>
+    <string name="settings_low_latency_decoder_description">Просит видеодекодеры выдавать каждый кадр сразу после декодирования, не удерживая следующие, и показывает каждый декодированный кадр из отдельного потока, не дожидаясь прихода следующего. Сам запрос низкой задержки действует только для декодеров Qualcomm; на других декодерах, включая Spreadtrum, переключатель всё равно включает отдельный поток вывода. Может уменьшить задержку на десятки миллисекунд. Отключите, если на изображении появляются артефакты или оно зависает. Применяется при следующем подключении.</string>
     <string name="settings_fps_counter">Счётчик FPS</string>
     <string name="settings_fps_counter_description">Показывает счётчик в правом верхнем углу CarPlay: кадры на экране в секунду (зелёный от 50, жёлтый от 30, красный ниже), кадры от iPhone в секунду и время декодирования. На неподвижном экране кадров мало, потому что iPhone их не отправляет.</string>
     <string name="car_button_in_carplay">Кнопка автомобиля в CarPlay</string>
@@ -877,6 +881,9 @@
     <string name="settings_launcher_bubble_unlocked">Закрепление снято</string>
     <string name="settings_launcher_bubble_hold_to_lock">Удерживайте: закрепить</string>
     <string name="settings_launcher_bubble_hold_to_unlock">Удерживайте: снять</string>
+    <!-- 可选视频交接保护设置文案。 -->
+    <string name="settings_video_lifecycle_guard">Защита жизненного цикла видеодекодера (экспериментально)</string>
+    <string name="settings_video_lifecycle_guard_description">Последовательно запускает и освобождает видеодекодеры, откладывая повторные запросы, пока занята нативная операция. Не может отменить зависший вызов драйвера. По умолчанию выключена; применяется при следующем подключении.</string>
 
     <string name="settings_hotspot_interface">Интерфейс точки доступа (необязательно)</string>
     <string name="settings_hotspot_interface_description">Только для головных устройств, которые держат точку доступа на сетевом интерфейсе, не считающемся в Android точкой доступа Wi-Fi, например eth0.3 на некоторых устройствах Geely, Lynk &amp; Co и других Qualcomm. Оставьте пустым для автоматического поиска.</string>
@@ -889,4 +896,6 @@
     <string name="settings_cluster_speedometer_album_color">Цвет альбома для фона спидометра</string>
     <string name="settings_cluster_speedometer_album_color_description">Плавно меняет фон на цвет рамки альбома. Сохраняет выбранную непрозрачность.</string>
     <string name="wired_teardown_pending">Завершение работы USB ещё выполняется. Отключите iPhone, подождите и нажмите «%1$s».</string>
+    <string name="settings_wifi_direct_unavailable">Недоступно</string>
+    <string name="settings_wifi_direct_unsupported_help">В разделе «Настройка подключения» выберите «Встроенная точка доступа автомобиля» или «Существующая Wi-Fi / Одна LAN» и повторите попытку.</string>
 </resources>

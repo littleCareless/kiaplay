@@ -70,6 +70,7 @@ import com.shilapi.xcertplay.network.CarHotspotSavedCredentials
 import com.shilapi.xcertplay.network.CarHotspotSettings
 import com.shilapi.xcertplay.network.CarHotspotTethering
 import com.shilapi.xcertplay.network.HotspotCredentials
+import com.shilapi.xcertplay.network.WifiDirectSupport
 import com.shilapi.xcertplay.network.WifiP2pChannels
 import com.shilapi.xcertplay.orchestration.ManualHotspotProvisioning
 import com.shilapi.xcertplay.orchestration.ManualHotspotSecurity
@@ -344,6 +345,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         rememberLaunchAppearance()
         languagePreferenceAtCreate = AppLocale.preference(this)
         com.shilapi.xcertplay.hud.NavigationOutputs.onAppOpened(applicationContext)
+        com.shilapi.xcertplay.hud.CarMusicLinkDrop.restoreIfNeeded(this)
         // A previous run may have been killed while it held the cluster projection; hand it back
         // before showing anything, so the cluster is not left on DiPlay's last frame.
         GeelyClusterProjection.releaseStale(applicationContext)
@@ -482,6 +484,9 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
     override fun onResume() {
         super.onResume()
         WheelKeyService.restoreIfNeeded(this)
+        // onCreate asks too, but a head unit that only sleeps keeps this screen, and the car's Bluetooth may
+        // have been off when the last session ended.
+        com.shilapi.xcertplay.hud.CarMusicLinkDrop.restoreIfNeeded(this)
         applyFullscreenMode()
         // Returning from another activity can bring the head unit's own density back.
         if (enforceInterfaceSize()) render()
@@ -1903,12 +1908,19 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         // Opt-in connection behavior that is not confirmed on a car yet.
         filteredSection(content, SettingsSection.EXPERIMENTAL_CONNECTION,
             getString(R.string.settings_experimental_connection), R.drawable.ic_dp_connection) { card ->
+            toggle(card, getString(R.string.settings_wireless_offer_all_addresses),
+                getString(R.string.settings_wireless_offer_all_addresses_description),
+                AirPlayPersistence.loadWirelessOfferAllAddresses(this)) {
+                AirPlayPersistence.saveWirelessOfferAllAddresses(this, it)
+                markReconnectNeeded()
+            }
             toggle(card, getString(R.string.settings_limit_control_connections),
                 getString(R.string.settings_limit_control_connections_description),
                 AirPlayPersistence.loadLimitControlConnections(this)) {
                 AirPlayPersistence.saveLimitControlConnections(this, it)
                 markReconnectNeeded()
             }
+            wirelessPerformanceControls(card)
         }
         filteredSection(content, SettingsSection.EXPERIMENTAL_DISPLAY,
             getString(R.string.settings_experimental_display), R.drawable.ic_dp_display) { card ->
@@ -1975,6 +1987,13 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                 AirPlayPersistence.saveDirectVideoOutput(this, it)
                 reconnectIfRunning()
             }
+            // 高级媒体选项，仅保存并提示用户自行重连。
+            toggle(card, getString(R.string.settings_video_lifecycle_guard),
+                getString(R.string.settings_video_lifecycle_guard_description),
+                AirPlayPersistence.loadVideoLifecycleGuard(this)) {
+                AirPlayPersistence.saveVideoLifecycleGuard(this, it)
+                markReconnectNeeded()
+            }
             toggle(card, getString(R.string.settings_low_latency_decoder),
                 getString(R.string.settings_low_latency_decoder_description),
                 AirPlayPersistence.loadLowLatencyDecoder(this)) {
@@ -2034,6 +2053,17 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                 AirPlayPersistence.loadCarBluetoothAudio(this)) {
                 AirPlayPersistence.saveCarBluetoothAudio(this, it)
                 reconnectIfRunning()
+            }
+            // Read at each use (#1450), so it needs no reconnect.
+            toggle(card, getString(R.string.settings_car_bluetooth_music_focus),
+                getString(R.string.settings_car_bluetooth_music_focus_description),
+                CarBluetoothMusicFocusSettings.load(this)) {
+                CarBluetoothMusicFocusSettings.save(this, it)
+            }
+            toggle(card, getString(R.string.settings_car_music_link_drop), getString(R.string.settings_car_music_link_drop_description),
+                com.shilapi.xcertplay.hud.CarMusicLinkDropSettings.load(this)) {
+                com.shilapi.xcertplay.hud.CarMusicLinkDropSettings.save(this, it)
+                markReconnectNeeded()
             }
         }
         filteredSection(content, SettingsSection.CAR_BUTTON,
@@ -2969,10 +2999,17 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             WirelessHotspotMode.MANUAL else AirPlayPersistence.loadWirelessHotspotMode(this)
         val modes = if (kia) listOf(WirelessHotspotMode.EXISTING_WIFI, WirelessHotspotMode.MANUAL)
             else listOf(WirelessHotspotMode.MANUAL, WirelessHotspotMode.WIFI_P2P, WirelessHotspotMode.EXISTING_WIFI)
+        // #1256: some firmware has no Wi-Fi Direct at all, so that choice could never connect.
+        val wifiDirect = WifiDirectSupport.available(this)
         val titles = if (kia) listOf(getString(R.string.settings_usb_network_title), getString(R.string.settings_kia_hotspot_title))
-            else listOf(getString(R.string.settings_built_in_car_hotspot_recommended), getString(R.string.wifi_direct), getString(R.string.existing_wifi_title))
+            else listOf(getString(R.string.settings_built_in_car_hotspot_recommended),
+                if (wifiDirect) getString(R.string.wifi_direct)
+                else "${getString(R.string.wifi_direct)}$VALUE_SEPARATOR${getString(R.string.settings_wifi_direct_unavailable)}",
+                getString(R.string.existing_wifi_title))
         val descriptions = if (kia) listOf(getString(R.string.settings_usb_network_description), getString(R.string.hotspot_mode_manual_desc))
-            else listOf(getString(R.string.hotspot_mode_manual_desc), getString(R.string.hotspot_mode_p2p_desc), getString(R.string.existing_wifi_description))
+            else listOf(getString(R.string.hotspot_mode_manual_desc),
+                getString(if (wifiDirect) R.string.hotspot_mode_p2p_desc else R.string.this_head_unit_does_not_support_wi_fi_direct),
+                getString(R.string.existing_wifi_description))
         val wide = !kia && resources.configuration.screenWidthDp >= 850
         val choices = if (wide) row().apply { gravity = Gravity.TOP } else column()
         parent.addView(choices)
@@ -2981,7 +3018,17 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             choices.addView(option, if (wide) LinearLayout.LayoutParams(0, -2, 1f).apply {
                 if (index > 0) marginStart = dp(16)
             } else LinearLayout.LayoutParams(-1, -2))
-            option.addView(button("${if (mode == candidate) "✓  " else ""}${titles[index]}", mode == candidate) {
+            val usable = candidate != WirelessHotspotMode.WIFI_P2P || wifiDirect
+            val choiceText = "${if (mode == candidate) "✓  " else ""}${titles[index]}"
+            if (!usable) {
+                // A saved Wi-Fi Direct choice keeps its ✓ but is not styled selected: it cannot connect here.
+                // actionButton: "Wi-Fi Direct · Not available" opens nothing, so it must not draw as a setting row.
+                option.addView(actionButton(choiceText, false) {}.apply { isEnabled = false; setTextColor(MUTED) },
+                    matchButton(12, 60))
+                option.addView(label(descriptions[index], 15, WARNING).apply { setPadding(0, dp(6), 0, dp(12)) })
+                return@forEachIndexed
+            }
+            option.addView(button(choiceText, mode == candidate) {
                 if (candidate == WirelessHotspotMode.MANUAL) {
                     if (kia) kiaWirelessMode = candidate
                     pendingCarHotspotSetup = carHotspotDetailsMissing()
@@ -3056,6 +3103,8 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                     toast(getString(R.string.saved_for_your_next_connection))
                 }
             }, if (kia) matchSetupButton(CONTROL_GAP_DP) else matchButton(12, 60))
+        } else if (!wifiDirect) {
+            parent.addView(label(getString(R.string.settings_wifi_direct_unsupported_help), 16, WARNING))
         } else {
             parent.addView(label(getString(R.string.turn_the_car_s_wi_fi_switch_on_allow_location_nearby_devic), 16, MUTED))
             wifiDirectChannelControl(parent)
@@ -4719,6 +4768,15 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         if (page == "settings") normalizeSpacing(card)
         parent.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(SETTINGS_BLOCK_GAP_DP) })
     }
+    private fun wirelessPerformanceControls(parent: LinearLayout) {
+        toggle(parent, getString(R.string.settings_wireless_performance),
+            getString(R.string.settings_wireless_performance_description),
+            com.shilapi.xcertplay.network.WirelessPerformanceSettings.enabled(this)) {
+            com.shilapi.xcertplay.network.WirelessPerformanceSettings.save(this, it)
+            markReconnectNeeded()
+        }
+    }
+
     private fun audioFocusControls(parent: LinearLayout) {
         toggle(parent, getString(R.string.settings_disable_media_key_audio_focus),
             getString(R.string.settings_disable_media_key_audio_focus_description),

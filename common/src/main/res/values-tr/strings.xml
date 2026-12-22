@@ -751,6 +751,10 @@
     <string name="main_buffered_audio_description">Apple Music gibi destekleyen uygulamalar yaklaşık iki dakikaya kadar müziği önceden gönderir, böylece kısa süreli Wi-Fi kopmaları duyulmaz. Diğer uygulamalar normal akışı sürdürür. CarPlay\'i yeniden bağlar.</string>
     <string name="settings_car_bluetooth_audio">Aracın Bluetooth\'u üzerinden CarPlay sesi (deneysel)</string>
     <string name="settings_car_bluetooth_audio_description">KiaPlay, iPhone\'a CarPlay sesi sunmaz; böylece müzik, navigasyon ve aramalar iPhone\'un araçla olan Bluetooth bağlantısı üzerinden gider. iPhone\'u araçla eşleştirilmiş halde tutun ve aracın ses kaynağı olarak Bluetooth\'u seçin. Ses bunun yerine iPhone\'da çalarsa bunu kapatın. CarPlay\'i yeniden bağlar.</string>
+    <string name="settings_car_bluetooth_music_focus">Aracın Bluetooth müziğini geri getir (deneysel)</string>
+    <string name="settings_car_bluetooth_music_focus_description">Yalnızca aracın Bluetooth\'u üzerinden CarPlay sesi açıkken çalışır. Radyo gibi başka bir araç uygulaması sesi aldığında, iPhone çalmaya başladığında ve iPhone çalarken CarPlay\'e döndüğünüzde KiaPlay aracın Bluetooth oynatıcısından sesi geri almasını ister. iPhone\'a hiçbir şey gönderilmez. Android\'in kendi Bluetooth oynatıcısıyla çalışır; kendi Bluetooth uygulaması olan üniteler bunu yok sayabilir.</string>
+    <string name="settings_car_music_link_drop">CarPlay sırasında aracın Bluetooth müziğini kes (deneysel)</string>
+    <string name="settings_car_music_link_drop_description">Bazı ana ünitelerde aracın iPhone ile kendi Bluetooth müzik bağlantısı, CarPlay müziğini başlar başlamaz duraklatır. Bu açıkken KiaPlay, CarPlay çalışırken yalnızca bu oturumdaki iPhone ile olan müzik bağlantısını keser ve CarPlay bitince yeniden bağlamayı dener; bazı ana ünitelerde bu mümkün değildir ve CarPlay bittikten sonra aracın Bluetooth müziği kapalı kalabilir. Ana ünite izin veriyorsa KiaPlay, CarPlay çalışırken aracın bu iPhone için Bluetooth müziği ayarını da kapatır ve sonrasında yeniden açar; ana ünite bundan önce kapanırsa KiaPlay ayarı bir sonraki açılışında yeniden açar. Aracın Bluetooth\'u üzerinden aramalar ve eşleştirme korunur. CarPlay sesi aracın Bluetooth\'u üzerinden çalıyorsa hiçbir şey yapmaz. Kabloyla bağlanırken KiaPlay\'de seçilen iPhone kullanılır. Bir sonraki bağlantıda geçerli olur.</string>
     <string name="call_echo_cancellation">Arama yankı engelleme (deneysel)</string>
     <string name="call_echo_cancellation_description">CarPlay aramaları sırasında karşı tarafa gönderilen hoparlör yankısını azaltmaya çalışır. Sonuçlar ana üniteye bağlıdır. Bir sonraki CarPlay bağlantısında geçerli olur.</string>
     <string name="call_voice_filter">Daha net arama sesleri (deneysel)</string>
@@ -766,7 +770,7 @@
     <string name="settings_direct_video_output">Doğrudan video çıkışı (deneysel)</string>
     <string name="settings_direct_video_output_description">CarPlay resmini KiaPlay penceresinin içine çizmek yerine doğrudan ana ünitenin kompozitörüne gönderir. Gecikmeyi yaklaşık bir ekran yenilemesi kadar azaltabilir. Görüntü ayarlamaları geçerli değildir. CarPlay\'i yeniden bağlar.</string>
     <string name="settings_low_latency_decoder">Düşük gecikmeli kod çözme (deneysel)</string>
-    <string name="settings_low_latency_decoder_description">Qualcomm video kod çözücülerinden sonraki kareleri tutmak yerine her kareyi kodu çözülür çözülmez çıkarmasını ister ve kodu çözülen her kareyi bir sonrakinin gelmesini beklemeden özel bir iş parçacığından gösterir. Gecikmeyi onlarca milisaniye azaltabilir. Resimde bozulmalar varsa veya donuyorsa kapatın. Sonraki bağlantıda uygulanır.</string>
+    <string name="settings_low_latency_decoder_description">Video kod çözücülerinden sonraki kareleri tutmak yerine her kareyi kodu çözülür çözülmez çıkarmasını ister ve kodu çözülen her kareyi bir sonrakinin gelmesini beklemeden özel bir iş parçacığından gösterir. Düşük gecikme isteğinin kendisi yalnızca Qualcomm kod çözücüler için geçerlidir; Spreadtrum dahil diğer kod çözücülerde bu ayar yine de özel çıkış iş parçacığını etkinleştirir. Gecikmeyi onlarca milisaniye azaltabilir. Resimde bozulmalar varsa veya donuyorsa kapatın. Sonraki bağlantıda uygulanır.</string>
     <string name="settings_fps_counter">FPS sayacı</string>
     <string name="settings_fps_counter_description">CarPlay\'in sağ üst köşesinde bir sayaç gösterir: saniye başına gösterilen kareler (50\'den itibaren yeşil, 30\'dan itibaren sarı, altında kırmızı), iPhone\'dan saniyede alınan kareler ve kod çözme süresi. Hareketsiz bir ekran az sayıda kare gösterir çünkü iPhone hiç kare göndermez.</string>
     <string name="car_button_in_carplay">CarPlay\'de araç düğmesi</string>
@@ -928,6 +932,9 @@
     <string name="settings_launcher_bubble_unlocked">Yerin kilidi açıldı</string>
     <string name="settings_launcher_bubble_hold_to_lock">Kilitlemek için basılı tutun</string>
     <string name="settings_launcher_bubble_hold_to_unlock">Kilidi açmak için basılı tutun</string>
+    <!-- 可选视频交接保护设置文案。 -->
+    <string name="settings_video_lifecycle_guard">Video kod çözücü yaşam döngüsü koruması (deneysel)</string>
+    <string name="settings_video_lifecycle_guard_description">Video kod çözücülerinin başlatılmasını ve serbest bırakılmasını sırayla işler, yerel bir işlem meşgulken tekrarlanan istekleri erteler. Takılmış bir sürücü çağrısını iptal edemez. Varsayılan olarak kapalıdır; sonraki bağlantıda uygulanır.</string>
     <string name="settings_hotspot_interface">Erişim noktası arayüzü (isteğe bağlı)</string>
     <string name="settings_hotspot_interface_description">Yalnızca erişim noktasını Android\'in Wi-Fi erişim noktası olarak bildirmediği bir ağ arayüzünde (örneğin bazı Geely, Lynk &amp; Co ve diğer Qualcomm ünitelerinde eth0.3) çalıştıran ana üniteler içindir. Otomatik bulmak için boş bırakın.</string>
     <string name="wifi_direct_refused_beside_hotspot">Araç erişim noktası açık ve Wi-Fi Direct onun yanında başlatılamıyor</string>
@@ -977,4 +984,6 @@
     <string name="settings_existing_wifi_interface">Ağ arayüzü (isteğe bağlı)</string>
     <string name="settings_existing_wifi_interface_description">Yalnızca yerel ağ (LAN) bağlantısı Android\'in Wi-Fi olarak bildirmediği bir arayüzde (örneğin eth1 üzerindeki bir USB ağ kartı) çalışan üniteler içindir. Otomatik seçilmesi için boş bırakın.</string>
     <string name="wired_teardown_pending">USB temizliği hâlâ sürüyor. iPhone bağlantısını kesin, bekleyin ve “%1$s” seçeneğine dokunun.</string>
+    <string name="settings_wifi_direct_unavailable">Kullanılamıyor</string>
+    <string name="settings_wifi_direct_unsupported_help">Bağlantı kurulumunda Aracın dahili erişim noktası veya Mevcut Wi-Fi / Aynı Yerel Ağ seçeneğini seçin, ardından tekrar deneyin.</string>
 </resources>
