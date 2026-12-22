@@ -369,7 +369,9 @@ class CarPlayMediaEngine(
             }
             "GETANCHOR" -> buffered.anchor()
             "FLUSHBUFFERED" -> {
-                (body["flushUntilTS"] as? Number)?.toLong()?.let { buffered.flush(it) }
+                val untilTs = (body["flushUntilTS"] as? Number)?.toLong()
+                val untilSeq = (body["flushUntilSeq"] as? Number)?.toLong()
+                if (untilTs != null || untilSeq != null) buffered.flush(untilTs, untilSeq)
                 null
             }
             else -> null

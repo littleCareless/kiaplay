@@ -115,3 +115,25 @@ internal class CarBluetoothPlayerFocus(
         }
     }
 }
+
+/**
+ * "Bring back the car's Bluetooth music (experimental)" (#1450), off by default.
+ *
+ * Upstream persists this in AirPlayPersistence; kept here while that file is owned by the
+ * settings-backup work. Same preferences file and key upstream uses, so moving the accessors
+ * into AirPlayPersistence later (and adding the key to SettingsBackupCodec) changes nothing
+ * on disk. Read at each use, so a change applies without reconnecting.
+ */
+internal object CarBluetoothMusicFocusSettings {
+    private const val PREFS = "xcertplay_airplay"
+    private const val KEY_CAR_BLUETOOTH_MUSIC_FOCUS = "car_bluetooth_music_focus"
+
+    fun load(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean(KEY_CAR_BLUETOOTH_MUSIC_FOCUS, false)
+
+    fun save(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_CAR_BLUETOOTH_MUSIC_FOCUS, enabled).apply()
+    }
+}

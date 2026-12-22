@@ -57,6 +57,8 @@ class DiPlaySessionService : Service() {
     override fun onTaskRemoved(rootIntent: Intent?) {
 
         com.shilapi.xcertplay.hud.NavigationOutputs.endNow()
+        // And give back the car's Bluetooth music setting, which otherwise waits 20 s after the session.
+        com.shilapi.xcertplay.hud.CarMusicLinkDrop.restoreNow(this)
         CarPlayBackgroundSession.stop()
         stopSelf()
     }
