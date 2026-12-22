@@ -750,6 +750,8 @@
     <string name="settings_car_bluetooth_audio_description">KiaPlay 不向 iPhone 提供 CarPlay 音频，因此音乐、导航和通话应通过 iPhone 与车辆的蓝牙连接传输。请保持 iPhone 与车辆配对，并将车辆音源设为蓝牙。如果声音改从 iPhone 播放，请关闭此选项。会重新连接 CarPlay。</string>
     <string name="settings_car_bluetooth_music_focus">恢复车辆蓝牙音乐（实验性）</string>
     <string name="settings_car_bluetooth_music_focus_description">仅在“通过车辆蓝牙播放 CarPlay 音频”开启时有效。当收音机等其他车载应用占用声音后，在 iPhone 开始播放时，以及在 iPhone 播放期间回到 CarPlay 时，KiaPlay 会请求车辆的蓝牙播放器取回声音。不会向 iPhone 发送任何内容。适用于 Android 自带的蓝牙播放器；带有自有蓝牙应用的车机可能会忽略此请求。</string>
+    <string name="settings_car_bluetooth_display_only">车辆蓝牙出声时只显示正在播放（实验性）</string>
+    <string name="settings_car_bluetooth_display_only_description">实验性功能，尚未在 K5/HUMAX 车机上验证。仅在“通过车辆蓝牙播放 CarPlay 音频”开启时有效：由原车蓝牙出声并负责播放、暂停和切歌，KiaPlay 只发布一个仅显示的正在播放会话（标题、歌手和封面），不请求音频焦点、不提供播放控制；到达该会话的按键只记录日志，绝不发送给 iPhone。当“CarPlay 期间暂停车辆蓝牙”或“CarPlay 通话使用车辆电话音频”开启时本功能保持关闭，后两者优先。默认关闭，下次连接时生效。</string>
     <string name="settings_car_music_link_drop">CarPlay 期间断开车机蓝牙音乐（实验性）</string>
     <string name="settings_car_music_link_drop_description">在部分车机上，车辆自身与 iPhone 的蓝牙音乐连接会在 CarPlay 音乐开始时立即将其暂停。开启后，CarPlay 运行期间 KiaPlay 只断开与本次会话 iPhone 的音乐连接，CarPlay 结束后尝试重新连接；在部分车机上无法做到，CarPlay 结束后车机蓝牙音乐可能保持断开。在车机允许的情况下，CarPlay 运行期间 KiaPlay 还会关闭车机中该 iPhone 的蓝牙音乐设置，并在结束后重新开启；如果车机在此之前关机，KiaPlay 会在下次打开时重新开启该设置。车辆蓝牙通话和配对保持不变。CarPlay 音频通过车辆蓝牙播放时不起作用。有线连接时使用在 KiaPlay 中选择的 iPhone。下次连接时生效。</string>
     <string name="call_echo_cancellation">通话回声消除（实验性）</string>
@@ -948,6 +950,8 @@
     <!-- 可选视频交接保护设置文案。 -->
     <string name="settings_video_lifecycle_guard">视频解码器交接保护（实验性）</string>
     <string name="settings_video_lifecycle_guard_description">串行处理视频解码器启动与释放，原生操作忙碌时延后重复申请。无法取消已卡住的驱动调用。默认关闭，下次连接生效。</string>
+    <string name="settings_video_use_iphone_network">视频流量使用 iPhone 网络（实验性）</string>
+    <string name="settings_video_use_iphone_network_description">通过 iPhone 的互联网连接加载流媒体视频，可能会使用 iPhone 的移动数据。单个文件的视频仍使用车机网络。部分流媒体视频无法以这种方式播放，遇到这种情况请关闭此选项。从下一个打开的视频起生效。 仅驻车时、驻车视频播放期间使用。尚未在 K5/HUMAX 实车验证。</string>
 
     <string name="settings_hotspot_interface">热点网络接口（可选）</string>
     <string name="settings_hotspot_interface_description">仅用于把热点放在 Android 不认为是 Wi-Fi 热点的网络接口上的车机，例如部分吉利、领克及其它高通车机上的 eth0.3。留空则自动查找。</string>

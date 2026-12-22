@@ -20,7 +20,9 @@ import java.util.Locale
 internal object WheelKeyLog {
     internal const val ENTRIES = 40
 
-    private class Entry(val atMillis: Long, val text: String, var times: Int = 1, var lastMillis: Long = atMillis) {
+    /** [releaseKey] names the key whose release [released] may still add to [text]; null once it has. */
+    private class Entry(val atMillis: Long, var text: String, var times: Int = 1, var lastMillis: Long = atMillis,
+        var releaseKey: String? = null) {
         fun copy() = Entry(atMillis, text, times, lastMillis)
     }
 
@@ -39,6 +41,30 @@ internal object WheelKeyLog {
     @Synchronized
     fun note(message: String, nowMillis: Long = System.currentTimeMillis()) = add(message, nowMillis)
 
+    /** A line whose key's release [released] may add to, under [releaseKey]: a media key KiaPlay does not use. */
+    @Synchronized
+    fun noteAwaitingRelease(releaseKey: String, message: String, nowMillis: Long = System.currentTimeMillis()) =
+        add(message, nowMillis, releaseKey)
+
+    /**
+     * Adds [timing] to the latest line still waiting for [releaseKey]'s release. A line that then reads as the
+     * one before it joins it, so taps released at once still count as one entry.
+     */
+    @Synchronized
+    fun released(releaseKey: String, timing: String) {
+        val index = entries.indexOfLast { it.releaseKey == releaseKey }
+        if (index < 0) return
+        val entry = entries[index]
+        entry.text += timing
+        entry.releaseKey = null
+        val before = entries.getOrNull(index - 1) ?: return
+        if (before.releaseKey == null && before.text == entry.text) {
+            before.times += entry.times
+            before.lastMillis = entry.lastMillis
+            entries.removeAt(index)
+        }
+    }
+
     /** [text] is a key that writes text; [detail] says which feature kept the key or why one did not. */
     @Synchronized
     fun press(code: Int, scan: Int, device: Int, kept: Boolean, detail: String?, text: Boolean,
@@ -54,14 +80,14 @@ internal object WheelKeyLog {
     }
 
     // Some head units send a held key as a new press every 100 ms; one entry counts them.
-    private fun add(text: String, nowMillis: Long) {
-        entries.lastOrNull()?.takeIf { it.text == text }?.let {
+    private fun add(text: String, nowMillis: Long, releaseKey: String? = null) {
+        entries.lastOrNull()?.takeIf { it.text == text && it.releaseKey == releaseKey }?.let {
             it.times++
             it.lastMillis = nowMillis
             return
         }
         if (entries.size == ENTRIES) entries.removeFirst()
-        entries.addLast(Entry(nowMillis, text))
+        entries.addLast(Entry(nowMillis, text, releaseKey = releaseKey))
     }
 
     /** [bound] is whether the service is running now. A key press waits only for the copy, not for the text. */

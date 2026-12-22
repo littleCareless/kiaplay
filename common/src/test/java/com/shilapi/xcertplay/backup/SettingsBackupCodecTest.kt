@@ -44,6 +44,32 @@ class SettingsBackupCodecTest {
     }
 
     @Test
+    fun iphoneNetworkRelayTravelsAsABooleanSwitch() {
+        AirPlayPersistence.saveVideoUseIphoneNetwork(context, true)
+        val document = SettingsBackupCodec.export(context, "0.2.36")
+        val airplay = JSONObject(String(document)).getJSONObject("settings").getJSONObject("xcertplay_airplay")
+        assertTrue(airplay.getBoolean("video_use_iphone_network"))
+        prefs("xcertplay_airplay").edit().clear().commit()
+
+        assertFalse(SettingsBackupCodec.import(context, document).invalid)
+
+        assertTrue(AirPlayPersistence.loadVideoUseIphoneNetwork(context))
+    }
+
+    @Test
+    fun carBluetoothDisplayOnlyTravelsWithTheBluetoothAudioSwitch() {
+        AirPlayPersistence.saveCarBluetoothDisplayOnly(context, true)
+        val document = SettingsBackupCodec.export(context, "0.2.36")
+        val airplay = JSONObject(String(document)).getJSONObject("settings").getJSONObject("xcertplay_airplay")
+        assertTrue(airplay.getBoolean("car_bluetooth_display_only_session"))
+        prefs("xcertplay_airplay").edit().clear().commit()
+
+        assertFalse(SettingsBackupCodec.import(context, document).invalid)
+
+        assertTrue(AirPlayPersistence.loadCarBluetoothDisplayOnly(context))
+    }
+
+    @Test
     fun exportOmitsSensitiveAndNavigationKeys() {
         prefs("xcertplay_airplay").edit()
             .putInt("display_fps", 60)

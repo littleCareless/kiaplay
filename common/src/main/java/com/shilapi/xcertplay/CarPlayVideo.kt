@@ -277,8 +277,9 @@ internal object CarPlayVideo : CarPlayVideoListener {
     // No parking-state source on Kia/HUMAX after retiring the vendor reader: unknown gear keeps video off.
     override fun readParked(): Boolean? = null
 
-    // iPhone network relay (P2-2) is not ported; app-scheme loads still go through the iPhone.
-    override fun usesIphoneNetworkForVideo(): Boolean = false
+    // iPhone network relay (P2-2): opt-in, off by default, read live from the persisted setting.
+    override fun usesIphoneNetworkForVideo(): Boolean =
+        appContext?.let(AirPlayPersistence::loadVideoUseIphoneNetwork) == true
 
     fun noteRelay(message: String) = note(message)
 

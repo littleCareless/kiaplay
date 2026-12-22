@@ -2181,6 +2181,13 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                 AirPlayPersistence.saveVideoLifecycleGuard(this, it)
                 markReconnectNeeded()
             }
+            // iPhone network relay (P2-2): off by default, read live for the next parked video;
+            // no reconnect, and no new permission or VPN consent beyond the existing connection.
+            toggle(card, getString(R.string.settings_video_use_iphone_network),
+                getString(R.string.settings_video_use_iphone_network_description),
+                AirPlayPersistence.loadVideoUseIphoneNetwork(this)) {
+                AirPlayPersistence.saveVideoUseIphoneNetwork(this, it)
+            }
             toggle(card, getString(R.string.settings_low_latency_decoder),
                 getString(R.string.settings_low_latency_decoder_description),
                 AirPlayPersistence.loadLowLatencyDecoder(this)) {
@@ -2252,6 +2259,13 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                 AirPlayPersistence.loadCarBluetoothAudio(this)) {
                 AirPlayPersistence.saveCarBluetoothAudio(this, it)
                 reconnectIfRunning()
+            }
+            // Read once per connection; Bluetooth pause / car phone audio take priority over it.
+            toggle(card, getString(R.string.settings_car_bluetooth_display_only),
+                getString(R.string.settings_car_bluetooth_display_only_description),
+                AirPlayPersistence.loadCarBluetoothDisplayOnly(this)) {
+                AirPlayPersistence.saveCarBluetoothDisplayOnly(this, it)
+                markReconnectNeeded()
             }
             // Read at each use (#1450), so it needs no reconnect.
             toggle(card, getString(R.string.settings_car_bluetooth_music_focus),

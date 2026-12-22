@@ -44,6 +44,10 @@ interface AirPlaySessionListener {
     fun onVideoPlaybackUiRequested(session: AirPlaySession) {}
     /** Video in car: a video control stream was torn down by id. */
     fun onVideoControlStreamEnded(session: AirPlaySession, streamId: Long) {}
+    /** iPhone network relay opt-in, read live so toggling it needs no reconnect (P2-2). */
+    fun allowsLargeVideoResources(session: AirPlaySession): Boolean = false
+    /** A large video resource body was drained without being kept; [reason] says why. */
+    fun onVideoResourceRejected(session: AirPlaySession, streamId: Long, reason: String, bodyBytes: Int) {}
     /** False when this listener drops "TRACE " lines: the session then skips building their hex dumps. */
     val wantsTrace: Boolean get() = true
     fun onDebugLog(message: String) {}
@@ -92,6 +96,8 @@ class AirPlaySession(
     internal var deviceBtMac = ""
     internal val activeStreams = linkedSetOf<Int>()
     private var videoControlStreamIds = emptySet<Long>()
+    /** Shared admission budget for large video resource bodies; the VPN service installs its own. */
+    internal var controlBodyBudget = ControlBodyBudget.shared
 
     /** Counts the iPhone's cluster stream setups; 0 while no cluster stream is up. */
     @Volatile var clusterStream = 0
@@ -536,7 +542,10 @@ class AirPlaySession(
         com.shilapi.xcertplay.network.TcpLiveness.configure(socket) { debugLog(it) }
         val input = BufferedInputStream(socket.getInputStream())
         val output = BufferedOutputStream(socket.getOutputStream())
-        val frames = ControlFrameBuffer(READ_CHUNK_BYTES)
+        val controlReader = ControlMessageReader(
+            ::videoResourceStreams, controlBodyBudget, log = { debugLog(it) },
+            allowsLargeVideoResources = { listener.allowsLargeVideoResources(this) },
+        )
         val buffer = ByteArray(READ_CHUNK_BYTES)
         var closeReason = "session closed"
         var refusalReported = false
@@ -561,8 +570,9 @@ class AirPlaySession(
                     encBuf = decrypted.rest
                     plaintext = decrypted.data
                 }
-                frames.append(plaintext)
-                for (request in frames.drain()) {
+                val requests = controlReader.feed(plaintext)
+                try {
+                for (request in requests) {
                     val cseq = request.headers["cseq"] ?: "-"
                     val path = request.path.lowercase()
                     val showInDebugOverlay =
@@ -577,7 +587,8 @@ class AirPlaySession(
                         false,
                     )
                     trace {
-                        "airplay control rx headers=${request.headers} " +
+                        if (request.videoResource) "airplay video control rx stream=${request.headers["x-apple-streamid"]} bodyBytes=${request.body.size}"
+                        else "airplay control rx headers=${request.headers} " +
                             "bodyHex=${request.body.toHex()}"
                     }
                     val response = try {
@@ -593,6 +604,10 @@ class AirPlaySession(
                         } else {
                             handle(request)
                         }
+                    } catch (error: OutOfMemoryError) {
+                        if (!request.videoResource) throw error
+                        debugLog("video resource rejected reason=heap_pressure")
+                        RtspMessage.Response(status = 200)
                     } catch (error: Exception) {
                         Log.e(
                             TAG,
@@ -617,9 +632,10 @@ class AirPlaySession(
                         cipher = ControlCipher(keys.readKey, keys.writeKey)
                         debugLog("airplay control encryption enabled")
                         // Drops a request that began in clear. The iPhone's encrypted bytes must not finish it.
-                        frames.clear()
+                        controlReader.close()
                     }
                 }
+                } finally { requests.forEach { it.close() } }
                 output.flush()
                 notifySetupResponseSent()
             }
@@ -627,7 +643,8 @@ class AirPlaySession(
             closeReason = "control I/O failed: ${error.message ?: error.javaClass.simpleName}"
             if (!closed.get()) Log.e(TAG, "airplay $closeReason", error)
         } finally {
-            debugLog("airplay control closing reason=$closeReason activeStreams=$activeStreams")
+            controlReader.close()
+            debugLog("airplay control closing reason=$closeReason activeStreams=$activeStreams videoConfigured=${config.videoInCar} controlEncrypted=${cipher != null} videoStreams=$videoControlStreamIds")
             close()
         }
     }
@@ -888,6 +905,7 @@ class AirPlaySession(
                                 debugLog("video resource stream forgotten id=${tracked.first()} reason=stream_limit")
                             }
                             videoControlStreamIds = tracked.takeLast(MAX_VIDEO_CONTROL_STREAMS).toSet()
+                            debugLog("video resource stream registered id=$id")
                         }
                     }
                 }
@@ -897,20 +915,49 @@ class AirPlaySession(
         return result
     }
 
+    /** Negotiated video streams that may carry large resources; only on the authenticated channel. */
+    private fun videoResourceStreams(): Set<Long> =
+        if (cipher != null && config.videoInCar) videoControlStreamIds else emptySet()
+
     private fun handleCommand(request: RtspMessage.Request): RtspMessage.Response {
+        val streamId = request.headers["x-apple-streamid"]?.toLongOrNull()
+        if (request.rejectionReason != null) {
+            debugLog("video resource rejected stream=$streamId bytes=${request.rejectedBodyBytes} reason=${request.rejectionReason}")
+            if (request.videoResource && streamId != null) {
+                listener.onVideoResourceRejected(this, streamId, request.rejectionReason, request.rejectedBodyBytes)
+            }
+            return RtspMessage.Response(status = 200)
+        }
+        // A large body that was admitted at the header can finish even if the setting changed during receipt.
+        val admittedLargeBody = request.videoResource && request.body.size > 1024 * 1024
+        val videoResource = RtspMessage.isCommandPath(request.path) && streamId in videoResourceStreams() &&
+            (admittedLargeBody || listener.allowsLargeVideoResources(this))
+        val decode: (ByteArray) -> Any? = if (videoResource) BplistCodec::decodeVideoResource else BplistCodec::decode
         val body = try {
-            asMap(BplistCodec.decode(request.body)) ?: emptyMap()
+            asMap(if (videoResource && request.body.size > 1024 * 1024)
+                BplistCodec.decodeVideoResourceView(request.body) else decode(request.body)) ?: emptyMap()
         } catch (_: Exception) {
+            if (videoResource) debugLog("video resource plist rejected stream=$streamId bytes=${request.body.size}")
             emptyMap<String, Any?>()
         }
         val type = string(body["type"])
         val params = asMap(body["params"]) ?: emptyMap()
         debugLog("airplay command type=$type keys=${params.keys.sorted()}")
-        val streamId = request.headers["x-apple-streamid"]?.toLongOrNull()
-        val data = params["data"] as? ByteArray
-        if (streamId != null && data != null) {
-            runCatching { asMap(BplistCodec.decode(data)) }.getOrNull()
-                ?.let { listener.onRemoteControlMessage(this, streamId, it) }
+        val data = params["data"]
+        if (streamId != null && (data is ByteArray || data is BplistCodec.DataSlice)) {
+            runCatching { asMap(if (data is BplistCodec.DataSlice)
+                BplistCodec.decodeVideoResourceView(data) else decode(data as ByteArray)) }.getOrNull()?.let { message ->
+                val resourceData = (message["response"] as? Map<*, *>)?.get("FCUP_Response_Data")
+                val resourceReply = message["type"] == "unhandledURL" && message["kind"] == "response" &&
+                    (resourceData is ByteArray || resourceData is BplistCodec.DataSlice)
+                if (request.body.size <= 1024 * 1024 || (videoResource && resourceReply)) {
+                    listener.onRemoteControlMessage(this, streamId, message)
+                } else debugLog("video resource message rejected stream=$streamId reason=unexpected_type")
+            }
+            return RtspMessage.Response(status = 200)
+        }
+        if (request.body.size > 1024 * 1024) {
+            debugLog("video resource message rejected stream=$streamId reason=unexpected_envelope")
             return RtspMessage.Response(status = 200)
         }
         when (type) {

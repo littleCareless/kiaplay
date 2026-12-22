@@ -509,7 +509,32 @@ class CarPlayController(
         }
 
         override fun onRemoteControlMessage(session: AirPlaySession, streamId: Long, message: Map<String, Any?>) {
-            if (activeSession === session) videoListener?.onVideoMessage(streamId, message)
+            val receiver = videoListener
+            if (activeSession !== session || receiver == null) return
+            if (message["type"] == "unhandledURL") {
+                val response = message["response"] as? Map<*, *>
+                val id = (response?.get("FCUP_Response_RequestID") as? Number)?.toLong()
+                if (id == null || !receiver.claimVideoResourceResponse(streamId, id)) {
+                    debugLog("video resource response dropped stream=$streamId request=$id reason=not_pending")
+                    return
+                }
+                val data = response?.get("FCUP_Response_Data")
+                val bytes = when (data) {
+                    is ByteArray -> data.size.toLong()
+                    is com.shilapi.xcertplay.airplay.BplistCodec.DataSlice -> data.size.toLong()
+                    else -> 0L
+                }
+                debugLog("video resource response stream=$streamId request=$id status=${response?.get("FCUP_Response_StatusCode")} bytes=$bytes")
+            }
+            // Spooling large FCUP bytes to a bounded cache file stays in CarPlayVideo.onVideoMessage.
+            receiver.onVideoMessage(streamId, message)
+        }
+
+        override fun allowsLargeVideoResources(session: AirPlaySession): Boolean =
+            activeSession === session && videoListener?.usesIphoneNetworkForVideo() == true
+
+        override fun onVideoResourceRejected(session: AirPlaySession, streamId: Long, reason: String, bodyBytes: Int) {
+            if (activeSession === session) videoListener?.onVideoResourceRejected(streamId, reason, bodyBytes)
         }
 
         override fun onVideoPlaybackUiRequested(session: AirPlaySession) {
@@ -1979,6 +2004,13 @@ class CarPlayController(
 
             override fun onVideoControlStreamEnded(session: AirPlaySession, streamId: Long) =
                 sessionListener.onVideoControlStreamEnded(session, streamId)
+
+            override fun allowsLargeVideoResources(session: AirPlaySession): Boolean =
+                !isStaleWirelessRun(generation) && sessionListener.allowsLargeVideoResources(session)
+
+            override fun onVideoResourceRejected(session: AirPlaySession, streamId: Long, reason: String, bodyBytes: Int) {
+                if (!isStaleWirelessRun(generation)) sessionListener.onVideoResourceRejected(session, streamId, reason, bodyBytes)
+            }
         }
 
     private fun onWirelessTunnelReady(generation: Int) {

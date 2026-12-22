@@ -15,6 +15,7 @@ import com.shilapi.xcertplay.airplay.AirPlayIdentity
 import com.shilapi.xcertplay.airplay.AirPlayMediaHandler
 import com.shilapi.xcertplay.airplay.AirPlaySession
 import com.shilapi.xcertplay.airplay.AirPlaySessionListener
+import com.shilapi.xcertplay.airplay.ControlBodyBudget
 import com.shilapi.xcertplay.airplay.PairingStore
 import com.shilapi.xcertplay.mfi.MfiAuthenticator
 import com.shilapi.xcertplay.transport.NcmUsbBridge
@@ -69,6 +70,8 @@ class CarPlayVpnService : VpnService() {
         Thread(task, "airplay-pre-pair-watchdog").apply { isDaemon = true }
     }.apply { removeOnCancelPolicy = true }
     private val limitEvents = AtomicInteger()
+    /** Admission budget handed to every session this service accepts (iPhone network relay, P2-2). */
+    internal var controlBodyBudget = ControlBodyBudget.shared
     private val sessionsLock = Any()
     private val sessions = mutableSetOf<AirPlaySession>()
     /** The open sessions whose end the app is told about: all but the head unit's own connections to a wireless listener. */
@@ -350,6 +353,16 @@ class CarPlayVpnService : VpnService() {
                     pairings = current.pairings,
                     mfi = current.mfi,
                     listener = object : AirPlaySessionListener by current.listener {
+                        override fun allowsLargeVideoResources(session: AirPlaySession): Boolean =
+                            current.listener.allowsLargeVideoResources(session)
+
+                        override fun onVideoResourceRejected(session: AirPlaySession, streamId: Long, reason: String, bodyBytes: Int) =
+                            current.listener.onVideoResourceRejected(session, streamId, reason, bodyBytes)
+
+                        override fun onVideoControlStreamEnded(session: AirPlaySession, streamId: Long) {
+                            current.listener.onVideoControlStreamEnded(session, streamId)
+                        }
+
                         override fun onSessionActive(session: AirPlaySession) {
                             becameActive.set(true)
                             if (reported) current.listener.onSessionActive(session)
@@ -385,6 +398,7 @@ class CarPlayVpnService : VpnService() {
                     },
                     media = current.media,
                 ).also { created ->
+                    created.controlBodyBudget = controlBodyBudget
                     startedSession = created
                     slot?.verified = { created.controllerId != null }
                     addSession(created, reported)

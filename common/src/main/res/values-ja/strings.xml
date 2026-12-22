@@ -790,6 +790,8 @@
     <string name="settings_car_bluetooth_audio_description">KiaPlayがiPhoneにCarPlay音声の出力先を提供しないことで、音楽・ナビ・通話を車とiPhoneのBluetooth接続で再生します。iPhoneを車とペアリングしたまま、車の音声入力をBluetoothにしてください。音がiPhone本体から出る場合はオフにしてください。CarPlayを再接続します。</string>
     <string name="settings_car_bluetooth_music_focus">車のBluetooth音楽を戻す（実験的機能）</string>
     <string name="settings_car_bluetooth_music_focus_description">「車のBluetoothでCarPlay音声を再生」がオンのときだけ動作します。ラジオなど車の別のアプリが音声を取ったとき、iPhoneが再生を始めたときと、iPhoneの再生中にCarPlayに戻ったときに、KiaPlayが車のBluetoothプレーヤーに音声を取り戻すよう求めます。iPhoneには何も送りません。Android標準のBluetoothプレーヤーで動作します。独自のBluetoothアプリを持つ車載機では無視されることがあります。</string>
+    <string name="settings_car_bluetooth_display_only">車のBluetooth再生中は再生中表示のみ（実験的機能）</string>
+    <string name="settings_car_bluetooth_display_only_description">実験的機能で、K5/HUMAX車載機では未検証です。「車のBluetoothでCarPlay音声を再生」がオンのときだけ有効です。音声の出力と再生・一時停止・曲送りは車本来のBluetoothが担当し、KiaPlayは表示専用の再生中セッション（タイトル、アーティスト、カバー）だけを公開します。オーディオフォーカスは要求せず、再生操作も提供しません。届いたキーは記録するだけで、iPhoneには決して送りません。「CarPlay中は車のBluetoothを一時停止」または「CarPlay通話に車の電話音声を使う」がオンの間は無効で、そちらが優先されます。既定ではオフで、次回接続時に適用されます。</string>
     <string name="settings_car_music_link_drop">CarPlay中は車のBluetoothミュージックを切断（実験的機能）</string>
     <string name="settings_car_music_link_drop_description">一部のヘッドユニットでは、車自身のiPhoneとのBluetoothミュージック接続が、CarPlayの音楽を再生直後に一時停止させます。オンにすると、CarPlayの動作中はこのセッションのiPhoneとのミュージック接続だけをKiaPlayが切断し、CarPlayの終了時に再接続を試みます。一部のヘッドユニットではそれができず、CarPlayの終了後も車のBluetoothミュージックが切断されたままになることがあります。ヘッドユニットが対応している場合、KiaPlayはCarPlayの動作中、このiPhoneに対する車のBluetoothミュージック設定もオフにし、終了後にオンに戻します。その前にヘッドユニットの電源が切れた場合は、次にKiaPlayを開いたときにオンに戻します。車のBluetoothでの通話とペアリングはそのままです。CarPlayの音声を車のBluetoothで再生している場合は何もしません。ケーブル接続ではKiaPlayで選んだiPhoneを使います。次回の接続から有効になります。</string>
     <string name="call_echo_cancellation">通話のエコーキャンセル（実験的機能）</string>
@@ -988,6 +990,8 @@
     <!-- 可选视频交接保护设置文案。 -->
     <string name="settings_video_lifecycle_guard">動画デコーダーの切り替え保護（実験的機能）</string>
     <string name="settings_video_lifecycle_guard_description">動画デコーダーの起動と解放を順番に処理し、ネイティブ処理中の重複要求を延期します。停止したドライバー呼び出しは中断できません。初期設定はオフで、次回接続時に適用されます。</string>
+    <string name="settings_video_use_iphone_network">動画の通信にiPhoneのネットワークを使用（実験的機能）</string>
+    <string name="settings_video_use_iphone_network_description">iPhoneのインターネット接続でストリーミング動画を読み込みます。iPhoneのモバイルデータ通信を使用する場合があります。単一ファイルの動画は引き続き車載端末の接続を使用します。この方法で再生できない配信では、設定をオフにしてください。次に開く動画から適用されます。 駐車中のみ、駐車中動画の再生中に使用します。K5/HUMAXの実機では未検証です。</string>
 
     <string name="settings_hotspot_interface">ホットスポットのインターフェース（任意）</string>
     <string name="settings_hotspot_interface_description">Android が Wi-Fi ホットスポットとして報告しないネットワークインターフェースでホットスポットを動かすヘッドユニット専用です。一部の Geely、Lynk &amp; Co、その他の Qualcomm ユニットでは eth0.3 です。空欄のままにすると自動で検出します。</string>

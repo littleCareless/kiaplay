@@ -84,6 +84,7 @@ object AirPlayPersistence {
     private const val KEY_CALL_AT_CALL_RATE = "call_at_call_rate"
     private const val KEY_LIMIT_CONTROL_CONNECTIONS = "limit_control_connections"
     private const val KEY_CAR_BLUETOOTH_AUDIO = "car_bluetooth_audio"
+    private const val KEY_CAR_BLUETOOTH_DISPLAY_ONLY = "car_bluetooth_display_only_session"
     private const val KEY_CALL_ECHO_CANCELLATION = "call_echo_cancellation"
     private const val KEY_CALL_VOICE_FILTER = "call_voice_filter"
     private const val KEY_CALL_SPEAKERPHONE = "call_speakerphone"
@@ -93,6 +94,7 @@ object AirPlayPersistence {
     private const val KEY_DIRECT_VIDEO_OUTPUT = "direct_video_output"
     private const val KEY_LOW_LATENCY_DECODER = "low_latency_decoder"
     private const val KEY_VIDEO_LIFECYCLE_GUARD = "video_lifecycle_guard"
+    private const val KEY_VIDEO_USE_IPHONE_NETWORK = "video_use_iphone_network"
     private const val KEY_WEAK_DEVICE_MODE = "weak_device_mode"
     private const val KEY_WEAK_DEVICE_PREV_DISPLAY_SCALE_PERCENT = "weak_device_prev_display_scale_percent"
     private const val KEY_WEAK_DEVICE_PREV_DIRECT_VIDEO_OUTPUT = "weak_device_prev_direct_video_output"
@@ -809,6 +811,20 @@ object AirPlayPersistence {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_CAR_BLUETOOTH_AUDIO, enabled).apply()
     }
 
+    /**
+     * Publish a display-only now-playing session while the car's Bluetooth makes the sound
+     * (upstream DiPlay PR #1291). Off by default and not verified on K5/HUMAX: only takes effect
+     * together with [loadCarBluetoothAudio], and yields to Bluetooth pause / car phone audio
+     * (see CarPlayMediaKeys). Read once per connection; applies at the next connection.
+     */
+    fun loadCarBluetoothDisplayOnly(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_CAR_BLUETOOTH_DISPLAY_ONLY, false)
+
+    fun saveCarBluetoothDisplayOnly(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_CAR_BLUETOOTH_DISPLAY_ONLY, enabled).apply()
+    }
+
     fun loadSmoothVideo(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SMOOTH_VIDEO, false)
 
@@ -913,6 +929,19 @@ object AirPlayPersistence {
 
     fun saveFpsCounter(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_FPS_COUNTER, enabled).apply()
+    }
+
+    /**
+     * iPhone network relay for parked streaming video (upstream DiPlay PR #1243): off by default,
+     * read live for the next video, and not verified on a real K5/HUMAX head unit.
+     */
+    fun loadVideoUseIphoneNetwork(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean(KEY_VIDEO_USE_IPHONE_NETWORK, false)
+
+    fun saveVideoUseIphoneNetwork(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_VIDEO_USE_IPHONE_NETWORK, enabled).apply()
     }
 
     /** Video decoder lifecycle guard (Advanced → Media): off by default, read when a connection starts. */
