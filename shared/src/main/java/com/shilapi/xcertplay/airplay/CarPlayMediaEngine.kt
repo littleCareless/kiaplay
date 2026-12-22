@@ -218,7 +218,8 @@ class CarPlayMediaEngine(
         if (capture != null) audioCaptures[streamKey] = capture
         val clockProbe = RtpClockProbe()
         val microphoneStart = microphone?.let { config -> MicrophoneStart { sink.onMicrophoneStarted(streamId, config) } }
-        // Atomic with TEARDOWN, which removes the pending entry before it stops the microphone.
+        // Atomic with TEARDOWN, which removes the pending entry before it stops the microphone, so the sink is asked
+        // for this start before that stop. The sink only queues both (AndroidMediaSink), so the bin is not held long.
         fun whileMicrophonePending(start: () -> Unit) {
             pendingMicrophone.computeIfPresent(streamKey) { _, pending ->
                 if (pending === microphone) start()

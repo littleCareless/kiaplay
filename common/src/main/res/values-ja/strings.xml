@@ -10,7 +10,7 @@
     <string name="existing_wifi_title">既存のWi-Fi／同一LAN</string>
     <string name="existing_wifi_description">既存のルーターやモバイルWi-Fiを使用します。iPhoneと車載端末を、インターネットに接続できる同じネットワークにつないでください。</string>
     <string name="existing_wifi_hint">既存のWi-Fi · 両端末を同じWi-Fiに接続し、Bluetoothもオンにしてください。車のホットスポットは不要です。</string>
-    <string name="existing_wifi_instructions">車載端末とiPhoneをシステム設定で同じWi-Fiに接続してください。下に正確なネットワーク名とWPA2パスワードを入力します。パスワードを空にできるのはオープンネットワークだけです。ルーターはWPA2またはWPA2/WPA3混在モードを使用し、クライアント分離を無効にしてください。KiaPlayは既存のWi-Fiを使い、ホットスポットを作成しません。</string>
+    <string name="existing_wifi_instructions">車載端末とiPhoneをシステム設定で同じWi-Fiに接続してください。下に正確なネットワーク名とWPA2パスワードを入力します。パスワードのないオープンネットワークは使えません。iPhoneはパスワード付きのネットワークでしかワイヤレスCarPlayを開始しないためです。ルーターはWPA2またはWPA2/WPA3混在モードを使用し、クライアント分離を無効にしてください。KiaPlayは既存のWi-Fiを使い、ホットスポットを作成しません。</string>
     <string name="existing_wifi_details">外部Wi-Fiの情報</string>
     <string name="existing_wifi_ssid">外部Wi-Fi名（SSID）</string>
     <string name="existing_wifi_password">外部Wi-Fiのパスワード</string>
@@ -790,6 +790,8 @@
     <string name="settings_car_bluetooth_audio_description">KiaPlayがiPhoneにCarPlay音声の出力先を提供しないことで、音楽・ナビ・通話を車とiPhoneのBluetooth接続で再生します。iPhoneを車とペアリングしたまま、車の音声入力をBluetoothにしてください。音がiPhone本体から出る場合はオフにしてください。CarPlayを再接続します。</string>
     <string name="settings_car_bluetooth_music_focus">車のBluetooth音楽を戻す（実験的機能）</string>
     <string name="settings_car_bluetooth_music_focus_description">「車のBluetoothでCarPlay音声を再生」がオンのときだけ動作します。ラジオなど車の別のアプリが音声を取ったとき、iPhoneが再生を始めたときと、iPhoneの再生中にCarPlayに戻ったときに、KiaPlayが車のBluetoothプレーヤーに音声を取り戻すよう求めます。iPhoneには何も送りません。Android標準のBluetoothプレーヤーで動作します。独自のBluetoothアプリを持つ車載機では無視されることがあります。</string>
+    <string name="settings_car_bluetooth_display_only">車のBluetooth再生中は再生中表示のみ（実験的機能）</string>
+    <string name="settings_car_bluetooth_display_only_description">実験的機能で、K5/HUMAX車載機では未検証です。「車のBluetoothでCarPlay音声を再生」がオンのときだけ有効です。音声の出力と再生・一時停止・曲送りは車本来のBluetoothが担当し、KiaPlayは表示専用の再生中セッション（タイトル、アーティスト、カバー）だけを公開します。オーディオフォーカスは要求せず、再生操作も提供しません。届いたキーは記録するだけで、iPhoneには決して送りません。「CarPlay中は車のBluetoothを一時停止」または「CarPlay通話に車の電話音声を使う」がオンの間は無効で、そちらが優先されます。既定ではオフで、次回接続時に適用されます。</string>
     <string name="settings_car_music_link_drop">CarPlay中は車のBluetoothミュージックを切断（実験的機能）</string>
     <string name="settings_car_music_link_drop_description">一部のヘッドユニットでは、車自身のiPhoneとのBluetoothミュージック接続が、CarPlayの音楽を再生直後に一時停止させます。オンにすると、CarPlayの動作中はこのセッションのiPhoneとのミュージック接続だけをKiaPlayが切断し、CarPlayの終了時に再接続を試みます。一部のヘッドユニットではそれができず、CarPlayの終了後も車のBluetoothミュージックが切断されたままになることがあります。ヘッドユニットが対応している場合、KiaPlayはCarPlayの動作中、このiPhoneに対する車のBluetoothミュージック設定もオフにし、終了後にオンに戻します。その前にヘッドユニットの電源が切れた場合は、次にKiaPlayを開いたときにオンに戻します。車のBluetoothでの通話とペアリングはそのままです。CarPlayの音声を車のBluetoothで再生している場合は何もしません。ケーブル接続ではKiaPlayで選んだiPhoneを使います。次回の接続から有効になります。</string>
     <string name="call_echo_cancellation">通話のエコーキャンセル（実験的機能）</string>
@@ -908,7 +910,7 @@
     <string name="settings_speech_without_low_rates">USBナビ案内の音声を明瞭にする（実験的機能）</string>
     <string name="settings_speech_without_low_rates_description">USBではiPhoneのナビ案内やSiriの応答が電話品質の8 kHz音声で送信される場合があります。8 kHzと16 kHzを使用候補から外し、より高い音質を選ばせます。案内音声が出なくなったらオフにしてください。CarPlayを再接続します。</string>
     <string name="settings_call_at_call_rate">通話を通話本来のレートで再生（試験的）</string>
-    <string name="settings_call_at_call_rate_description">通話を48 kHzのOpusではなく、通話本来のレート（8・16・24・32 kHz）のPCMとして提示します。純正のCarPlayレシーバーと同じ方式です。次回の接続から有効になります。通話に音が出ない場合はオフにしてください。</string>
+    <string name="settings_call_at_call_rate_description">通話を48 kHzのOpusではなく、通話本来のレート（8・16・24・32 kHz）のPCMとして提示します。純正のCarPlayレシーバーと同じ方式です。USBケーブル接続のみ：Wi-Fi経由ではiPhoneがCarPlayの音声をすべて自分で再生してしまったため、ワイヤレス接続では通常の形式を提示します。次回の接続から有効になります。通話に音が出ない場合はオフにしてください。</string>
     <string name="bluetooth_connections_not_real">この車載端末のAndroid Bluetoothは接続中と報告しますが、iPhoneには実際の通信が届きません。存在しないサービスへの接続さえ成功と表示されます。メーカー独自のBluetoothモジュールをアプリが利用できないため、この端末ではワイヤレスCarPlayを使用できません。USB接続をお試しください。</string>
     <string name="bluetooth_cannot_open_connections">この車載端末のAndroid Bluetoothはアプリからの接続を開始できません。アプリが接続に使う部分がファームウェアにありません。車載Bluetoothの通話と音楽には影響しませんが、この端末ではワイヤレスCarPlayを使用できません。USB接続をお試しください。</string>
     <string name="bluetooth_will_not_stay_on_hint">そこでBluetoothをオンのままにできない場合、この車載端末のBluetoothは端末自身の通話と音楽専用で、アプリからは利用できません。その場合ワイヤレスCarPlayは使用できないため、USBケーブルで接続してください。</string>
@@ -938,6 +940,8 @@
     <string name="connection_help_usb_device_not_iphone">USBデータケーブルで車のUSBデータポートまたはCarPlay用ポートに接続し、ほかのUSBデバイスを外して、iPhoneのロックを解除してください。</string>
     <string name="car_hotspot_details_differ">車載ホットスポットの設定がKiaPlayに保存された内容と異なります</string>
     <string name="connection_help_car_hotspot_details_differ">「接続設定」で「保存済みのホットスポットを編集」をタップし、車のホットスポット設定から名前とパスワードを転記してから再試行してください。</string>
+    <string name="existing_wifi_needs_password">共有Wi-Fiにはパスワードが必要です</string>
+    <string name="connection_help_existing_wifi_needs_password">iPhoneはパスワード付きのWi-FiでしかワイヤレスCarPlayを開始しません。「接続設定」にルーターのWPA2パスワードを入力してください。ルーターにパスワードがない場合は設定し、車載端末とiPhoneを接続し直してください。その後、再試行してください。</string>
     <string name="hotspot_interface_not_found">KiaPlayに保存されたホットスポットのインターフェースがこの車にありません</string>
     <string name="connection_help_hotspot_interface_not_found">「接続設定」で「保存済みのホットスポットを編集」をタップし、「ホットスポットのインターフェース（任意）」を空欄にしてから再試行してください。</string>
     <string name="connection_help_car_hotspot_off">車の設定で車載ホットスポットをオンにしてから再試行してください。</string>
@@ -986,6 +990,8 @@
     <!-- 可选视频交接保护设置文案。 -->
     <string name="settings_video_lifecycle_guard">動画デコーダーの切り替え保護（実験的機能）</string>
     <string name="settings_video_lifecycle_guard_description">動画デコーダーの起動と解放を順番に処理し、ネイティブ処理中の重複要求を延期します。停止したドライバー呼び出しは中断できません。初期設定はオフで、次回接続時に適用されます。</string>
+    <string name="settings_video_use_iphone_network">動画の通信にiPhoneのネットワークを使用（実験的機能）</string>
+    <string name="settings_video_use_iphone_network_description">iPhoneのインターネット接続でストリーミング動画を読み込みます。iPhoneのモバイルデータ通信を使用する場合があります。単一ファイルの動画は引き続き車載端末の接続を使用します。この方法で再生できない配信では、設定をオフにしてください。次に開く動画から適用されます。 駐車中のみ、駐車中動画の再生中に使用します。K5/HUMAXの実機では未検証です。</string>
 
     <string name="settings_hotspot_interface">ホットスポットのインターフェース（任意）</string>
     <string name="settings_hotspot_interface_description">Android が Wi-Fi ホットスポットとして報告しないネットワークインターフェースでホットスポットを動かすヘッドユニット専用です。一部の Geely、Lynk &amp; Co、その他の Qualcomm ユニットでは eth0.3 です。空欄のままにすると自動で検出します。</string>
@@ -1000,4 +1006,58 @@
     <string name="wired_teardown_pending">USBの終了処理が続いています。iPhoneを外して待ち、「%1$s」をタップしてください。</string>
     <string name="settings_wifi_direct_unavailable">利用不可</string>
     <string name="settings_wifi_direct_unsupported_help">「接続設定」で「車載ホットスポット」または「既存のWi-Fi／同一LAN」を選んでから再試行してください。</string>
+    <string name="settings_permissions">権限</string>
+    <string name="settings_permissions_summary">KiaPlay に必要な権限を 1 か所にまとめました。機能のスイッチは各機能に残ります。</string>
+    <string name="settings_permission_overlay_missing">他のアプリの上に重ねて表示: 許可されていません。</string>
+    <string name="settings_permission_overlay_open">他のアプリの上に重ねて表示を許可</string>
+    <string name="settings_permission_accessibility_missing">ユーザー補助サービスがオフです。USB の確認を自動で行えません。</string>
+    <string name="settings_permission_grant_adb_hint">ローカル ADB 経由でユーザー補助、使用状況へのアクセス、重ねて表示を許可します。システム設定とアプリの権限は上のボタンを使います。</string>
+    <string name="settings_permission_grant_adb">ADB で権限を許可</string>
+    <string name="settings_permission_open">権限を開く</string>
+    <string name="settings_weak_device_mode">低スペック車載端末モード（実験的機能）</string>
+    <string name="settings_weak_device_mode_description" formatted="false">低スペックの車載端末向けのスイッチ1つ：解像度が75%より高い場合は75%に下げ、映像の直接出力を使い、音楽のバッファ（ワイヤレス）を最も安定した値にします（音楽の再生と一時停止が遅くなります）。オンの間は画質調整は適用されません。オフにすると、オンの間にこれらの設定に加えた変更がすべて元に戻ります。次回のCarPlay接続から反映されます。</string>
+    <string name="settings_wifi_channel_scan">Wi-Fiチャンネルスキャン</string>
+    <string name="settings_wifi_channel_scan_description">2.4 GHzのWi-Fiをスキャンし、Wi-Fi Direct向けにチャンネル1、6、11の中で最も空いているチャンネルを推奨します。チャンネル1、6、11ちょうどにあるネットワークだけが数えられます。</string>
+    <string name="settings_wifi_channel_scan_button">Wi-Fiチャンネルをスキャン</string>
+    <string name="settings_wifi_channel_scan_scanning">Wi-Fiネットワークをスキャン中…</string>
+    <string name="settings_wifi_channel_scan_empty">チャンネル1、6、11にネットワークが見つかりませんでした。これらのチャンネルにあるネットワークだけが数えられます。</string>
+    <string name="settings_wifi_channel_scan_channel">チャンネル%1$d：%2$dネットワーク、最強%3$d dBm</string>
+    <string name="settings_wifi_channel_scan_channel_empty">チャンネル%1$d：ネットワークなし</string>
+    <string name="settings_wifi_channel_scan_recommend">推奨チャンネル：%1$d</string>
+    <string name="settings_wifi_channel_scan_apply">チャンネル%1$dを使う</string>
+    <string name="settings_wifi_channel_scan_needs_location">Wi-Fiネットワークをスキャンするには、位置情報をオンにして正確な位置情報の許可を与えてください。</string>
+    <string name="settings_wifi_channel_scan_failed">Wi-Fiスキャンに失敗しました。しばらくしてからもう一度お試しください。</string>
+    <string name="settings_wifi_channel_scan_wifi_off">ネットワークをスキャンするには車のWi-Fiをオンにしてください。</string>
+    <string name="settings_wifi_channel_scan_band_change">現在の選択は%1$sです。チャンネル%2$dを使うとWi-Fi Directが2.4 GHzに切り替わります。</string>
+    <string name="settings_wifi_channel_scan_session_running">CarPlayの接続中はスキャンできません。</string>
+    <string name="settings_wifi_channel_scan_description_external">2.4 GHzのWi-Fiをスキャンし、チャンネル1、6、11の中で最も空いているチャンネルを推奨します。チャンネル1、6、11ちょうどにあるネットワークだけが数えられます。</string>
+    <string name="settings_wifi_channel_scan_set_hotspot">上の車のホットスポット設定でホットスポットをチャンネル%1$dに設定してから、再接続してください。</string>
+    <string name="settings_wifi_channel_scan_set_router">ルーターのWi-Fi設定でチャンネル%1$dに設定してから、再接続してください。</string>
+    <string name="settings_bluetooth_auto_on">Bluetoothを自動でオンにする</string>
+    <string name="settings_bluetooth_auto_on_description">車のスリープ中にAndroidのBluetoothがオフになる車載端末向けです。KiaPlayを開いたとき、またはワイヤレスCarPlayを開始するときにBluetoothがオフなら、KiaPlayがオンにします。KiaPlayの動作中にBluetoothをオフにした場合は、車がスリープから復帰するか、KiaPlayが再起動するまでオフのままです。Android 13以降ではADBが必要です。</string>
+    <string name="settings_call_media_output">通話をメディア出力で再生（実験的機能）</string>
+    <string name="settings_call_media_output_description">音楽は鳴るのに CarPlay の通話が無音になる車載機向け：通話を音楽と同じ方法で再生し、Android の通話モードを使わず、通常のマイクで録音します。Android 標準の通話用エコーキャンセルとノイズ抑制は動作しないため、相手にエコーが聞こえる場合は「通話のエコーキャンセル」をオンにしてください。通話の音量はメディア音量に従います。「CarPlay通話を車の電話音声で出力」がオンの間は効果がありません。通話に音が出る場合はオフのままにしてください。次の通話から適用されます。</string>
+    <string name="settings_call_attenuation">通話相手の声のレベル</string>
+    <string name="settings_call_attenuation_description">CarPlay通話の相手の声を、車の通話音量を変えずに下げます。通話がどの出力を使っていても、すぐに反映されます。通話の音がざらついたり聞き取りにくい場合を除き、0 dBのままにしてください。</string>
+    <string name="settings_car_hotspot_adb">ADB経由の車載ホットスポット</string>
+    <string name="settings_hotspot_interface_needed">この車のAndroidにはWi-Fiサービスがなく、KiaPlayはホットスポットのインターフェースを見つけられませんでした</string>
+    <string name="settings_hotspot_interface_needed_help">「接続設定」で「保存済みのホットスポットを編集」をタップし、「ホットスポットのインターフェース（任意）」に車載ホットスポットのネットワークインターフェースを入力してから再試行してください。</string>
+    <string name="settings_car_hotspot_scan_pause_description">一部のヘッドユニットは車のホットスポットと並行して自身のWi-Fiクライアントをオンのままにし、定期的にネットワークを検索します。検索のたびに音楽が短く途切れます。オンにすると、そのようなユニットでのみ、CarPlayの動作中はKiaPlayがこの検索を一時停止します。その間、車はスマートフォンのテザリングなどの既知のネットワークにも自動で接続しません。自動接続させるにはオフにしてください。次回の接続から有効になります。</string>
+    <string name="update_installed_version">インストール済みバージョン: %1$s</string>
+    <string name="update_latest_version">利用可能な最新バージョン: %1$s</string>
+    <string name="update_release_notes">リリースノート:</string>
+    <string name="update_no_release_notes">リリースノートはありません。</string>
+    <string name="update_no_internet">GitHubに接続できませんでした。インターネット接続を確認してやり直してください。</string>
+    <string name="update_available_dialog_message">KiaPlay %1$s を利用できます。今すぐダウンロードするか、「設定 → アプリ情報」から後でインストールできます。</string>
+    <string name="settings_update_offer_dialog">更新が見つかったらダイアログを表示</string>
+    <string name="settings_update_offer_dialog_description">1日1回の確認で新しいバージョンが見つかると、KiaPlayのホーム画面でダウンロードするかどうかを一度だけ尋ねます。CarPlayの動作中や起動中には尋ねません。車が走行中かどうかは確認しません。</string>
+    <string name="settings_declare_automatic_appearance">CarPlayの外観モードを「自動」とiPhoneに通知（実験的機能）</string>
+    <string name="settings_declare_automatic_appearance_description">iPhoneの接続時に、CarPlayとその地図がライト／ダークを自動で選ぶことを通知します。KiaPlay 0.2.16以降と同じ動作です。CarPlayが「CarPlayの昼／夜モード」の設定に従わない場合は、オフにしてください。次回の接続から反映されます。</string>
+    <string name="settings_ambient_sensor_unavailable">光センサー：利用できません。この車載端末は光センサーをアプリに公開していません。代わりに「%1$s」または「%2$s」を選んでください。</string>
+    <string name="settings_ambient_sensor_waiting">光センサー：利用可能、測定値を待っています</string>
+    <string name="settings_ambient_sensor_silent">光センサー：利用可能ですが、測定値が届きません。代わりに「%1$s」または「%2$s」を選んでください。</string>
+    <string name="settings_ambient_sensor_reading">光センサー：利用可能、現在%1$dルクス</string>
+    <string name="video_cannot_load">動画の読み込みが止まりました。接続を確認して、もう一度お試しください。</string>
+    <string name="video_cannot_play_here">この動画は車の画面で再生できません。車載端末がこの形式を読み込めないか、デコードできません。</string>
+    <string name="video_cannot_play_on_car">この動画は車の画面で再生できません。</string>
 </resources>

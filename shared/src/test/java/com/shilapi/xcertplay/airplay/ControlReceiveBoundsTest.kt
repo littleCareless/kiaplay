@@ -32,6 +32,10 @@ class ControlReceiveBoundsTest {
 
     @Test fun parserRejectsHugeContentLength() = assertRejected(request(1_500_000_000))
 
+    @Test fun standaloneParserRetainsTheOriginalCapEvenForVideoHeaders() {
+        assertRejected("POST /command RTSP/1.0\r\nX-Apple-StreamID: 3\r\nContent-Length: 2097152\r\n\r\n".toByteArray())
+    }
+
     @Test fun parserRejectsHeaderWithoutTerminator() =
         assertRejected("GET /info RTSP/1.0\r\nX: ".toByteArray() + ByteArray(64 * 1024) { 'a'.code.toByte() })
 

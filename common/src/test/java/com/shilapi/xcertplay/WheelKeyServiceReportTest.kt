@@ -178,9 +178,11 @@ class WheelKeyServiceReportTest {
         val lines = text.lines()
         val serviceLine = lines.indexOfFirst { it.startsWith("Wheel key service: ") }
         assertTrue(text, serviceLine >= 0)
-        assertTrue(lines[serviceLine + 1], lines[serviceLine + 1].startsWith("Wheel keys since KiaPlay started: presses=1 "))
-        assertTrue(lines[serviceLine + 2], lines[serviceLine + 2].endsWith("  wheel key service connected"))
-        assertTrue(lines[serviceLine + 3], lines[serviceLine + 3].endsWith("  key 137/0 device 7 left to the head unit"))
-        assertEquals("", lines[serviceLine + 4])
+        // P2-6: the health line sits between the service line and the key log.
+        assertTrue(lines[serviceLine + 1], lines[serviceLine + 1].startsWith("Wheel key health: state="))
+        assertTrue(lines[serviceLine + 2], lines[serviceLine + 2].startsWith("Wheel keys since KiaPlay started: presses=1 "))
+        assertTrue(lines[serviceLine + 3], lines[serviceLine + 3].endsWith("  wheel key service connected"))
+        assertTrue(lines[serviceLine + 4], lines[serviceLine + 4].endsWith("  key 137/0 device 7 left to the head unit"))
+        assertEquals("", lines[serviceLine + 5])
     }
 }

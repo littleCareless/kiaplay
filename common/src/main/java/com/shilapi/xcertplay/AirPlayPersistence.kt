@@ -52,6 +52,7 @@ object AirPlayPersistence {
     private const val KEY_MEDIA_AUDIO_CHANNEL = "media_audio_channel"
     private const val KEY_NAVIGATION_AUDIO_CHANNEL = "navigation_audio_channel"
     private const val KEY_NAVIGATION_AUDIO_ATTENUATION = "navigation_audio_attenuation_db"
+    private const val KEY_CALL_AUDIO_ATTENUATION = "call_audio_attenuation_db"
     private const val KEY_NAVIGATION_STREAM_TYPE = "navigation_stream_type"
     private const val KEY_WIRELESS_ENABLED = "wireless_enabled"
     private const val KEY_WIRELESS_OFFER_ALL_ADDRESSES = "wireless_offer_all_addresses"
@@ -79,18 +80,26 @@ object AirPlayPersistence {
     private const val KEY_MEDIA_BUFFER_MS = "media_buffer_ms" // wireless; was shared by both transports
     private const val KEY_WIRED_MEDIA_BUFFER_MS = "wired_media_buffer_ms"
     private const val KEY_MAIN_BUFFERED_AUDIO = "main_buffered_audio"
+    private const val KEY_DECLARE_AUTOMATIC_APPEARANCE = "declare_automatic_appearance"
     private const val KEY_SPEECH_WITHOUT_8_16_KHZ = "speech_without_8_16_khz"
     private const val KEY_CALL_AT_CALL_RATE = "call_at_call_rate"
     private const val KEY_LIMIT_CONTROL_CONNECTIONS = "limit_control_connections"
     private const val KEY_CAR_BLUETOOTH_AUDIO = "car_bluetooth_audio"
+    private const val KEY_CAR_BLUETOOTH_DISPLAY_ONLY = "car_bluetooth_display_only_session"
     private const val KEY_CALL_ECHO_CANCELLATION = "call_echo_cancellation"
     private const val KEY_CALL_VOICE_FILTER = "call_voice_filter"
     private const val KEY_CALL_SPEAKERPHONE = "call_speakerphone"
+    private const val KEY_CALL_MEDIA_OUTPUT = "call_media_output"
     private const val KEY_SMOOTH_VIDEO = "smooth_video"
     private const val KEY_MTK_DECODER_TUNING = "mtk_decoder_tuning"
     private const val KEY_DIRECT_VIDEO_OUTPUT = "direct_video_output"
     private const val KEY_LOW_LATENCY_DECODER = "low_latency_decoder"
     private const val KEY_VIDEO_LIFECYCLE_GUARD = "video_lifecycle_guard"
+    private const val KEY_VIDEO_USE_IPHONE_NETWORK = "video_use_iphone_network"
+    private const val KEY_WEAK_DEVICE_MODE = "weak_device_mode"
+    private const val KEY_WEAK_DEVICE_PREV_DISPLAY_SCALE_PERCENT = "weak_device_prev_display_scale_percent"
+    private const val KEY_WEAK_DEVICE_PREV_DIRECT_VIDEO_OUTPUT = "weak_device_prev_direct_video_output"
+    private const val KEY_WEAK_DEVICE_PREV_WIRELESS_MUSIC_BUFFER_MILLIS = "weak_device_prev_wireless_music_buffer_millis"
     private const val KEY_FPS_COUNTER = "fps_counter"
     private const val KEY_CLUSTER_MAP = "cluster_map_enabled"
 
@@ -134,6 +143,7 @@ object AirPlayPersistence {
     private const val KEY_ADAPT_PIP_RESOLUTION = "adapt_pip_resolution"
     private const val KEY_AUTO_START_ON_BOOT = "auto_start_on_boot"
     private const val KEY_BT_SUSPEND_DURING_CARPLAY = "bt_suspend_during_carplay"
+    private const val KEY_BLUETOOTH_AUTO_ON = "bluetooth_auto_on"
     private const val KEY_BT_SUSPEND_DELAY = "bt_suspend_delay_seconds"
     private const val KEY_LOCATION_REPORTING_ENABLED = "location_reporting_enabled"
     private const val KEY_EXTERNAL_CONTROLLER = "external_controller"
@@ -338,6 +348,30 @@ object AirPlayPersistence {
             .putInt(KEY_NAVIGATION_AUDIO_ATTENUATION,
                 com.shilapi.xcertplay.media.NavigationAudioGain.clamp(db))
             .apply()
+    }
+
+    /** Call voice level, independent of the navigation level and of Clearer call voices. */
+    fun loadCallAudioAttenuationDb(context: Context): Int =
+        com.shilapi.xcertplay.media.NavigationAudioGain.clamp(
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getInt(KEY_CALL_AUDIO_ATTENUATION, 0),
+        )
+
+    fun saveCallAudioAttenuationDb(context: Context, db: Int) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putInt(KEY_CALL_AUDIO_ATTENUATION,
+                com.shilapi.xcertplay.media.NavigationAudioGain.clamp(db))
+            .apply()
+    }
+
+    /** Turn Android Bluetooth on when KiaPlay opens or wireless CarPlay starts (#918); CarPlayController reads it too. */
+    fun loadBluetoothAutoOn(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean(KEY_BLUETOOTH_AUTO_ON, false)
+
+    fun saveBluetoothAutoOn(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_BLUETOOTH_AUTO_ON, enabled).apply()
     }
 
     /** Applies a nonzero setup-guide default only when no current or legacy choice exists. */
@@ -735,6 +769,15 @@ object AirPlayPersistence {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_MAIN_BUFFERED_AUDIO, enabled).apply()
     }
 
+    /** Default on: /info declared automatic appearance unconditionally before this switch existed. */
+    fun loadDeclareAutomaticAppearance(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_DECLARE_AUTOMATIC_APPEARANCE, true)
+
+    fun saveDeclareAutomaticAppearance(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_DECLARE_AUTOMATIC_APPEARANCE, enabled).apply()
+    }
+
     /** Do not offer 8 and 16 kHz PCM for navigation prompts and alerts; applies at reconnect. */
     fun loadSpeechWithout8And16Khz(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SPEECH_WITHOUT_8_16_KHZ, false)
@@ -772,6 +815,20 @@ object AirPlayPersistence {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_CAR_BLUETOOTH_AUDIO, enabled).apply()
     }
 
+    /**
+     * Publish a display-only now-playing session while the car's Bluetooth makes the sound
+     * (upstream DiPlay PR #1291). Off by default and not verified on K5/HUMAX: only takes effect
+     * together with [loadCarBluetoothAudio], and yields to Bluetooth pause / car phone audio
+     * (see CarPlayMediaKeys). Read once per connection; applies at the next connection.
+     */
+    fun loadCarBluetoothDisplayOnly(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_CAR_BLUETOOTH_DISPLAY_ONLY, false)
+
+    fun saveCarBluetoothDisplayOnly(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_CAR_BLUETOOTH_DISPLAY_ONLY, enabled).apply()
+    }
+
     fun loadSmoothVideo(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SMOOTH_VIDEO, false)
 
@@ -797,6 +854,73 @@ object AirPlayPersistence {
             .putString("video_output_mode", mode?.name ?: "auto").apply()
     }
 
+    /** One switch for slow head units; see WeakDeviceProfile. The previous values live under their own keys. */
+    fun loadWeakDeviceMode(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_WEAK_DEVICE_MODE, false)
+
+    fun saveWeakDeviceMode(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_WEAK_DEVICE_MODE, enabled).apply()
+    }
+
+    /** The values in force before the mode was last turned on, or null when none were saved. */
+    fun loadWeakDevicePrevious(context: Context): WeakDeviceProfile.Snapshot? {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val keys = listOf(
+            KEY_WEAK_DEVICE_PREV_DISPLAY_SCALE_PERCENT,
+            KEY_WEAK_DEVICE_PREV_DIRECT_VIDEO_OUTPUT,
+            KEY_WEAK_DEVICE_PREV_WIRELESS_MUSIC_BUFFER_MILLIS,
+        )
+        if (keys.any { !prefs.contains(it) }) return null
+        return WeakDeviceProfile.Snapshot(
+            displayScalePercent = prefs.getInt(KEY_WEAK_DEVICE_PREV_DISPLAY_SCALE_PERCENT, 100),
+            directVideoOutput = prefs.getBoolean(KEY_WEAK_DEVICE_PREV_DIRECT_VIDEO_OUTPUT, false),
+            wirelessMusicBufferMillis = prefs.getInt(KEY_WEAK_DEVICE_PREV_WIRELESS_MUSIC_BUFFER_MILLIS, 300),
+        )
+    }
+
+    fun saveWeakDevicePrevious(context: Context, snapshot: WeakDeviceProfile.Snapshot) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putInt(KEY_WEAK_DEVICE_PREV_DISPLAY_SCALE_PERCENT, snapshot.displayScalePercent)
+            .putBoolean(KEY_WEAK_DEVICE_PREV_DIRECT_VIDEO_OUTPUT, snapshot.directVideoOutput)
+            .putInt(KEY_WEAK_DEVICE_PREV_WIRELESS_MUSIC_BUFFER_MILLIS, snapshot.wirelessMusicBufferMillis)
+            .apply()
+    }
+
+    fun clearWeakDevicePrevious(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .remove(KEY_WEAK_DEVICE_PREV_DISPLAY_SCALE_PERCENT)
+            .remove(KEY_WEAK_DEVICE_PREV_DIRECT_VIDEO_OUTPUT)
+            .remove(KEY_WEAK_DEVICE_PREV_WIRELESS_MUSIC_BUFFER_MILLIS)
+            .apply()
+    }
+
+    /** Applies the weak head-unit profile, saving the current values first so they can be restored. */
+    fun applyWeakDeviceProfile(context: Context) {
+        saveWeakDevicePrevious(context, WeakDeviceProfile.Snapshot(
+            displayScalePercent = loadDisplayScalePercent(context),
+            directVideoOutput = loadDirectVideoOutput(context),
+            wirelessMusicBufferMillis = loadMediaBufferMillis(context, wireless = true),
+        ))
+        val targets = WeakDeviceProfile.targets()
+        // A slower unit may already run below 75%: the mode must never raise
+        // the resolution it claims to lower.
+        saveDisplayScalePercent(context, minOf(loadDisplayScalePercent(context), targets.displayScalePercent))
+        saveDirectVideoOutput(context, targets.directVideoOutput)
+        saveMediaBufferMillis(context, wireless = true, targets.wirelessMusicBufferMillis)
+        saveWeakDeviceMode(context, true)
+    }
+
+    /** Restores the values saved when the profile was applied, or the factory defaults. */
+    fun restoreWeakDeviceProfile(context: Context) {
+        val previous = loadWeakDevicePrevious(context) ?: WeakDeviceProfile.defaults()
+        saveDisplayScalePercent(context, previous.displayScalePercent)
+        saveDirectVideoOutput(context, previous.directVideoOutput)
+        saveMediaBufferMillis(context, wireless = true, previous.wirelessMusicBufferMillis)
+        clearWeakDevicePrevious(context)
+        saveWeakDeviceMode(context, false)
+    }
+
     fun loadDirectVideoOutput(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_DIRECT_VIDEO_OUTPUT, false)
 
@@ -809,6 +933,19 @@ object AirPlayPersistence {
 
     fun saveFpsCounter(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_FPS_COUNTER, enabled).apply()
+    }
+
+    /**
+     * iPhone network relay for parked streaming video (upstream DiPlay PR #1243): off by default,
+     * read live for the next video, and not verified on a real K5/HUMAX head unit.
+     */
+    fun loadVideoUseIphoneNetwork(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean(KEY_VIDEO_USE_IPHONE_NETWORK, false)
+
+    fun saveVideoUseIphoneNetwork(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_VIDEO_USE_IPHONE_NETWORK, enabled).apply()
     }
 
     /** Video decoder lifecycle guard (Advanced → Media): off by default, read when a connection starts. */
@@ -863,6 +1000,13 @@ object AirPlayPersistence {
 
     fun saveCallSpeakerphone(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_CALL_SPEAKERPHONE, enabled).apply()
+    }
+
+    fun loadCallMediaOutput(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_CALL_MEDIA_OUTPUT, false)
+
+    fun saveCallMediaOutput(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_CALL_MEDIA_OUTPUT, enabled).apply()
     }
 
     fun saveFps(context: Context, fps: Int) {

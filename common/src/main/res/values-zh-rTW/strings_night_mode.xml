@@ -20,4 +20,8 @@
     <string name="carplay_night_schedule_same_time">開始與結束時間不能相同。</string>
     <string name="carplay_night_hint">儲存後返回 CarPlay 即可套用。</string>
     <string name="carplay_night_time_note">在 CarPlay 內的外觀設定選擇「自動」時，也會參考 iPhone 時間。即使選擇固定日間，在夜間仍可能顯示深色外觀。</string>
+    <string name="settings_ambient_sensor_unavailable">光線感測器：無法使用。這台車機沒有對應用程式開放光線感測器，請改用「%1$s」或「%2$s」。</string>
+    <string name="settings_ambient_sensor_waiting">光線感測器：可用，尚未收到讀數</string>
+    <string name="settings_ambient_sensor_silent">光線感測器：可用，但一直沒有讀數。請改用「%1$s」或「%2$s」。</string>
+    <string name="settings_ambient_sensor_reading">光線感測器：可用，目前 %1$d lux</string>
 </resources>

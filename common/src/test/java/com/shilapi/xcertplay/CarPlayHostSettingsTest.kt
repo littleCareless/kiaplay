@@ -7,6 +7,7 @@ import android.os.Build
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.drawable.BitmapDrawable
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
 import android.os.Handler
@@ -14,6 +15,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.RadioButton
@@ -24,6 +26,8 @@ import com.shilapi.xcertplay.host.R
 import com.shilapi.xcertplay.orchestration.*
 import com.shilapi.xcertplay.transport.Iap2IdentificationConfig
 import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.io.File
 import java.io.FileOutputStream
@@ -60,6 +64,8 @@ class CarPlayHostSettingsTest {
         controllers = mockConstruction(CarPlayController::class.java)
         (field("teardownExecutor") as ExecutorService).shutdownNow()
         setField("teardownExecutor", PausedExecutorService())
+        (field("iconExecutor") as ExecutorService).shutdownNow()
+        setField("iconExecutor", PausedExecutorService())
         setField("airPlayIdentity", AirPlayIdentity.generate())
         val sizeClass = Class.forName("com.shilapi.xcertplay.CarPlayHostActivity\$DisplaySize")
         val size = sizeClass.getDeclaredConstructor(Int::class.javaPrimitiveType, Int::class.javaPrimitiveType)
@@ -78,6 +84,9 @@ class CarPlayHostSettingsTest {
         (field("mainHandler") as Handler).removeCallbacksAndMessages(null)
         (field("teardownExecutor") as ExecutorService).shutdownNow()
         (field("airPlayCommandExecutor") as ExecutorService).shutdownNow()
+        (field("iconExecutor") as ExecutorService).shutdownNow()
+        AirPlayPersistence.clearCustomAirPlayIcon(activity)
+        KiaCenterSettings.setEnabled(activity, false)
         CarPlayBackgroundSession.clear()
         controllers.close()
     }
@@ -110,6 +119,100 @@ class CarPlayHostSettingsTest {
         assertEquals(2, field("gestureFingerCount"))
         invoke("cancelSettingsEdits")
         assertEquals(0, field("gestureFingerCount"))
+    }
+
+    private fun menuSwitch(description: Int) = views(menu()).filterIsInstance<Switch>()
+        .single { it.contentDescription == activity.getString(description) }
+
+    @Test fun reopeningAnUneditedMenuReusesItsControls() {
+        invoke("openSettingsMenu")
+        val first = menu()
+        invoke("cancelSettingsEdits")
+        invoke("openSettingsMenu")
+        assertSame(first, menu())
+    }
+
+    @Test fun aCancelledEditDoesNotReappearWhenTheMenuOpensAgain() {
+        invoke("openSettingsMenu")
+        val first = menu()
+        val control = menuSwitch(R.string.start_carplay_automatically_after_device_boot)
+        control.isChecked = !control.isChecked
+        invoke("cancelSettingsEdits")
+        invoke("openSettingsMenu")
+        assertNotSame(first, menu())
+        assertEquals(field("autoStartOnBoot"), menuSwitch(R.string.start_carplay_automatically_after_device_boot).isChecked)
+    }
+
+    @Test fun aKiaSwitchChangedElsewhereRebuildsTheMenu() {
+        invoke("openSettingsMenu")
+        val first = menu()
+        invoke("cancelSettingsEdits")
+        KiaCenterSettings.setEnabled(activity, true)
+        invoke("openSettingsMenu")
+        assertNotSame(first, menu())
+    }
+
+    @Test fun savedViewStateDoesNotReachTheSessionMenu() {
+        invoke("openSettingsMenu")
+        assertFalse(menu().isSaveFromParentEnabled)
+    }
+
+    @Test fun openingAndClosingLeavesAnUnchangedIconAloneAndDecodesItOffTheMainThread() {
+        val icon = activity.resources.openRawResource(R.raw.ic_car_home).use { it.readBytes() }
+        AirPlayPersistence.saveCustomAirPlayIcon(activity, icon)
+        val file = AirPlayPersistence.loadCustomAirPlayIconFile(activity)!!.apply { setLastModified(1_000_000L) }
+        runIconWork()
+        // The menu is prebuilt and reused, so its preview is already decoded; clearing it shows
+        // that opening does not decode again on the main thread.
+        val preview = field("iconPreviewView") as ImageView
+        preview.setImageDrawable(null)
+        invoke("openSettingsMenu")
+        assertSame(preview, field("iconPreviewView"))
+        assertNull(preview.drawable)
+        assertTrue(runIconWork() > 0)
+        assertNotNull((preview.drawable as BitmapDrawable).bitmap)
+        assertEquals(activity.getString(R.string.custom_1_1_icon), (field("iconStatusView") as TextView).text)
+        invoke("cancelSettingsEdits")
+        runIconWork()
+        assertEquals(1_000_000L, file.lastModified())
+        assertArrayEquals(icon, file.readBytes())
+    }
+
+    @Test fun cancellingPutsBackAnIconTheMenuReset() {
+        val icon = activity.resources.openRawResource(R.raw.ic_car_home).use { it.readBytes() }
+        AirPlayPersistence.saveCustomAirPlayIcon(activity, icon)
+        invoke("openSettingsMenu")
+        runIconWork()
+        views(menu()).filterIsInstance<Button>()
+            .first { it.text == activity.getString(R.string.default_icon) }.performClick()
+        runIconWork()
+        assertNull(AirPlayPersistence.loadCustomAirPlayIconFile(activity))
+        invoke("cancelSettingsEdits")
+        runIconWork()
+        assertArrayEquals(icon, AirPlayPersistence.loadCustomAirPlayIconFile(activity)!!.readBytes())
+    }
+
+    @Test fun aSessionStartingAsTheMenuClosesSendsTheIconThatIsPutBack() {
+        val icon = activity.resources.openRawResource(R.raw.ic_car_home).use { it.readBytes() }
+        AirPlayPersistence.saveCustomAirPlayIcon(activity, icon)
+        // A real icon thread: the session has to wait for it, which a paused one would never answer.
+        (field("iconExecutor") as ExecutorService).shutdownNow()
+        val iconThread = Executors.newSingleThreadExecutor()
+        setField("iconExecutor", iconThread)
+        activity.iconIoWaitMillis = 30_000 // a busy test machine must not run into the driver's limit
+        attachController()
+        invoke("openSettingsMenu")
+        views(menu()).filterIsInstance<Button>()
+            .first { it.text == activity.getString(R.string.default_icon) }.performClick()
+        iconThread.submit {}.get(10, TimeUnit.SECONDS)
+        assertNull(AirPlayPersistence.loadCustomAirPlayIconFile(activity))
+        // The icon thread is busy as the menu closes, so the icon is not back yet when the session asks.
+        iconThread.execute { Thread.sleep(150) }
+        invoke("cancelSettingsEdits")
+
+        val sent = invoke("loadAirPlayIcon") as AirPlayIcon
+        assertArrayEquals(AirPlayIconSizing.fit(icon)!!.second, sent.data)
+        assertArrayEquals(icon, AirPlayPersistence.loadCustomAirPlayIconFile(activity)!!.readBytes())
     }
 
     @Test fun menuStaysCenteredAndUsesAvailableWidthAcrossWindowSizes() {
@@ -1064,6 +1167,7 @@ class CarPlayHostSettingsTest {
         }
         if (name.contains("grouped")) setField("settingsMenuCategoryKey", "display")
         invoke("openSettingsMenu")
+        runIconWork()
         val root = menu()
         repeat(3) {
             root.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
@@ -1141,6 +1245,12 @@ class CarPlayHostSettingsTest {
     private fun views(view: View): Sequence<View> = sequence {
         yield(view)
         if (view is ViewGroup) for (index in 0 until view.childCount) yieldAll(views(view.getChildAt(index)))
+    }
+    /** Runs the queued icon I/O and shows its result; returns how many tasks ran. */
+    private fun runIconWork(): Int {
+        val ran = (field("iconExecutor") as PausedExecutorService).runAll()
+        shadowOf(Looper.getMainLooper()).idle()
+        return ran
     }
     private fun invoke(name: String): Any? = activity.javaClass.getDeclaredMethod(name)
         .apply { isAccessible = true }.invoke(activity)

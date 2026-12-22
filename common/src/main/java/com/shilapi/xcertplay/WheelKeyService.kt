@@ -1,12 +1,14 @@
 package com.shilapi.xcertplay
 
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import android.view.InputDevice
@@ -28,6 +30,13 @@ import com.shilapi.xcertplay.hud.OutputSettings
 class WheelKeyService : AccessibilityService() {
     private val keys = WheelZoomKeys()
     private val navigationKeys = NavigationWheelKeyPolicy()
+    // Bound does not mean Android still delivers keys: the key-event filter can be dropped
+    // while the service stays bound. See WheelKeyHealthPolicy for what may trigger a rebind.
+    private val health = WheelKeyHealthPolicy()
+    @Volatile internal var filterHealthy: Boolean? = null
+        private set
+    @Volatile internal var filterRecoveryRequired = false
+        private set
     private val joystick = WheelJoystick()
     private val siriKey = WheelSiriKey()
     /** A remapped media key is handled by the same accessibility input filter as the Siri key. */
@@ -84,6 +93,7 @@ class WheelKeyService : AccessibilityService() {
         override fun run() {
             if (running !== this@WheelKeyService) return
             refreshEligibility()
+            refreshKeyFilterHealth()
             handler.postDelayed(this, ELIGIBILITY_POLL_MILLIS)
         }
     }
@@ -91,6 +101,7 @@ class WheelKeyService : AccessibilityService() {
     override fun onServiceConnected() {
         lastObservedDoubleSiriEvent = null
         running = this
+        boundAtMillis = System.currentTimeMillis()
         NavigationWheelSettings.recordAuthorization(this)
         // Lets the watcher for other apps' calls run whenever this accessibility service does.
         PhoneAudioRoute.attach(this)
@@ -99,11 +110,13 @@ class WheelKeyService : AccessibilityService() {
         handler.postDelayed(pollEligibility, ELIGIBILITY_POLL_MILLIS)
         WheelKeyLog.bound()
         note("wheel key service connected")
+        refreshKeyFilterHealth()
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
         if (running === this) {
             running = null
+            boundAtMillis = null
             lastObservedDoubleSiriEvent = null
             note("wheel key service unbound")
         }
@@ -120,6 +133,7 @@ class WheelKeyService : AccessibilityService() {
     override fun onDestroy() {
         if (running === this) {
             running = null
+            boundAtMillis = null
             lastObservedDoubleSiriEvent = null
             note("wheel key service destroyed")
         }
@@ -136,6 +150,9 @@ class WheelKeyService : AccessibilityService() {
     override fun onInterrupt() { settingsChanged() }
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
+        // Arrival evidence for the health line, whatever the key then does.
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0)
+            lastKeyAtMillis = System.currentTimeMillis()
         if (WheelKeyLearning.dispatch(event)) return true
         if (learning == null && HumaxWheelKeys.handleKeyEvent(event, "accessibility")) return true
         lastObservedDoubleSiriEvent = null
@@ -303,22 +320,81 @@ class WheelKeyService : AccessibilityService() {
     private fun adjustNavigation(delta: Int): Boolean {
         val stream = navigationStream() ?: return false
         val audio = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
-        return try {
+        val before: Int
+        val target: Int
+        try {
             val minimum = navigationWheelMinimum(stream, android.os.Build.VERSION.SDK_INT) {
                 if (android.os.Build.VERSION.SDK_INT >= 28) audio.getStreamMinVolume(it) else 0
             }
-            val current = audio.getStreamVolume(stream)
+            before = audio.getStreamVolume(stream)
             val maximum = audio.getStreamMaxVolume(stream)
-            val target = navigationWheelTarget(current, minimum, maximum, delta) ?: return false
+            target = navigationWheelTarget(before, minimum, maximum, delta) ?: return false
             if (navigationStream() != stream) return false
+        } catch (error: Exception) {
+            Log.w(TAG, "navigation volume unavailable for stream $stream", error)
+            WheelKeyLog.note("navigation volume unavailable for stream $stream: ${error.javaClass.simpleName}")
+            return false
+        }
+        // The level after the write decides who keeps the press: see wheelVolumePressKept.
+        val written = try {
             audio.setStreamVolume(stream, target, AudioManager.FLAG_SHOW_UI)
-            // Failed/unsupported writes leave the initial press with the head unit.
-            audio.getStreamVolume(stream) == target
+            true
         } catch (error: Exception) {
             Log.w(TAG, "navigation volume unavailable for stream $stream", error)
             WheelKeyLog.note("navigation volume unavailable for stream $stream: ${error.javaClass.simpleName}")
             false
         }
+        val after = runCatching { audio.getStreamVolume(stream) }.getOrNull()
+        return wheelVolumePressKept(before, target, after, written)
+    }
+
+    /**
+     * Low-frequency check that Android still has this service's key-event filter on, while any
+     * wheel feature wants the service. A filter found off is first asked for again in place;
+     * only two inspections in a row still reading off ask for the bounded rebind over the
+     * car's adb, and never during a call.
+     */
+    private fun refreshKeyFilterHealth() {
+        if (!wanted(this)) {
+            filterHealthy = null
+            filterRecoveryRequired = false
+            health.observed(null)
+            health.recoveryCleared()
+            return
+        }
+        if (health.shouldInspect(SystemClock.elapsedRealtime())) {
+            val observed = inspectKeyFilter()
+            filterHealthy = observed
+            if (observed != false) {
+                filterRecoveryRequired = false
+                health.recoveryCleared()
+            }
+            if (health.observed(observed)) {
+                if (WheelKeyRecoveryBudget.processWide.remaining() > 0) {
+                    filterRecoveryRequired = true
+                    note("wheel key filter still disabled after local repair; checking authorized restore")
+                } else {
+                    note("wheel key filter still disabled after ${WheelKeyRecoveryBudget.LIMIT} rebinds; not rebinding again")
+                }
+            }
+        }
+        if (filterRecoveryRequired && health.shouldRequestRecovery(SystemClock.elapsedRealtime(),
+                recoveryRequired = true, inCall = inCall(this),
+                budgetRemaining = WheelKeyRecoveryBudget.processWide.remaining())) {
+            restoreIfNeeded(this)
+        }
+    }
+
+    /** Whether Android has the filter on, after asking for it again when it was off; null when it cannot say. */
+    private fun inspectKeyFilter(): Boolean? {
+        val flag = AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS
+        val info = runCatching { serviceInfo }.getOrNull() ?: return null
+        if (info.flags and flag != 0) return true
+        runCatching {
+            info.flags = info.flags or flag
+            serviceInfo = info
+        }
+        return runCatching { serviceInfo }.getOrNull()?.let { it.flags and flag != 0 }
     }
 
     private fun eligibleRoute(): Any? = if (WheelZoomSettings.enabled(this)) mapRoute() else null
@@ -462,6 +538,8 @@ class WheelKeyService : AccessibilityService() {
         private const val RESTORE_ATTEMPTS = 6
         private const val RESTORE_PREFS = "wheel_key_restore"
         @Volatile private var running: WheelKeyService? = null
+        @Volatile private var boundAtMillis: Long? = null
+        @Volatile private var lastKeyAtMillis: Long? = null
         @Volatile private var lastObservedDoubleSiriEvent: WheelKeyEventFingerprint? = null
         private val restoring = AtomicBoolean(false)
 
@@ -537,9 +615,14 @@ class WheelKeyService : AccessibilityService() {
             // the full list both times, and the keys stayed on "Allowed, starting…" with the service
             // under "Crashed services" in dumpsys accessibility (#606), so the list is left without
             // it for a moment first.
+            // A bound service whose key filter stayed off is taken down the same way, at most
+            // WheelKeyRecoveryBudget.LIMIT times per process and never during a call: the
+            // call is checked here, right before the takedown, for every caller.
+            val filterRebind = filterRebindDue(context)
             lists.first?.let {
                 if (!shouldContinue()) return false
-                if (!connected() && checkedShell(
+                if (filterRebind && !WheelKeyRecoveryBudget.processWide.tryConsume()) return false
+                if ((!connected() || filterRebind) && checkedShell(
                         "settings put secure enabled_accessibility_services '$it' && sleep $CRASH_RESET_PAUSE_SECONDS",
                         shell,
                     ) == null
@@ -555,7 +638,13 @@ class WheelKeyService : AccessibilityService() {
                 Settings.Secure.getInt(context.contentResolver, Settings.Secure.ACCESSIBILITY_ENABLED, 0) == 1
         }
 
-        internal fun needsRestore(context: Context): Boolean = !connected() && wanted(context)
+        /** A bound service whose key filter stayed off may be taken down now: budget left, not in a call. */
+        private fun filterRebindDue(context: Context): Boolean =
+            running?.filterRecoveryRequired == true &&
+                WheelKeyRecoveryBudget.processWide.remaining() > 0 && !inCall(context)
+
+        internal fun needsRestore(context: Context): Boolean =
+            (!connected() || filterRebindDue(context)) && wanted(context)
 
 
         internal fun wanted(context: Context): Boolean = WheelZoomSettings.anyEnabled(context) ||
@@ -623,11 +712,33 @@ class WheelKeyService : AccessibilityService() {
             val last = if (at == 0L) "none" else
                 "attempt=${prefs.getInt("attempt", 0)} adb=${prefs.getString("adb", null)} " +
                     "ageMs=${System.currentTimeMillis() - at}"
+            val now = System.currentTimeMillis()
+            val boundAge = boundAtMillis?.let { now - it }
+            val lastKeyAge = lastKeyAtMillis?.let { now - it }
+            val filter = running?.filterHealthy
+            val health = wheelKeyHealthLine(
+                state = classifyWheelKeyHealth(
+                    wanted = wanted(context),
+                    bound = connected(),
+                    filterHealthy = filter,
+                    sessionActive = CarPlayBackgroundSession.snapshot()?.controller
+                        ?.activeAirPlaySessionToken() != null,
+                    boundAgeMillis = boundAge,
+                    lastKeyAgeMillis = lastKeyAge,
+                ),
+                filterHealthy = filter,
+                recoveriesUsed = WheelKeyRecoveryBudget.processWide.used(),
+                recoveriesRemaining = WheelKeyRecoveryBudget.processWide.remaining(),
+                boundAgeMillis = boundAge,
+                lastKeyAgeMillis = lastKeyAge,
+                learnedRolesAssigned = WheelZoomSettings.Role.entries
+                    .count { WheelZoomSettings.key(context, it) != null },
+            )
             return "Wheel key service: wanted=${wanted(context)} allowedInSettings=${enabledInSettings(context)} " +
                 "bound=${connected()} lastRestore=$last " +
                 "siriDoublePress=${WheelZoomSettings.siriDoublePress(context)} " +
                 "siriDoubleIntervalMs=${WheelZoomSettings.siriDoublePressIntervalMillis(context)} " +
-                "siriTriggerDelayMs=${WheelZoomSettings.siriTriggerDelayMillis(context)}"
+                "siriTriggerDelayMs=${WheelZoomSettings.siriTriggerDelayMillis(context)}\n" + health
         }
 
         /**

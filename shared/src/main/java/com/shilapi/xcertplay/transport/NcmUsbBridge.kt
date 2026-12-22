@@ -64,6 +64,8 @@ class NcmUsbBridge internal constructor(
     @Volatile private var bulkInBytes = 0L
     private var resyncReason: String? = null
     private var resyncSkipped = 0
+    @Volatile private var resyncSkippedTotal = 0L
+    @Volatile private var bulkInBytes = 0L
     private val readBuffer = ByteArray(READ_CHUNK_BYTES)
     // Bulk IN uses one persistent async request: bulkTransfer() pins its byte[] in a JNI critical
     // section for the whole wait, which blocks ART's GC thread flip and, with it, every other USB

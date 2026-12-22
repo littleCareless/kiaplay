@@ -164,4 +164,39 @@ class AppLocaleTest {
         AppLocale.save(context, AppLocale.SYSTEM)
         assertTrue(manager.applicationLocales.isEmpty)
     }
+
+    @Test fun vietnameseFrenchAndPortugueseBrAreSelectableOnAndroid13() {
+        for ((language, tag, name) in listOf(
+            Triple(AppLocale.VIETNAMESE, "vi", "Tiếng Việt"),
+            Triple(AppLocale.FRENCH, "fr", "Français"),
+            Triple(AppLocale.PORTUGUESE_BR, "pt-BR", "Português (Brasil)"),
+        )) {
+            AppLocale.save(context, language)
+            assertEquals(tag, manager.applicationLocales.toLanguageTags())
+            assertEquals(language, AppLocale.preference(context))
+            assertEquals(name, AppLocale.displayName(context, language))
+            assertSame(context, AppLocale.wrap(context))
+        }
+        // Any Portuguese system choice maps to the one Portuguese translation shipped.
+        manager.applicationLocales = LocaleList.forLanguageTags("pt-PT")
+        assertEquals(AppLocale.PORTUGUESE_BR, AppLocale.preference(context))
+        AppLocale.save(context, AppLocale.SYSTEM)
+        assertTrue(manager.applicationLocales.isEmpty)
+    }
+
+    @Test @Config(sdk = [28, 32])
+    fun vietnameseFrenchAndPortugueseBrWorkOnOlderAndroidAndUseTranslatedResources() {
+        for ((language, tag, appLanguage) in listOf(
+            Triple(AppLocale.VIETNAMESE, "vi", "Ngôn ngữ ứng dụng"),
+            Triple(AppLocale.FRENCH, "fr", "Langue de l’app"),
+            Triple(AppLocale.PORTUGUESE_BR, "pt-BR", "Idioma do app"),
+        )) {
+            AppLocale.save(context, language)
+            val wrapped = AppLocale.wrap(context)
+            assertEquals(tag, wrapped.resources.configuration.locales.toLanguageTags())
+            assertEquals(appLanguage, wrapped.getString(R.string.language_app_language))
+            assertEquals(View.LAYOUT_DIRECTION_LTR, wrapped.resources.configuration.layoutDirection)
+            assertEquals(language, AppLocale.preference(context))
+        }
+    }
 }

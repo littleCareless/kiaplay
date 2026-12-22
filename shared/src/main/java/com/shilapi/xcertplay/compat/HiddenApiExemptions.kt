@@ -10,6 +10,11 @@ import java.lang.reflect.Method
  * and always passed together: a second caller must not take away the first one's members. An exemption
  * lasts for the process's life and KiaPlay's process also runs CarPlay, so each caller names the exact
  * members it calls and nothing wider.
+ *
+ * KiaPlay's target HUMAX head unit is Android 9/10-era (SDK 28/29), so this is a live path there, not
+ * legacy dead code: every caller's list is checked against the Android 9 and 10 members (the A2DP sink
+ * signatures by CarMusicLinkDropTest at SDK 28/29, the tethering prefixes by PlatformTetheringStartTest),
+ * and both callers must go through here so neither replaces the other's exemptions.
  */
 internal object HiddenApiExemptions {
     private val granted = linkedSetOf<String>()

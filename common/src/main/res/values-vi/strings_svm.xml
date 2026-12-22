@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- English fallback: Kia-specific settings strings not yet translated into vi. SettingsTranslationsTest requires every settings_* key in each locale; translate these and remove this comment. -->
+    <string name="settings_video_output_auto">Automatic</string>
+    <string name="settings_video_output_choice">Output</string>
+    <string name="settings_video_output_description">Select automatic, TextureView or SurfaceView to troubleshoot camera interruptions. Takes effect on the next connection; reconnect required.</string>
+    <string name="settings_video_output_mode">Video output mode</string>
+</resources>

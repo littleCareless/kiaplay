@@ -2,7 +2,7 @@
     <string name="existing_wifi_title">現有 Wi-Fi / 同一區域網路</string>
     <string name="existing_wifi_description">使用已有路由器或隨身 Wi-Fi。讓 iPhone 和車機保持連線同一網路，並透過它上網。</string>
     <string name="existing_wifi_hint">現有 Wi-Fi · 兩部裝置保持連線同一 Wi-Fi，藍牙保持開啟，無需開啟車機熱點。</string>
-    <string name="existing_wifi_instructions">先在系統設定中將車機和 iPhone 連線同一外部 Wi-Fi，再準確填寫它的名稱和 WPA2 密碼；僅開放網路可留空密碼。路由器使用 WPA2 或 WPA2/WPA3 混合模式，並關閉用戶端隔離。KiaPlay 保持此 Wi-Fi 連線，不建立熱點。</string>
+    <string name="existing_wifi_instructions">先在系統設定中將車機和 iPhone 連線同一外部 Wi-Fi，再準確填寫它的名稱和 WPA2 密碼；沒有密碼的開放網路無法使用，因為 iPhone 只會在有密碼的網路上啟動無線 CarPlay。路由器使用 WPA2 或 WPA2/WPA3 混合模式，並關閉用戶端隔離。KiaPlay 保持此 Wi-Fi 連線，不建立熱點。</string>
     <string name="existing_wifi_details">外部 Wi-Fi 詳細資訊</string>
     <string name="existing_wifi_ssid">外部 Wi-Fi 名稱（SSID）</string>
     <string name="existing_wifi_password">外部 Wi-Fi 密碼</string>
@@ -748,6 +748,8 @@
     <string name="settings_car_bluetooth_audio_description">KiaPlay 不向 iPhone 提供 CarPlay 音訊，因此音樂、導航和通話應透過 iPhone 與車輛的藍牙連線傳輸。請保持 iPhone 與車輛配對，並將車輛音源設為藍牙。如果聲音改從 iPhone 播放，請關閉此選項。變更後會重新連線至 CarPlay。</string>
     <string name="settings_car_bluetooth_music_focus">恢復車輛藍牙音樂（實驗性）</string>
     <string name="settings_car_bluetooth_music_focus_description">僅在「透過車輛藍牙播放 CarPlay 音訊」開啟時有效。當收音機等其他車用 App 佔用聲音後，在 iPhone 開始播放時，以及在 iPhone 播放期間回到 CarPlay 時，KiaPlay 會要求車輛的藍牙播放器取回聲音。不會傳送任何內容到 iPhone。適用於 Android 內建的藍牙播放器；具有自家藍牙 App 的車機可能會忽略此要求。</string>
+    <string name="settings_car_bluetooth_display_only">車輛藍牙出聲時只顯示正在播放（實驗性）</string>
+    <string name="settings_car_bluetooth_display_only_description">實驗性功能，尚未在 K5/HUMAX 車機上驗證。僅在「透過車輛藍牙播放 CarPlay 音訊」開啟時有效：由原車藍牙出聲並負責播放、暫停和切歌，KiaPlay 只發布一個僅顯示的正在播放工作階段（標題、歌手和封面），不要求音訊焦點、不提供播放控制；到達該工作階段的按鍵只記錄日誌，絕不傳送給 iPhone。當「CarPlay 期間暫停車輛藍牙」或「CarPlay 通話使用車輛電話音訊」開啟時本功能保持關閉，後兩者優先。預設關閉，下次連接時生效。</string>
     <string name="settings_car_music_link_drop">CarPlay 期間中斷車機藍牙音樂（實驗性）</string>
     <string name="settings_car_music_link_drop_description">在部分車機上，車輛自身與 iPhone 的藍牙音樂連線會在 CarPlay 音樂開始時立即將其暫停。開啟後，CarPlay 執行期間 KiaPlay 只中斷與本次工作階段 iPhone 的音樂連線，CarPlay 結束後嘗試重新連線；在部分車機上無法做到，CarPlay 結束後車機藍牙音樂可能保持中斷。在車機允許的情況下，CarPlay 執行期間 KiaPlay 還會關閉車機中該 iPhone 的藍牙音樂設定，並在結束後重新開啟；如果車機在此之前關機，KiaPlay 會在下次開啟時重新開啟該設定。車輛藍牙通話和配對保持不變。CarPlay 音訊透過車輛藍牙播放時不起作用。有線連線時使用在 KiaPlay 中選擇的 iPhone。下次連線時生效。</string>
     <string name="call_echo_cancellation">通話回音消除（實驗性）</string>
@@ -866,7 +868,7 @@
     <string name="settings_speech_without_low_rates">USB 下更清晰的導航語音（實驗性）</string>
     <string name="settings_speech_without_low_rates_description">USB 連線時，iPhone 可能以 8 kHz 電話音質傳送導航播報和 Siri 的語音回答。開啟後不再為這類聲音提供 8 和 16 kHz，讓 iPhone 選擇更高的取樣率。如果播報沒有聲音，請關閉。會重新連線 CarPlay。</string>
     <string name="settings_call_at_call_rate">通話使用其自身取樣率（實驗性）</string>
-    <string name="settings_call_at_call_rate_description">以通話自身的取樣率（8、16、24 或 32 kHz）的 PCM 提供通話音訊，而不是 48 kHz 的 Opus，與原廠 CarPlay 接收器一致。下次連線時生效。如果通話沒有聲音，請關閉此項。</string>
+    <string name="settings_call_at_call_rate_description">以通話自身的取樣率（8、16、24 或 32 kHz）的 PCM 提供通話音訊，而不是 48 kHz 的 Opus，與原廠 CarPlay 接收器一致。僅限 USB 傳輸線：透過 Wi-Fi 時 iPhone 會把所有 CarPlay 聲音留在手機上，因此無線連線提供一般格式。下次連線時生效。如果通話沒有聲音，請關閉此項。</string>
     <string name="bluetooth_connections_not_real">此車機的系統藍牙回報「已連線」，但實際上沒有連到 iPhone：連一個不存在的服務也回報成功。這裡的藍牙由廠商自己的模組處理，App 無法使用，所以此車機無法使用無線 CarPlay。請嘗試使用 USB 連線。</string>
     <string name="bluetooth_cannot_open_connections">此車機的系統藍牙無法替 App 建立連線：韌體沒有提供 App 連線要用的那一部分。車機自己的藍牙通話和音樂不受影響，但此車機無法使用無線 CarPlay。請嘗試使用 USB 連線。</string>
     <string name="bluetooth_will_not_stay_on_hint">如果藍牙在那裡開不起來，或開了又自己關掉，代表這台車機的藍牙只供它自己的通話和音樂使用，App 無法使用。這種情況下無法使用無線 CarPlay，請改用 USB 線。</string>
@@ -896,6 +898,8 @@
     <string name="connection_help_usb_device_not_iphone">請用 USB 傳輸線連接車機的 USB 資料連線埠或 CarPlay 連線埠，拔除其他 USB 裝置，並解鎖 iPhone。</string>
     <string name="car_hotspot_details_differ">車機熱點設定與 KiaPlay 儲存的不同</string>
     <string name="connection_help_car_hotspot_details_differ">請在「連線設定」點一下「編輯已儲存的熱點」，從車機熱點設定中複製名稱和密碼，再重試。</string>
+    <string name="existing_wifi_needs_password">共用的 Wi-Fi 需要密碼</string>
+    <string name="connection_help_existing_wifi_needs_password">iPhone 只會在有密碼的 Wi-Fi 上啟動無線 CarPlay。請在「連線設定」填入路由器的 WPA2 密碼。路由器如果沒有密碼，請先設定一組，並讓車機和 iPhone 重新連上。然後重試。</string>
     <string name="hotspot_interface_not_found">KiaPlay 儲存的熱點網路介面在此車機上不存在</string>
     <string name="connection_help_hotspot_interface_not_found">請在「連線設定」點一下「編輯已儲存的熱點」，清除「熱點網路介面（選填）」，再重試。</string>
     <string name="connection_help_car_hotspot_off">請在車機設定中開啟車機熱點，再重試。</string>
@@ -944,6 +948,8 @@
     <!-- 可选视频交接保护设置文案。 -->
     <string name="settings_video_lifecycle_guard">視訊解碼器交接保護（實驗性）</string>
     <string name="settings_video_lifecycle_guard_description">依序處理視訊解碼器啟動與釋放，原生操作忙碌時延後重複申請。無法取消已卡住的驅動程式呼叫。預設關閉，下次連線生效。</string>
+    <string name="settings_video_use_iphone_network">影片流量使用 iPhone 網路（實驗性）</string>
+    <string name="settings_video_use_iphone_network_description">透過 iPhone 的網路載入串流影片，可能會使用 iPhone 的行動數據。單一檔案的影片仍使用車機網路。部分串流無法以這種方式播放，遇到這種情況請關閉此選項。從下一部開啟的影片開始生效。 僅停車時、停車影片播放期間使用。尚未在 K5/HUMAX 實車驗證。</string>
 
     <string name="settings_hotspot_interface">熱點網路介面（選填）</string>
     <string name="settings_hotspot_interface_description">僅用於把熱點放在 Android 不認為是 Wi-Fi 熱點的網路介面上的車機，例如部分吉利、領克及其它高通車機上的 eth0.3。留空則自動尋找。</string>
@@ -958,4 +964,54 @@
     <string name="wired_teardown_pending">USB 清理仍在進行中。請拔除 iPhone，稍候，然後點按「%1$s」。</string>
     <string name="settings_wifi_direct_unavailable">無法使用</string>
     <string name="settings_wifi_direct_unsupported_help">請在「連線設定」選擇「車載熱點」或「現有 Wi-Fi / 同一區域網路」，再重試。</string>
+    <string name="settings_permissions">權限</string>
+    <string name="settings_permissions_summary">KiaPlay 需要的所有權限集中在一處。功能開關仍留在各自的功能中。</string>
+    <string name="settings_permission_overlay_missing">顯示在其他應用程式上層：未允許。</string>
+    <string name="settings_permission_overlay_open">允許顯示在其他應用程式上層</string>
+    <string name="settings_permission_accessibility_missing">無障礙服務已關閉，無法自動確認 USB 提示。</string>
+    <string name="settings_permission_grant_adb_hint">透過本機 ADB 授予無障礙、使用情況存取和顯示在其他應用程式上層權限。系統設定與 App 權限請使用上方按鈕。</string>
+    <string name="settings_permission_grant_adb">透過 ADB 授權</string>
+    <string name="settings_permission_open">開啟權限</string>
+    <string name="settings_weak_device_mode">低階車機模式（實驗性）</string>
+    <string name="settings_weak_device_mode_description" formatted="false">專為低階車機設計的一鍵開關：將解析度降至 75%（如果高於 75%），使用直接影片輸出，並將音樂快取（無線）設為最穩定的值，音樂開始和暫停會稍有延遲。開啟期間，畫面調整不適用。關閉後會撤銷開啟期間對這些設定所做的任何變更。下次 CarPlay 連線時生效。上游實測機型為 Ts7、非 K5；K5/HUMAX 車機上的效果待驗證。</string>
+    <string name="settings_wifi_channel_scan">Wi-Fi 頻道掃描</string>
+    <string name="settings_wifi_channel_scan_description">掃描 2.4 GHz Wi-Fi，為 Wi-Fi Direct 推薦 1、6、11 中最空閒的頻道。僅統計恰好位於頻道 1、6、11 上的網路。</string>
+    <string name="settings_wifi_channel_scan_button">掃描 Wi-Fi 頻道</string>
+    <string name="settings_wifi_channel_scan_scanning">正在掃描 Wi-Fi 網路…</string>
+    <string name="settings_wifi_channel_scan_empty">在頻道 1、6、11 上未找到網路。僅統計恰好位於這些頻道上的網路。</string>
+    <string name="settings_wifi_channel_scan_channel">頻道 %1$d：%2$d 個網路，最強 %3$d dBm</string>
+    <string name="settings_wifi_channel_scan_channel_empty">頻道 %1$d：無網路</string>
+    <string name="settings_wifi_channel_scan_recommend">推薦頻道：%1$d</string>
+    <string name="settings_wifi_channel_scan_apply">使用頻道 %1$d</string>
+    <string name="settings_wifi_channel_scan_needs_location">請開啟定位並授予精確位置權限以掃描 Wi-Fi 網路。</string>
+    <string name="settings_wifi_channel_scan_failed">Wi-Fi 掃描失敗。請稍後再試。</string>
+    <string name="settings_wifi_channel_scan_wifi_off">請打開車機 Wi-Fi 以掃描網路。</string>
+    <string name="settings_wifi_channel_scan_band_change">目前選擇為 %1$s。使用頻道 %2$d 會將 Wi-Fi Direct 切換到 2.4 GHz。</string>
+    <string name="settings_wifi_channel_scan_session_running">CarPlay 連線時無法掃描。</string>
+    <string name="settings_wifi_channel_scan_description_external">掃描 2.4 GHz Wi-Fi，推薦 1、6、11 中最空閒的頻道。僅統計恰好位於頻道 1、6、11 上的網路。</string>
+    <string name="settings_wifi_channel_scan_set_hotspot">在上方的車機熱點設定中把熱點頻道設為 %1$d，然後重新連線。</string>
+    <string name="settings_wifi_channel_scan_set_router">在路由器的 Wi-Fi 設定中把頻道設為 %1$d，然後重新連線。</string>
+    <string name="settings_bluetooth_auto_on">自動開啟藍牙</string>
+    <string name="settings_bluetooth_auto_on_description">適合在車輛休眠時關閉 Android 藍牙的車機。開啟 KiaPlay 或啟動無線 CarPlay 時，如果藍牙已關閉，KiaPlay 會將它開啟。如果你在 KiaPlay 執行期間關閉藍牙，藍牙會保持關閉，直到車機休眠後喚醒或 KiaPlay 重新啟動。Android 13 及更高版本需要 ADB。 HUMAX 車機是否允許應用開啟藍牙尚未實車驗證；若無反應，請在車輛設定中手動開啟藍牙。</string>
+    <string name="settings_call_media_output">通話改走媒體輸出（實驗性）</string>
+    <string name="settings_call_media_output_description">適用於音樂有聲音、CarPlay 通話卻沒有聲音的車機：通話以播放音樂的方式播放，不進入 Android 的通話模式，並用一般麥克風錄音。Android 內建的通話回音消除與降噪不會運作，若對方聽到回音，請開啟「通話回音消除」。通話音量跟著媒體音量。開啟「CarPlay 通話使用車機電話音訊」時，這個設定不會生效。通話已經有聲音時請保持關閉。從下一次通話開始生效。</string>
+    <string name="settings_call_attenuation">通話對方人聲音量</string>
+    <string name="settings_call_attenuation_description">在不改變車輛通話音量的情況下，降低 CarPlay 通話中對方的人聲。無論通話使用哪個輸出，調整都會立即生效。除非通話聲音有雜音或不清楚，否則請保持 0 dB。一次聽音測試中，約 -12 至 -16 dB 時通話清晰。</string>
+    <string name="settings_car_hotspot_adb">透過 ADB 的車用熱點</string>
+    <string name="settings_hotspot_interface_needed">此車機的 Android 沒有 Wi-Fi 服務，KiaPlay 找不到熱點網路介面</string>
+    <string name="settings_hotspot_interface_needed_help">請在「連線設定」點一下「編輯已儲存的熱點」，在「熱點網路介面（選填）」填入車機熱點的網路介面，再重試。</string>
+    <string name="settings_car_hotspot_scan_pause_description">部分車機在車載熱點執行時仍保持自身的 Wi-Fi 用戶端開啟，並定期搜尋網路；每次搜尋都會讓音樂短暫中斷。開啟後，僅在這類車機上，CarPlay 執行期間 KiaPlay 會暫停此搜尋。在此期間，車輛也不會自動連線已知網路（例如手機熱點），直到 CarPlay 結束。關閉此項可讓車輛自動連線。下次連線時生效。</string>
+    <string name="update_installed_version">已安裝版本：%1$s</string>
+    <string name="update_latest_version">最新可用版本：%1$s</string>
+    <string name="update_release_notes">更新說明：</string>
+    <string name="update_no_release_notes">暫無更新說明。</string>
+    <string name="update_no_internet">KiaPlay 無法連線至 GitHub。請檢查網路連線後重試。</string>
+    <string name="update_available_dialog_message">KiaPlay %1$s 已可下載。可以現在下載，也可以稍後在「設定 → 關於」中安裝。</string>
+    <string name="settings_update_offer_dialog">發現更新時顯示對話框</string>
+    <string name="settings_update_offer_dialog_description">每日檢查發現新版本後，KiaPlay 還會在自己的主畫面上詢問一次是否下載。CarPlay 執行或啟動期間不會詢問。KiaPlay 不會檢查車輛是否正在行駛。</string>
+    <string name="settings_declare_automatic_appearance">告知 iPhone CarPlay 外觀為自動（實驗性）</string>
+    <string name="settings_declare_automatic_appearance_description">iPhone 連線時告知它 CarPlay 及其地圖會自動選擇淺色或深色，KiaPlay 自 0.2.16 起一直這樣做。如果 CarPlay 不跟隨「CarPlay 日夜模式」設定，請關閉此項。下次連線時生效。</string>
+    <string name="video_cannot_load">影片已停止載入。請檢查連線後再試一次。</string>
+    <string name="video_cannot_play_here">此影片無法在車機螢幕上播放：車機無法讀取或解碼其格式。</string>
+    <string name="video_cannot_play_on_car">此影片無法在車機螢幕上播放。</string>
 </resources>

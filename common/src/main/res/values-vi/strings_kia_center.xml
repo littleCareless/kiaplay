@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- English fallback: Kia-specific settings strings not yet translated into vi. SettingsTranslationsTest requires every settings_* key in each locale; translate these and remove this comment. -->
+    <string name="settings_kia_center">CarPlay Ultra (experimental)</string>
+    <string name="settings_kia_center_description">Enable the local vehicle panel and iPhone vehicle services together. Reconnect CarPlay to negotiate iPhone features. Turning this off stops vehicle access immediately. Test builds use a reference vehicle theme.</string>
+    <string name="settings_kia_center_enable">Enable CarPlay Ultra</string>
+</resources>

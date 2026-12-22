@@ -1,14 +1,45 @@
 # Smooth wireless CarPlay
 
-The Wi-Fi channel and the size of the picture can affect how smooth wireless CarPlay feels. The numbers below were measured on a 2024 BYD Tang (DiLink 5.0, 2560×1440 screen) with an iPhone on iOS 27, parked, while scrolling the same Apple Music list. Other cars, firmware and phones may behave differently; interference, scanning and decoder limits can also contribute.
+**K5/HUMAX first:** USB is the default connection on this build and sidesteps
+every wireless smoothness variable below; use it when smoothness matters.
+Wireless is opt-in through the manually started head-unit hotspot or existing
+Wi-Fi via a USB network adapter (see [Connection setup](CONNECTION_SETUP.md));
+there is no Wi-Fi Direct mode on the K5 path. For a stuttering picture or
+music on a weak head unit, Settings → Advanced → Video and audio → **Weak
+head-unit mode (experimental)** bundles lower resolution, direct video output
+and the most stable music buffer in one switch (applies at the next
+connection; measured upstream on a Ts7, unverified on K5/HUMAX). For music
+gaps specifically, **Buffered music (experimental)** in the same card is
+described in [Buffered music](BUFFERED_AUDIO.md).
+
+The Wi-Fi channel and the size of the picture can affect how smooth wireless CarPlay feels. The numbers below were measured upstream on a 2024 BYD Tang (DiLink 5.0, 2560×1440 screen) with an iPhone on iOS 27, parked, while scrolling the same Apple Music list. They are not K5 measurements. Other cars, firmware and phones may behave differently; interference, scanning and decoder limits can also contribute.
 
 This guide describes 0.2.13 channel-policy and rotation behavior. Wi-Fi Direct is available on Android 9+ with suitable firmware. Android 9 uses the legacy group/channel path and cannot verify the negotiated frequency; see [Android 9 limits](ANDROID9_WIFI_DIRECT.md). Android 10+ retains actual-frequency verification. The contributor measurements below describe their specified Tang setup, not every device.
 
-**Use the built-in car hotspot if your car has one.** Wi-Fi Direct needs the car's Wi-Fi switch on, and while the car is not joined to a network it searches for one, every 10 s in reports from DiLink 4.0 and 5.0 cars. Each search takes the car's single radio off the CarPlay channel; audio packets sent meanwhile are lost, so music and navigation voice stutter on that rhythm whatever channel you choose, and a larger music buffer cannot bring them back. The car hotspot runs with the car's Wi-Fi client off: on the same cars it lost no audio, or almost none. With network ADB already approved, DiPlay pauses this search during Wi-Fi Direct sessions on Android 7.1 and later; see [Compatibility](COMPATIBILITY.md).
+**Prefer the head-unit hotspot over a shared existing network when you can
+choose.** The general principle behind the upstream measurements: a radio
+that also scans for or holds another network takes airtime from the CarPlay
+channel, and audio packets sent meanwhile are lost on that rhythm whatever
+channel you choose; a larger music buffer cannot bring them back. On the K5
+that translates to: a dedicated manually started hotspot (5 GHz if the USB
+adapter offers it) is the cleaner wireless path, and an existing-Wi-Fi setup
+shares its router channel with everything else on that network. This is a
+principle, not a K5 measurement.
 
 ## 1. Wi-Fi channel
 
-**Settings → Connection setup → Wi-Fi Direct → Preferred channel**
+On Wi-Fi Direct head units: **Settings → Connection setup → Wi-Fi Direct →
+Preferred channel**, with a **Wi-Fi channel scan** next to it that scans
+2.4 GHz and recommends the quietest of channels 1, 6 and 11 (only networks
+on exactly those channels are counted; it needs location permission and
+Wi-Fi on, and does not run during a session). The same scan is also in the
+manual-hotspot and existing-Wi-Fi branches, so on the K5/HUMAX wireless path
+it is under the wireless setup for the manually started hotspot or the
+existing Wi-Fi. There the channel belongs to the hotspot or router, not the
+app, so the scan only recommends: set the recommended channel in the
+hotspot/router settings, then reconnect, preferring 5 GHz or a quiet 1/6/11
+on 2.4 GHz, and keep it off the channel of any other network the adapter is
+joined to.
 
 On this Tang, running Wi-Fi Direct on a different 5 GHz channel from the car's joined Wi-Fi network caused:
 
@@ -22,7 +53,7 @@ A 2.4 GHz Wi-Fi Direct channel alongside the 5 GHz network was smooth in this te
 
 ## 2. Picture size and screen rotation
 
-**Settings → Display and performance → Turn CarPlay with the screen without reconnecting**
+**Settings → Advanced → Display (experimental) → Turn CarPlay with the screen without reconnecting** (the K5 screen does not rotate; this section is upstream evidence for rotating screens)
 
 Larger pictures can increase encoding, transmission and decoding work. In this test, DiPlay's received and rendered frame rates were close in all three cases, while the larger square arrived at a lower rate. This suggests testing picture size, but does not by itself identify the iPhone encoder as the bottleneck or rule out network effects and backpressure.
 
@@ -42,7 +73,7 @@ With rotation on, CarPlay gets a square picture that holds both a landscape and 
 
 ## 3. Smooth video (experimental)
 
-**Settings → Display and performance → Smooth video (experimental)**, off by default.
+**Settings → Advanced → Video and audio → Smooth video (experimental)**, off by default.
 
 By default DiPlay shows each frame as soon as the decoder releases it. On the Tang, the decoder's output timing depended on later input:
 

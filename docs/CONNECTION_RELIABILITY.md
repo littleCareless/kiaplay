@@ -1,5 +1,13 @@
 # Connection reliability validation
 
+How to read this on the K5/HUMAX build: the failure table below is upstream
+evidence from other head units, kept because the same code paths run here.
+It is not a list of K5-confirmed faults, and a row's fix is not a K5 result
+until the vehicle-acceptance section is run on the K5. Day-to-day setup and
+first-line troubleshooting live in [Connection setup](CONNECTION_SETUP.md)
+(USB first, then permissions, network, iPhone choice) and
+[Wireless diagnostics](WIRELESS_DIAGNOSTICS.md).
+
 Android 7.0 / API 24 is the installation minimum. A head unit's firmware, USB driver,
 Bluetooth service, Wi-Fi implementation and video compositor also determine whether
 a CarPlay session can run. Record the actual firmware and failed connection stage;
@@ -36,7 +44,7 @@ whitespace checks pass. These are automated source checks, not vehicle acceptanc
 
 ## Vehicle acceptance before release
 
-Use a [standalone test build](BUILD.md#standalone-car-test-apk) with an explicit runtime
+Use a [standalone test build](BUILD.md#build-a-standalone-car-test-apk) with an explicit runtime
 identity. An identity-free source/CI APK cannot establish iPhone connection success.
 Keep each test attributable to its exact commit, APK digest, signing/update path,
 firmware fingerprint, head-unit hardware, Android API, iPhone/iOS and connection mode.

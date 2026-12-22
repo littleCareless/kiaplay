@@ -27,21 +27,24 @@ object SettingsBackupCodec {
         "advanced_audio_channel_mapping", "audio_focus_enabled", "audio_focus_auto_yield",
         "navigation_prompt_audio_focus", "disable_media_key_audio_focus", "media_audio_channel", "navigation_audio_channel",
         "navigation_stream_type", "wireless_enabled", "wireless_hotspot_mode", "wifi_p2p_preferred_channel", "wifi_direct_scan_pause",
-        "navigation_audio_attenuation_db",
+        "navigation_audio_attenuation_db", "call_audio_attenuation_db",
         "manual_hotspot_band", "manual_hotspot_channel", "manual_hotspot_security", "app_appearance",
         "ambient_lux_threshold", "display_fps", "media_buffer_ms", "wired_media_buffer_ms", "main_buffered_audio",
         "ambient_delay_seconds",
-        "speech_without_8_16_khz", "car_bluetooth_audio", "call_echo_cancellation", "call_voice_filter",
-        "call_speakerphone", "call_media_output",
+        "speech_without_8_16_khz", "car_bluetooth_audio", "car_bluetooth_display_only_session",
+        "call_echo_cancellation", "call_voice_filter", "call_speakerphone", "call_media_output",
         "video_output_mode", "smooth_video", "direct_video_output", "low_latency_decoder", "mtk_decoder_tuning", "fps_counter",
-        "video_lifecycle_guard",
+        "video_lifecycle_guard", "video_use_iphone_network",
+        // With the values it saved: the three settings it changes travel too, and only the switch undoes them.
+        "weak_device_mode", "weak_device_prev_display_scale_percent", "weak_device_prev_direct_video_output",
+        "weak_device_prev_wireless_music_buffer_millis",
         "center_map_overlay", "center_map_auto_hide",
         "center_map_follows_dashboard", "settings_gesture_fingers", "display_width_physical_mm",
         "display_physical_size_basis", "right_hand_drive", "hide_top_bar", "hide_bottom_bar",
         "temporary_system_bars",
-        "carplay_same_task", "safe_area_draw_outside", "main_display_disable_safe_area",
+        "carplay_same_task", "safe_area_draw_outside", "main_display_disable_safe_area", "declare_automatic_appearance",
         "black_corner_radius_dp",
-        "adapt_pip_resolution", "auto_start_on_boot", "bt_suspend_during_carplay",
+        "adapt_pip_resolution", "auto_start_on_boot", "bt_suspend_during_carplay", "bluetooth_auto_on",
         "launcher_bubble", "launcher_bubble_size",
         "bt_suspend_delay_seconds", "location_reporting_enabled", "external_controller", "usb_charging_current",
         "limit_control_connections", "wireless_offer_all_addresses",
@@ -62,15 +65,16 @@ object SettingsBackupCodec {
         "advanced_audio_channel_mapping", "audio_focus_enabled", "audio_focus_auto_yield",
         "navigation_prompt_audio_focus", "disable_media_key_audio_focus",
         "wireless_enabled", "wifi_direct_scan_pause", "main_buffered_audio",
-        "speech_without_8_16_khz", "car_bluetooth_audio", "call_echo_cancellation",
+        "speech_without_8_16_khz", "car_bluetooth_audio", "car_bluetooth_display_only_session", "call_echo_cancellation",
         "call_voice_filter", "call_speakerphone", "call_media_output",
         "smooth_video", "direct_video_output", "low_latency_decoder", "mtk_decoder_tuning", "fps_counter",
-        "video_lifecycle_guard",
+        "video_lifecycle_guard", "video_use_iphone_network",
+        "weak_device_mode", "weak_device_prev_direct_video_output",
         "center_map_overlay", "center_map_auto_hide", "center_map_follows_dashboard",
         "right_hand_drive", "hide_top_bar", "hide_bottom_bar", "temporary_system_bars",
         "carplay_same_task", "safe_area_draw_outside",
-        "main_display_disable_safe_area",
-        "adapt_pip_resolution", "auto_start_on_boot", "bt_suspend_during_carplay",
+        "main_display_disable_safe_area", "declare_automatic_appearance",
+        "adapt_pip_resolution", "auto_start_on_boot", "bt_suspend_during_carplay", "bluetooth_auto_on",
         "launcher_bubble",
         "location_reporting_enabled", "external_controller",
         "limit_control_connections", "wireless_offer_all_addresses",
@@ -79,11 +83,12 @@ object SettingsBackupCodec {
     private val AIRPLAY_INT_KEYS = setOf(
         "ui_scale_percent", "display_scale_tenths", "display_scale_percent",
         "media_audio_channel", "navigation_audio_channel", "navigation_stream_type",
-        "wifi_p2p_preferred_channel", "navigation_audio_attenuation_db",
+        "wifi_p2p_preferred_channel", "navigation_audio_attenuation_db", "call_audio_attenuation_db",
         "manual_hotspot_channel", "ambient_lux_threshold", "display_fps",
         "media_buffer_ms", "wired_media_buffer_ms", "ambient_delay_seconds",
         "settings_gesture_fingers", "display_width_physical_mm",
         "black_corner_radius_dp", "launcher_bubble_size", "bt_suspend_delay_seconds",
+        "weak_device_prev_display_scale_percent", "weak_device_prev_wireless_music_buffer_millis",
         // Fixed keys of the carplay_night_ prefix family.
         "carplay_night_start_minute", "carplay_night_end_minute",
     )
@@ -99,6 +104,7 @@ object SettingsBackupCodec {
     private val DIPLAY_KEYS = setOf(
         "auto_connect",
         "connect_on_phone_bluetooth",
+        "ask_which_iphone",
         "default_connection_mode",
         "settings_force_full_layout",
         "app_appearance_button",
@@ -107,7 +113,7 @@ object SettingsBackupCodec {
     )
     // The diplay file's getBoolean / getInt / getString keys; settings_gesture_fingers is shared with the main file.
     private val DIPLAY_BOOLEAN_KEYS = setOf(
-        "auto_connect", "connect_on_phone_bluetooth", "settings_force_full_layout",
+        "auto_connect", "connect_on_phone_bluetooth", "ask_which_iphone", "settings_force_full_layout",
     )
     private val DIPLAY_INT_KEYS = setOf("settings_gesture_fingers")
     private val DIPLAY_STRING_KEYS = setOf("default_connection_mode")
@@ -122,6 +128,7 @@ object SettingsBackupCodec {
         "humax_controls", "kia_cluster_guidance", "fce_cluster_guidance_experimental",
         "phone_audio_route_experimental", "phone_audio_route_apps_experimental",
     )
+    private val UPDATE_KEYS = setOf("background_checks", "offer_dialog")
     private val FILES = mapOf(
         "xcertplay_airplay" to Policy.Allow(AIRPLAY_KEYS, AIRPLAY_PREFIXES, types = AIRPLAY_TYPES),
         "diplay" to Policy.Allow(DIPLAY_KEYS, types = DIPLAY_TYPES),
@@ -130,6 +137,8 @@ object SettingsBackupCodec {
         "carplay_picture" to Policy.Allow(PICTURE_KEYS, types = PICTURE_KEYS.associateWith { KeyType.INT }),
         "diplay_car_hotspot" to Policy.Allow(CAR_HOTSPOT_KEYS, types = CAR_HOTSPOT_KEYS.associateWith { KeyType.BOOLEAN }),
         "kiaplay_outputs" to Policy.Allow(KIA_OUTPUT_KEYS, types = KIA_OUTPUT_KEYS.associateWith { KeyType.BOOLEAN }),
+        // Update choices only; the cached release, its URLs and the prompted version stay out.
+        "diplay_update_availability" to Policy.Allow(UPDATE_KEYS, types = UPDATE_KEYS.associateWith { KeyType.BOOLEAN }),
     )
 
     private enum class KeyType { BOOLEAN, INT, STRING }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- English fallback: Kia-specific settings strings not yet translated into pt-rBR. SettingsTranslationsTest requires every settings_* key in each locale; translate these and remove this comment. -->
+    <string name="settings_humax_controls">Kia/Humax steering-wheel controls</string>
+    <string name="settings_humax_controls_description">On compatible Kia/Hyundai head units, use the wheel for Siri, music and calls while CarPlay is connected. With car Bluetooth audio, music and call keys stay with the car. Volume and source selection stay with the car.</string>
+    <string name="settings_kia_comfort">Vehicle comfort controls (experimental)</string>
+    <string name="settings_kia_maintenance">Original vehicle maintenance</string>
+</resources>

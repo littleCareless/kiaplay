@@ -29,9 +29,9 @@ object AirPlayInfoPlist {
         if (config.disableAudioOutput) CARPLAY_FEATURES_NO_AUDIO else CARPLAY_FEATURES
 
     fun build(config: AirPlayConfig, mainId: String = config.mainDisplayId, uiSync: Boolean = false): Map<String, Any?> {
-        val mainDisplay = displayEntry(config.main, STREAM_TYPE_MAIN_SCREEN, mainId)
+        val mainDisplay = displayEntry(config.main, STREAM_TYPE_MAIN_SCREEN, mainId, config.declareAutomaticAppearance)
         val displays = arrayListOf<Any?>(mainDisplay)
-        config.cluster?.let { displays.add(displayEntry(it, STREAM_TYPE_ALT_SCREEN, ALT_UUID)) }
+        config.cluster?.let { displays.add(displayEntry(it, STREAM_TYPE_ALT_SCREEN, ALT_UUID, config.declareAutomaticAppearance)) }
 
         val info = linkedMapOf<String, Any?>(
             "sourceVersion" to config.sourceVersion,
@@ -212,7 +212,7 @@ object AirPlayInfoPlist {
         ),
     )
 
-    private fun displayEntry(display: AirPlayDisplayConfig, type: Int, uuid: String): Map<String, Any?> {
+    private fun displayEntry(display: AirPlayDisplayConfig, type: Int, uuid: String, declareAutomaticAppearance: Boolean = true): Map<String, Any?> {
         val widthPhysical = AirPlayDisplaySettings.sanitizeReportedPhysicalMm(
             display.widthPhysicalMm ?: AirPlayDisplaySettings.DEFAULT_WIDTH_PHYSICAL_MM,
         )
@@ -234,12 +234,15 @@ object AirPlayInfoPlist {
             "heightPhysical" to heightPhysical,
             "features" to (display.features ?: (DISPLAY_FEATURE_HIGH_FIDELITY_TOUCH or DISPLAY_FEATURE_KNOBS)),
             "primaryInputDevice" to display.primaryInputDevice,
-            // Declare automatic UI/map appearance before runtime setNightMode commands.
-            "uiAppearanceMode" to 0,
-            "uiAppearanceSetting" to 0,
-            "mapAppearanceMode" to 0,
-            "mapAppearanceSetting" to 0,
         )
+
+        // Declare automatic UI/map appearance before runtime setNightMode commands, unless opted out.
+        if (declareAutomaticAppearance) {
+            entry["uiAppearanceMode"] = 0
+            entry["uiAppearanceSetting"] = 0
+            entry["mapAppearanceMode"] = 0
+            entry["mapAppearanceSetting"] = 0
+        }
 
         // Several areas let the car move CarPlay between them (another dock edge, the head unit's split
         // screen) with updateViewArea, without reconnecting.

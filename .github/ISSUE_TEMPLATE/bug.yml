@@ -1,0 +1,45 @@
+name: 其他缺陷（显示、音频、安装或控制）/ Other bug
+description: 报告连接失败/断连以外的问题。
+title: '[Bug] '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        USB/蓝牙/Wi-Fi 连接失败、卡在打开 CarPlay、重连循环、断连或连接相关卡顿，请用[连接问题表单](https://github.com/littleCareless/kiaplay/issues/new?template=connection.yml)。
+
+        只在停车状态下测试复现。Issue 是公开的：**不要附原始诊断报告、原始日志或抓包**（见 [SECURITY.md](https://github.com/littleCareless/kiaplay/blob/main/SECURITY.md)），只贴脱敏后的关键行；删除 VIN、车牌、设备地址、热点密码、账号与位置等标识，绝不要贴凭据。
+  - type: input
+    id: version
+    attributes: {label: KiaPlay 版本 / Version, placeholder: '设置 → 关于 中的确切版本，或提交号'}
+    validations: {required: true}
+  - type: input
+    id: car
+    attributes: {label: 车型与车机 / Car and head unit, placeholder: '车型/年款/配置（如 K5 凯酷）、HUMAX 车机型号与软件版本、Android 版本'}
+    validations: {required: true}
+  - type: input
+    id: phone
+    attributes: {label: iPhone 型号与确切 iOS 版本 / iPhone and iOS}
+    validations: {required: true}
+  - type: dropdown
+    id: transport
+    attributes:
+      label: 连接方式 / Connection
+      options: ['USB', '无线：车机热点（手动开启）', '无线：Existing Wi-Fi / 同局域网', '无线：Wi-Fi Direct', '与连接方式无关', '其他 / 不确定']
+    validations: {required: true}
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 现象与复现步骤 / What happened and how to reproduce
+      description: '期望表现、实际表现、最小复现步骤、相关设置与大致失败时间。无线请写后端方式、频段/信道（如有显示）、车机是否同时连着其他 Wi-Fi；同局域网请写路由器型号与是否开启 AP 隔离。'
+    validations: {required: true}
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: 脱敏诊断摘录或录像说明 / Redacted excerpt or recording
+      description: '贴脱敏后的关键行（不要附原始报告文件），并写大致失败时间。安装失败请贴安装器报错原文与 Android/API 版本，此时应用内报告可能不可用。无法提供时写明原因。'
+  - type: dropdown
+    id: evidence
+    attributes:
+      label: 验证范围 / Evidence level
+      options: ['实车观察（停车复现）', '台架/模拟环境', '仅静态阅读或推导，未在设备上复现']
+    validations: {required: true}
