@@ -141,7 +141,7 @@ class ChooseIphoneBluetoothDialogTest {
         AirPlayPersistence.saveBluetoothAutoOn(context, true)
         val adapter = BluetoothAdapter.getDefaultAdapter()
         shadowOf(adapter).setEnabled(true)
-        val controller = Robolectric.buildActivity(KiaPlayActivity::class.java).setup()
+        val controller = Robolectric.buildActivity(DiPlayActivity::class.java).setup()
         activity = controller.get()
         awaitTurnOn()
         controller.pause()
@@ -155,7 +155,7 @@ class ChooseIphoneBluetoothDialogTest {
     @Test fun aRadioTurnedOffAfterTheSwitchWentOnStaysOff() {
         val adapter = BluetoothAdapter.getDefaultAdapter()
         shadowOf(adapter).setEnabled(true)
-        val controller = Robolectric.buildActivity(KiaPlayActivity::class.java).setup()
+        val controller = Robolectric.buildActivity(DiPlayActivity::class.java).setup()
         val screen = controller.get().also { activity = it }
         automaticBluetoothSwitch(screen).isChecked = true
         awaitTurnOn()
@@ -185,7 +185,7 @@ class ChooseIphoneBluetoothDialogTest {
         assumeTrue("the backup page needs a network", SettingsBackupServer.addressCandidates().isNotEmpty())
         val adapter = BluetoothAdapter.getDefaultAdapter()
         shadowOf(adapter).setEnabled(true)
-        val controller = Robolectric.buildActivity(KiaPlayActivity::class.java).setup()
+        val controller = Robolectric.buildActivity(DiPlayActivity::class.java).setup()
         val screen = controller.get().also { activity = it }
         ReflectionHelpers.setField(screen, "page", "backup")
         ReflectionHelpers.callInstanceMethod<Unit>(screen, "render")
@@ -201,7 +201,7 @@ class ChooseIphoneBluetoothDialogTest {
         assertFalse(adapter.isEnabled)
     }
 
-    private fun automaticBluetoothSwitch(screen: KiaPlayActivity): Switch {
+    private fun automaticBluetoothSwitch(screen: DiPlayActivity): Switch {
         val page = LinearLayout(screen)
         ReflectionHelpers.callInstanceMethod<Unit>(screen, "connectionSettings",
             ClassParameter.from(LinearLayout::class.java, page))
