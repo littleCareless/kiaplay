@@ -1,0 +1,20 @@
+name: 功能建议或一般问题 / Feature request or question
+description: 提出功能建议，或询问非缺陷类问题。
+body:
+  - type: markdown
+    attributes:
+      value: |
+        连接失败或断连请用[连接问题表单](https://github.com/littleCareless/kiaplay/issues/new?template=connection.yml)；其他缺陷请用[其他缺陷表单](https://github.com/littleCareless/kiaplay/issues/new?template=bug.yml)；文档或研究结论更正请用[文档/研究更正模板](https://github.com/littleCareless/kiaplay/issues/new?template=report.md)。
+
+        涉及特定车型/车机/固件的功能通常会以默认关闭的实验开关形式加入，并需要实车验证标注；请在下文写清适用范围。
+  - type: textarea
+    id: request
+    attributes:
+      label: 功能建议或问题 / Feature request or question
+      description: '你想做什么、它能帮到什么；若是问题，写清你已查过什么。'
+    validations: {required: true}
+  - type: textarea
+    id: context
+    attributes:
+      label: 设备信息与补充背景 / Device information and context
+      description: '如相关，写车型/年款（如 K5 凯酷）、HUMAX 车机型号与软件版本、Android 版本、KiaPlay 版本、iPhone/iOS 版本与连接方式。不要写 VIN、车牌、设备地址或密码。'

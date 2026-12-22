@@ -1,0 +1,58 @@
+name: 连接问题 / Connection problem
+description: USB/蓝牙/Wi-Fi 连接失败、卡在打开 CarPlay、断连、重连循环或连接相关卡顿。
+title: '[Connection] '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        连接问题需要足够信息才能定位。请先在停车状态下用最新版本复现一次，再填写下表；信息不足时 Issue 可能被关闭并等待补充，补齐后欢迎重新打开或留言请维护者重开。
+
+        **不要附原始诊断报告、原始日志或抓包**（见 [SECURITY.md](https://github.com/littleCareless/kiaplay/blob/main/SECURITY.md)，此点与上游 DiPlay 不同）：只贴脱敏后的关键行、最后一条连接提示与发生时间。删除 VIN、车牌、蓝牙/Wi-Fi 地址、热点 SSID 与密码、账号、位置等标识；无法脱敏时写明原因，等维护者给出私密渠道。截图/录像可以辅助，但不能替代下表信息。
+  - type: input
+    id: version
+    attributes: {label: KiaPlay 版本 / Version, placeholder: '设置 → 关于 中的确切版本，或提交号'}
+    validations: {required: true}
+  - type: input
+    id: car
+    attributes: {label: 车型与车机 / Car and head unit, placeholder: '车型/年款/配置（如 K5 凯酷）、HUMAX 车机型号与软件版本、Android 版本；用了 USB Wi-Fi 适配器请写型号（不要写序列号）'}
+    validations: {required: true}
+  - type: input
+    id: phone
+    attributes: {label: iPhone 型号与确切 iOS 版本 / iPhone and iOS}
+    validations: {required: true}
+  - type: dropdown
+    id: transport
+    attributes:
+      label: 连接方式 / Connection
+      options: ['USB', '无线：车机热点（手动开启）', '无线：Existing Wi-Fi / 同局域网', '无线：Wi-Fi Direct', '多种方式都失败', '其他 / 不确定']
+    validations: {required: true}
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 现象与复现步骤 / What happened and how to reproduce
+      description: '期望表现、实际表现、复现步骤、相关设置、最后一条连接提示。无线请写后端方式、频段/信道（如有显示）、车机是否同时连着其他 Wi-Fi；同局域网请写路由器型号与是否开启 AP 隔离；USB 请写权限弹窗情况。多种方式失败时，分别说明每种方式的现象。'
+    validations: {required: true}
+  - type: input
+    id: failure-time
+    attributes:
+      label: 大致失败时间 / Approximate failure time
+      description: '写车机上显示的时间，方便对照脱敏摘录。'
+      placeholder: '例如 2026-12-22 14:35，车机本地时间'
+    validations: {required: true}
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: 脱敏诊断摘录 / Redacted diagnostic excerpt
+      description: '贴脱敏后的关键行或最后提示（不要附原始报告文件）。若无法提供，写明原因；维护者需要更多材料时会给出私密渠道。'
+    validations: {required: true}
+  - type: dropdown
+    id: evidence
+    attributes:
+      label: 验证范围 / Evidence level
+      options: ['实车观察（停车复现）', '台架/模拟环境', '仅静态阅读或推导，未在设备上复现']
+    validations: {required: true}
+  - type: textarea
+    id: extra-context
+    attributes:
+      label: 补充信息或截图 / Additional context or screenshots
+      description: '可选：脱敏截图、录像、临时绕法，或与其他连接方式的对比。'

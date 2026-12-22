@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安装与连接帮助 / Installation and connection help
+    url: https://github.com/littleCareless/kiaplay/blob/main/docs/INSTALL.md
+    about: 先读安装与排障步骤，再决定是否开 Issue。
+  - name: 安全、隐私与权利反馈 / Security and privacy
+    url: https://github.com/littleCareless/kiaplay/security/advisories/new
+    about: 安全或隐私问题请私密报告，不要开公开 Issue，不要贴密钥、原始日志或个人信息。
+  - name: 参与贡献 / Contributing
+    url: https://github.com/littleCareless/kiaplay/blob/main/CONTRIBUTING.md
+    about: 分支现状、检查命令、默认关与实车验证标注、文案语言和许可署名要求。
