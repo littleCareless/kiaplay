@@ -982,6 +982,9 @@
     <string name="settings_wifi_channel_scan_wifi_off">請打開車機 Wi-Fi 以掃描網路。</string>
     <string name="settings_wifi_channel_scan_band_change">目前選擇為 %1$s。使用頻道 %2$d 會將 Wi-Fi Direct 切換到 2.4 GHz。</string>
     <string name="settings_wifi_channel_scan_session_running">CarPlay 連線時無法掃描。</string>
+    <string name="settings_wifi_channel_scan_description_external">掃描 2.4 GHz Wi-Fi，推薦 1、6、11 中最空閒的頻道。僅統計恰好位於頻道 1、6、11 上的網路。</string>
+    <string name="settings_wifi_channel_scan_set_hotspot">在上方的車機熱點設定中把熱點頻道設為 %1$d，然後重新連線。</string>
+    <string name="settings_wifi_channel_scan_set_router">在路由器的 Wi-Fi 設定中把頻道設為 %1$d，然後重新連線。</string>
     <string name="settings_bluetooth_auto_on">自動開啟藍牙</string>
     <string name="settings_bluetooth_auto_on_description">適合在車輛休眠時關閉 Android 藍牙的車機。開啟 KiaPlay 或啟動無線 CarPlay 時，如果藍牙已關閉，KiaPlay 會將它開啟。如果你在 KiaPlay 執行期間關閉藍牙，藍牙會保持關閉，直到車機休眠後喚醒或 KiaPlay 重新啟動。Android 13 及更高版本需要 ADB。 HUMAX 車機是否允許應用開啟藍牙尚未實車驗證；若無反應，請在車輛設定中手動開啟藍牙。</string>
     <string name="settings_call_media_output">通話改走媒體輸出（實驗性）</string>

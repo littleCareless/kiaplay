@@ -32,12 +32,14 @@ On Wi-Fi Direct head units: **Settings → Connection setup → Wi-Fi Direct →
 Preferred channel**, with a **Wi-Fi channel scan** next to it that scans
 2.4 GHz and recommends the quietest of channels 1, 6 and 11 (only networks
 on exactly those channels are counted; it needs location permission and
-Wi-Fi on, and does not run during a session). That scan lives in the Wi-Fi
-Direct branch, so it is not reachable on the K5/HUMAX wireless path. On the
-K5, the channel is whatever the manually started hotspot or the existing
-router uses: set it in the hotspot/router settings, preferring 5 GHz or a
-quiet 1/6/11 on 2.4 GHz, and keep it off the channel of any other network
-the adapter is joined to.
+Wi-Fi on, and does not run during a session). The same scan is also in the
+manual-hotspot and existing-Wi-Fi branches, so on the K5/HUMAX wireless path
+it is under the wireless setup for the manually started hotspot or the
+existing Wi-Fi. There the channel belongs to the hotspot or router, not the
+app, so the scan only recommends: set the recommended channel in the
+hotspot/router settings, then reconnect, preferring 5 GHz or a quiet 1/6/11
+on 2.4 GHz, and keep it off the channel of any other network the adapter is
+joined to.
 
 On this Tang, running Wi-Fi Direct on a different 5 GHz channel from the car's joined Wi-Fi network caused:
 

@@ -1018,6 +1018,9 @@
     <string name="settings_wifi_channel_scan_wifi_off">네트워크를 스캔하려면 차량 Wi-Fi를 켜세요.</string>
     <string name="settings_wifi_channel_scan_band_change">현재 선택은 %1$s입니다. 채널 %2$d을 사용하면 Wi-Fi Direct가 2.4 GHz로 전환됩니다.</string>
     <string name="settings_wifi_channel_scan_session_running">CarPlay가 연결된 동안에는 스캔할 수 없습니다.</string>
+    <string name="settings_wifi_channel_scan_description_external">2.4 GHz Wi-Fi를 스캔하여 채널 1, 6, 11 중 가장 한산한 채널을 추천합니다. 정확히 채널 1, 6, 11에 있는 네트워크만 계산됩니다.</string>
+    <string name="settings_wifi_channel_scan_set_hotspot">위의 차량 핫스팟 설정에서 핫스팟을 채널 %1$d로 설정한 뒤 다시 연결하세요.</string>
+    <string name="settings_wifi_channel_scan_set_router">라우터의 Wi-Fi 설정에서 채널 %1$d로 설정한 뒤 다시 연결하세요.</string>
     <string name="settings_bluetooth_auto_on">Bluetooth 자동으로 켜기</string>
     <string name="settings_bluetooth_auto_on_description">차량이 절전 상태일 때 Android Bluetooth를 끄는 헤드 유닛용입니다. KiaPlay를 열거나 무선 CarPlay를 시작할 때 Bluetooth가 꺼져 있으면 KiaPlay가 켭니다. KiaPlay가 실행 중일 때 Bluetooth를 끄면 차량이 절전 상태에서 깨어나거나 KiaPlay가 다시 시작될 때까지 꺼진 상태로 유지됩니다. Android 13 이상에서는 ADB가 필요합니다.</string>
     <string name="settings_call_media_output">미디어 출력으로 통화 (실험 기능)</string>

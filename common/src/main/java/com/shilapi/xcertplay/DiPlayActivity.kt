@@ -3591,6 +3591,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                 AirPlayPersistence.saveWifiDirectScanPause(this, it)
                 markReconnectNeeded()
             }
+            wifiChannelScanControls(parent, mode, kia)
         } else if (mode == WirelessHotspotMode.EXISTING_WIFI) {
             parent.addView(label(getString(if (kia) R.string.settings_usb_network_description else R.string.existing_wifi_instructions), 16, MUTED))
             parent.addView(button(getString(R.string.open_car_wi_fi_settings), false) { openCarClientWifiSettings() }, if (kia) matchSetupButton(CONTROL_GAP_DP) else matchButton(12, 60))
@@ -3601,12 +3602,13 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                     toast(getString(R.string.saved_for_your_next_connection))
                 }
             }, if (kia) matchSetupButton(CONTROL_GAP_DP) else matchButton(12, 60))
+            wifiChannelScanControls(parent, mode, kia)
         } else if (!wifiDirect) {
             parent.addView(label(getString(R.string.settings_wifi_direct_unsupported_help), 16, WARNING))
         } else {
             parent.addView(label(getString(R.string.turn_the_car_s_wi_fi_switch_on_allow_location_nearby_devic), 16, MUTED))
             wifiDirectChannelControl(parent)
-            wifiChannelScanControls(parent)
+            wifiChannelScanControls(parent, mode, kia)
             // #755: the pause also stops the car joining a known network, such as the phone's hotspot, by itself.
             toggle(parent, getString(R.string.settings_wifi_direct_scan_pause),
                 getString(R.string.settings_wifi_direct_scan_pause_description),
@@ -3684,12 +3686,22 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             (getSystemService(Context.WIFI_SERVICE) as? WifiManager)?.isWifiEnabled
         }.getOrNull()
 
-    /** Wi-Fi channel scanner next to the Wi-Fi Direct channel control: one scan, a ranked summary, and an apply action. */
-    private fun wifiChannelScanControls(card: LinearLayout) {
+    /**
+     * Wi-Fi channel scanner: one scan and a ranked summary in every wireless branch, so the
+     * K5 path (manual hotspot or existing Wi-Fi, never Wi-Fi Direct) can reach it too.
+     * Only Wi-Fi Direct can apply the recommendation, to its preferred channel. A manual
+     * hotspot or existing network owns its channel outside the app: the saved manual-hotspot
+     * channel is only the value the running hotspot is checked against, so writing the
+     * recommendation there would fail the next connection until the hotspot itself moved.
+     * Those branches instead say where to set the recommended channel.
+     */
+    private fun wifiChannelScanControls(card: LinearLayout, mode: WirelessHotspotMode, kia: Boolean) {
         card.addView(label(getString(R.string.settings_wifi_channel_scan), 22, TEXT, true).apply {
             setPadding(0, dp(10), 0, 0)
         })
-        card.addView(label(getString(R.string.settings_wifi_channel_scan_description), 14, MUTED).apply {
+        card.addView(label(getString(if (mode == WirelessHotspotMode.WIFI_P2P)
+            R.string.settings_wifi_channel_scan_description
+            else R.string.settings_wifi_channel_scan_description_external), 14, MUTED).apply {
             setPadding(0, dp(10), 0, 0)
         })
         wifiChannelScanResultLabel = label(
@@ -3708,7 +3720,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         ) { startWifiChannelScan() }.apply {
             isEnabled = !wifiChannelScanInProgress && !CarPlayBackgroundSession.hasSession()
         }
-        card.addView(wifiChannelScanButton, matchButton(10, 60))
+        card.addView(wifiChannelScanButton, if (kia) matchSetupButton(10) else matchButton(10, 60))
         // The button is greyed out while a session runs; say why instead of leaving it silent.
         if (CarPlayBackgroundSession.hasSession()) {
             card.addView(label(getString(R.string.settings_wifi_channel_scan_session_running), 14, MUTED).apply {
@@ -3716,7 +3728,13 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             })
         }
         val recommended = wifiChannelScanRecommendedChannel
-        if (recommended != null) {
+        if (recommended != null && mode != WirelessHotspotMode.WIFI_P2P) {
+            card.addView(label(getString(
+                if (mode == WirelessHotspotMode.MANUAL) R.string.settings_wifi_channel_scan_set_hotspot
+                else R.string.settings_wifi_channel_scan_set_router, recommended), 15, MUTED).apply {
+                setPadding(0, dp(10), 0, 0)
+            })
+        } else if (recommended != null) {
             val current = AirPlayPersistence.loadWifiP2pPreferredChannel(this)
             if (WifiChannelScanner.warnsOfBandChange(current, wifi5GhzSupported(), wifiEnabled())) {
                 card.addView(label(getString(R.string.settings_wifi_channel_scan_band_change,

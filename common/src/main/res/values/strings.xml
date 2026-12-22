@@ -1027,6 +1027,9 @@
     <string name="settings_wifi_channel_scan_wifi_off">Turn on the car\'s Wi-Fi to scan for networks.</string>
     <string name="settings_wifi_channel_scan_band_change">Your current choice is %1$s. Using channel %2$d will switch Wi-Fi Direct to 2.4 GHz.</string>
     <string name="settings_wifi_channel_scan_session_running">Scanning is unavailable while CarPlay is connected.</string>
+    <string name="settings_wifi_channel_scan_description_external">Scans 2.4 GHz Wi-Fi and recommends the quietest of channels 1, 6 and 11. Only networks on exactly channels 1, 6 and 11 are counted.</string>
+    <string name="settings_wifi_channel_scan_set_hotspot">Set the car hotspot to channel %1$d in the car hotspot settings above, then reconnect.</string>
+    <string name="settings_wifi_channel_scan_set_router">Set the router to channel %1$d in its Wi-Fi settings, then reconnect.</string>
     <string name="settings_bluetooth_auto_on">Turn on Bluetooth automatically</string>
     <string name="settings_bluetooth_auto_on_description">For head units that turn Android Bluetooth off while the car sleeps. When KiaPlay opens or wireless CarPlay starts and Bluetooth is off, KiaPlay turns it on. If you turn Bluetooth off while KiaPlay is running, it stays off until the car has slept or KiaPlay restarts. Android 13 and newer need ADB. Whether a HUMAX head unit lets an app turn Bluetooth on is not yet verified on a real K5; if nothing happens, turn Bluetooth on in the car settings.</string>
     <string name="settings_call_media_output">Calls through the media output (experimental)</string>

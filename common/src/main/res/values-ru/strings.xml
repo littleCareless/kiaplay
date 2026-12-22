@@ -922,6 +922,9 @@
     <string name="settings_wifi_channel_scan_wifi_off">Включите Wi-Fi автомобиля, чтобы сканировать сети.</string>
     <string name="settings_wifi_channel_scan_band_change">Текущий выбор: %1$s. Использование канала %2$d переключит Wi-Fi Direct на 2,4 ГГц.</string>
     <string name="settings_wifi_channel_scan_session_running">Сканирование недоступно, пока подключён CarPlay.</string>
+    <string name="settings_wifi_channel_scan_description_external">Сканирует Wi-Fi 2,4 ГГц и рекомендует самый свободный канал из 1, 6 и 11. Учитываются только сети, находящиеся ровно на каналах 1, 6 и 11.</string>
+    <string name="settings_wifi_channel_scan_set_hotspot">Установите канал %1$d для точки доступа автомобиля в её настройках выше, затем подключитесь снова.</string>
+    <string name="settings_wifi_channel_scan_set_router">Установите канал %1$d на роутере в его настройках Wi-Fi, затем подключитесь снова.</string>
     <string name="settings_bluetooth_auto_on">Включать Bluetooth автоматически</string>
     <string name="settings_bluetooth_auto_on_description">Для головных устройств, которые выключают Bluetooth Android, пока автомобиль спит. Если при открытии KiaPlay или запуске беспроводного CarPlay Bluetooth выключен, KiaPlay включает его. Если вы сами выключите Bluetooth во время работы KiaPlay, он останется выключенным до следующего пробуждения автомобиля или перезапуска KiaPlay. На Android 13 и новее нужен ADB.</string>
     <string name="settings_call_media_output">Звонки через медиавыход (экспериментально)</string>

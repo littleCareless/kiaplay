@@ -971,6 +971,9 @@
     <string name="settings_wifi_channel_scan_wifi_off">شغّل واي فاي السيارة لفحص الشبكات.</string>
     <string name="settings_wifi_channel_scan_band_change">اختيارك الحالي هو %1$s. استخدام القناة %2$d سيبدّل Wi-Fi Direct إلى 2.4 GHz.</string>
     <string name="settings_wifi_channel_scan_session_running">الفحص غير متاح أثناء اتصال CarPlay.</string>
+    <string name="settings_wifi_channel_scan_description_external">يفحص واي فاي 2.4 GHz ويوصي بأهدأ قناة من 1 و6 و11. تُحتسب فقط الشبكات على القنوات 1 و6 و11 بالضبط.</string>
+    <string name="settings_wifi_channel_scan_set_hotspot">اضبط نقطة اتصال السيارة على القناة %1$d من إعدادات نقطة اتصال السيارة أعلاه، ثم أعد الاتصال.</string>
+    <string name="settings_wifi_channel_scan_set_router">اضبط جهاز التوجيه على القناة %1$d من إعدادات الواي فاي الخاصة به، ثم أعد الاتصال.</string>
     <string name="settings_bluetooth_auto_on">تشغيل البلوتوث تلقائيًا</string>
     <string name="settings_bluetooth_auto_on_description">لوحدات القيادة التي توقف بلوتوث Android أثناء سكون السيارة. إذا كان البلوتوث متوقفًا عند فتح KiaPlay أو بدء CarPlay اللاسلكي، يشغّله KiaPlay. إذا أوقفت البلوتوث أثناء عمل KiaPlay، يبقى متوقفًا حتى تنشط السيارة بعد السكون أو يُعاد تشغيل KiaPlay. أندرويد 13 والأحدث يحتاج ADB.</string>
     <string name="settings_call_media_output">المكالمات عبر مخرج الوسائط (تجريبي)</string>

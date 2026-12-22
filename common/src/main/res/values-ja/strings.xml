@@ -1024,6 +1024,9 @@
     <string name="settings_wifi_channel_scan_wifi_off">ネットワークをスキャンするには車のWi-Fiをオンにしてください。</string>
     <string name="settings_wifi_channel_scan_band_change">現在の選択は%1$sです。チャンネル%2$dを使うとWi-Fi Directが2.4 GHzに切り替わります。</string>
     <string name="settings_wifi_channel_scan_session_running">CarPlayの接続中はスキャンできません。</string>
+    <string name="settings_wifi_channel_scan_description_external">2.4 GHzのWi-Fiをスキャンし、チャンネル1、6、11の中で最も空いているチャンネルを推奨します。チャンネル1、6、11ちょうどにあるネットワークだけが数えられます。</string>
+    <string name="settings_wifi_channel_scan_set_hotspot">上の車のホットスポット設定でホットスポットをチャンネル%1$dに設定してから、再接続してください。</string>
+    <string name="settings_wifi_channel_scan_set_router">ルーターのWi-Fi設定でチャンネル%1$dに設定してから、再接続してください。</string>
     <string name="settings_bluetooth_auto_on">Bluetoothを自動でオンにする</string>
     <string name="settings_bluetooth_auto_on_description">車のスリープ中にAndroidのBluetoothがオフになる車載端末向けです。KiaPlayを開いたとき、またはワイヤレスCarPlayを開始するときにBluetoothがオフなら、KiaPlayがオンにします。KiaPlayの動作中にBluetoothをオフにした場合は、車がスリープから復帰するか、KiaPlayが再起動するまでオフのままです。Android 13以降ではADBが必要です。</string>
     <string name="settings_call_media_output">通話をメディア出力で再生（実験的機能）</string>

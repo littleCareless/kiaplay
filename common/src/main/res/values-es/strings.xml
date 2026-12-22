@@ -922,6 +922,9 @@
     <string name="settings_wifi_channel_scan_wifi_off">Enciende el Wi-Fi del coche para explorar redes.</string>
     <string name="settings_wifi_channel_scan_band_change">Tu elección actual es %1$s. Usar el canal %2$d cambiará Wi-Fi Direct a 2,4 GHz.</string>
     <string name="settings_wifi_channel_scan_session_running">La exploración no está disponible mientras CarPlay está conectado.</string>
+    <string name="settings_wifi_channel_scan_description_external">Explora el Wi-Fi de 2,4 GHz y recomienda el canal más libre entre 1, 6 y 11. Solo se cuentan las redes de los canales 1, 6 y 11 exactamente.</string>
+    <string name="settings_wifi_channel_scan_set_hotspot">Ajusta el punto de acceso del coche al canal %1$d en los ajustes del punto de acceso anteriores y vuelve a conectarte.</string>
+    <string name="settings_wifi_channel_scan_set_router">Ajusta el router al canal %1$d en sus ajustes Wi-Fi y vuelve a conectarte.</string>
     <string name="settings_bluetooth_auto_on">Activar el Bluetooth automáticamente</string>
     <string name="settings_bluetooth_auto_on_description">Para unidades principales que apagan el Bluetooth de Android mientras el coche está en reposo. Si el Bluetooth está apagado al abrir KiaPlay o al iniciar CarPlay inalámbrico, KiaPlay lo activa. Si apagas el Bluetooth mientras KiaPlay está en marcha, sigue apagado hasta que el coche salga del reposo o KiaPlay se reinicie. En Android 13 y versiones posteriores se necesita ADB.</string>
     <string name="settings_call_media_output">Llamadas por la salida multimedia (experimental)</string>

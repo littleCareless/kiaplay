@@ -223,6 +223,29 @@ class WifiDirectChannelSettingsTest {
         assertTrue(line, isolated.startsWith("-") && isolated.endsWith(" dBm\u2069"))
     }
 
+    // The K5 wireless path has no Wi-Fi Direct, so the scan also lives in the manual-hotspot and
+    // existing-Wi-Fi branches. Those channels are owned outside the app -- the saved manual-hotspot
+    // channel is only checked against the running hotspot -- so there is no Use button there,
+    // only where to set the recommended channel, and nothing is written.
+    @Test fun theChannelScanIsReachableFromManualHotspotAndExistingWifiWithoutAnApplyButton() {
+        scanField("wifiChannelScanRecommendedChannel").set(activity, 6)
+        AirPlayPersistence.saveWirelessHotspotMode(activity, WirelessHotspotMode.MANUAL)
+        val manual = controls()
+        assertTrue(findText(manual, activity.getString(R.string.settings_wifi_channel_scan)))
+        assertNotNull(findButton(manual, activity.getString(R.string.settings_wifi_channel_scan_button)))
+        assertTrue(findText(manual, activity.getString(R.string.settings_wifi_channel_scan_description_external)))
+        assertTrue(findText(manual, activity.getString(R.string.settings_wifi_channel_scan_set_hotspot, 6)))
+        assertNull(findButton(manual, activity.getString(R.string.settings_wifi_channel_scan_apply, 6)))
+        assertFalse(findText(manual, activity.getString(R.string.settings_wifi_channel_scan_band_change, "Auto", 6)))
+        assertEquals(0, AirPlayPersistence.loadManualHotspotChannel(activity))
+
+        AirPlayPersistence.saveWirelessHotspotMode(activity, WirelessHotspotMode.EXISTING_WIFI)
+        val existing = controls()
+        assertNotNull(findButton(existing, activity.getString(R.string.settings_wifi_channel_scan_button)))
+        assertTrue(findText(existing, activity.getString(R.string.settings_wifi_channel_scan_set_router, 6)))
+        assertNull(findButton(existing, activity.getString(R.string.settings_wifi_channel_scan_apply, 6)))
+    }
+
     private fun scanField(name: String) = DiPlayActivity::class.java.getDeclaredField(name).apply { isAccessible = true }
 
     private fun findButton(view: View, text: String): Button? {

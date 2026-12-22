@@ -1010,6 +1010,9 @@
     <string name="settings_wifi_channel_scan_wifi_off">Ağları taramak için araç Wi-Fi\'sini açın.</string>
     <string name="settings_wifi_channel_scan_band_change">Geçerli seçiminiz %1$s. %2$d. kanalı kullanmak Wi-Fi Direct\'i 2,4 GHz\'e geçirir.</string>
     <string name="settings_wifi_channel_scan_session_running">CarPlay bağlıyken tarama kullanılamaz.</string>
+    <string name="settings_wifi_channel_scan_description_external">2,4 GHz Wi-Fi tarar ve 1, 6 ve 11 arasından en sakin kanalı önerir. Yalnızca tam olarak 1, 6 ve 11 kanallarındaki ağlar sayılır.</string>
+    <string name="settings_wifi_channel_scan_set_hotspot">Yukarıdaki araç erişim noktası ayarlarından erişim noktasını kanal %1$d olarak ayarlayın, ardından yeniden bağlanın.</string>
+    <string name="settings_wifi_channel_scan_set_router">Yönlendiriciyi Wi-Fi ayarlarından kanal %1$d olarak ayarlayın, ardından yeniden bağlanın.</string>
     <string name="settings_bluetooth_auto_on">Bluetooth\'u otomatik olarak aç</string>
     <string name="settings_bluetooth_auto_on_description">Araç uykudayken Android Bluetooth\'unu kapatan ana üniteler için. KiaPlay açıldığında veya kablosuz CarPlay başladığında Bluetooth kapalıysa KiaPlay onu açar. KiaPlay çalışırken Bluetooth\'u kapatırsanız araç uykudan uyanana veya KiaPlay yeniden başlayana kadar kapalı kalır. Android 13 ve daha yenisinde ADB gerekir.</string>
     <string name="settings_call_media_output">Medya çıkışından aramalar (deneysel)</string>

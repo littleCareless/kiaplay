@@ -984,6 +984,9 @@
     <string name="settings_wifi_channel_scan_wifi_off">请打开车机 Wi-Fi 以扫描网络。</string>
     <string name="settings_wifi_channel_scan_band_change">当前选择为 %1$s。使用信道 %2$d 会将 Wi-Fi Direct 切换到 2.4 GHz。</string>
     <string name="settings_wifi_channel_scan_session_running">CarPlay 连接时无法扫描。</string>
+    <string name="settings_wifi_channel_scan_description_external">扫描 2.4 GHz Wi-Fi，推荐 1、6、11 中最空闲的信道。仅统计恰好位于信道 1、6、11 上的网络。</string>
+    <string name="settings_wifi_channel_scan_set_hotspot">在上方的车机热点设置中把热点信道设为 %1$d，然后重新连接。</string>
+    <string name="settings_wifi_channel_scan_set_router">在路由器的 Wi-Fi 设置中把信道设为 %1$d，然后重新连接。</string>
     <string name="settings_bluetooth_auto_on">自动打开蓝牙</string>
     <string name="settings_bluetooth_auto_on_description">适合在车辆休眠时关闭 Android 蓝牙的车机。打开 KiaPlay 或启动无线 CarPlay 时，如果蓝牙已关闭，KiaPlay 会将其打开。如果你在 KiaPlay 运行期间关闭蓝牙，蓝牙会保持关闭，直到车机休眠后唤醒或 KiaPlay 重新启动。Android 13 及更高版本需要 ADB。 HUMAX 车机是否允许应用打开蓝牙尚未实车验证；若无反应，请在车辆设置中手动打开蓝牙。</string>
     <string name="settings_call_media_output">通话改走媒体输出（实验性）</string>
