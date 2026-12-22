@@ -977,4 +977,16 @@
     <string name="settings_call_media_output_description">لوحدة وسائط تعمل فيها الموسيقى لكن مكالمات CarPlay صامتة: يشغّل المكالمات بالطريقة نفسها التي تُشغَّل بها الموسيقى، دون وضع المكالمة في Android، ويسجّل بالميكروفون العادي. لا يعمل إلغاء الصدى وتقليل الضوضاء المدمجان في Android للمكالمات؛ إذا سمع الطرف الآخر صدى فشغّل إلغاء صدى المكالمات. يتبع صوت المكالمة مستوى صوت الوسائط. لا يكون له أثر أثناء تشغيل «صوت الهاتف في السيارة لمكالمات CarPlay». اتركه متوقفًا إذا كانت المكالمات تعمل بصوت. يُطبَّق من المكالمة التالية.</string>
     <string name="settings_call_attenuation">مستوى صوت المتصل</string>
     <string name="settings_call_attenuation_description">يخفض صوت المتصل في مكالمات CarPlay دون تغيير مستوى صوت المكالمات في السيارة. يُطبَّق فورًا على أي مخرج تُشغَّل عليه المكالمة. اتركه عند 0 ديسيبل ما لم يكن صوت مكالماتك مشوشًا أو غير واضح.</string>
+    <string name="settings_car_hotspot_adb">نقطة اتصال السيارة عبر ADB</string>
+    <string name="settings_hotspot_interface_needed">نظام Android في هذه السيارة لا يحتوي على خدمة Wi-Fi، ولم يعثر KiaPlay على واجهة نقطة الاتصال</string>
+    <string name="settings_hotspot_interface_needed_help">في «إعداد الاتصال»، اضغط «تعديل نقطة الاتصال المحفوظة» وأدخل واجهة الشبكة الخاصة بنقطة اتصال السيارة في «واجهة نقطة الاتصال (اختياري)»، ثم أعد المحاولة.</string>
+    <string name="settings_car_hotspot_scan_pause_description">تُبقي بعض الوحدات عميل Wi-Fi الخاص بها قيد التشغيل بجانب نقطة اتصال السيارة وتبحث عن الشبكات بانتظام؛ وكل بحث يقطع الموسيقى لفترة وجيزة. عند التفعيل، يوقف KiaPlay هذا البحث مؤقتًا أثناء عمل CarPlay، وعلى هذه الوحدات فقط. ولا تتصل السيارة تلقائيًا أيضًا بشبكة معروفة، مثل نقطة اتصال هاتفك، حتى ينتهي CarPlay. أوقفه للسماح للسيارة بالاتصال تلقائيًا. يسري عند الاتصال التالي.</string>
+    <string name="update_installed_version">الإصدار المثبت: %1$s</string>
+    <string name="update_latest_version">أحدث إصدار متاح: %1$s</string>
+    <string name="update_release_notes">ملاحظات الإصدار:</string>
+    <string name="update_no_release_notes">لا توجد ملاحظات إصدار متاحة.</string>
+    <string name="update_no_internet">تعذّر على KiaPlay الوصول إلى GitHub. يرجى التحقق من الاتصال بالإنترنت والمحاولة مرة أخرى.</string>
+    <string name="update_available_dialog_message">يتوفر KiaPlay %1$s. نزّله الآن أو ثبّته لاحقاً من الإعدادات ← حول.</string>
+    <string name="settings_update_offer_dialog">إظهار نافذة حوار عند العثور على تحديث</string>
+    <string name="settings_update_offer_dialog_description">عندما يعثر التحقق اليومي على إصدار جديد، يسألك KiaPlay أيضًا مرة واحدة في شاشته الرئيسية إن كنت تريد تنزيله. لا يسأل أثناء تشغيل CarPlay أو أثناء بدء تشغيله. ولا يتحقق مما إذا كانت السيارة تتحرك.</string>
 </resources>

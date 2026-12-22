@@ -128,6 +128,7 @@ object SettingsBackupCodec {
         "humax_controls", "kia_cluster_guidance", "fce_cluster_guidance_experimental",
         "phone_audio_route_experimental", "phone_audio_route_apps_experimental",
     )
+    private val UPDATE_KEYS = setOf("background_checks", "offer_dialog")
     private val FILES = mapOf(
         "xcertplay_airplay" to Policy.Allow(AIRPLAY_KEYS, AIRPLAY_PREFIXES, types = AIRPLAY_TYPES),
         "diplay" to Policy.Allow(DIPLAY_KEYS, types = DIPLAY_TYPES),
@@ -136,6 +137,8 @@ object SettingsBackupCodec {
         "carplay_picture" to Policy.Allow(PICTURE_KEYS, types = PICTURE_KEYS.associateWith { KeyType.INT }),
         "diplay_car_hotspot" to Policy.Allow(CAR_HOTSPOT_KEYS, types = CAR_HOTSPOT_KEYS.associateWith { KeyType.BOOLEAN }),
         "kiaplay_outputs" to Policy.Allow(KIA_OUTPUT_KEYS, types = KIA_OUTPUT_KEYS.associateWith { KeyType.BOOLEAN }),
+        // Update choices only; the cached release, its URLs and the prompted version stay out.
+        "diplay_update_availability" to Policy.Allow(UPDATE_KEYS, types = UPDATE_KEYS.associateWith { KeyType.BOOLEAN }),
     )
 
     private enum class KeyType { BOOLEAN, INT, STRING }

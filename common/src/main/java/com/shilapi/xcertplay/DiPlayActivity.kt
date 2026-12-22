@@ -73,6 +73,7 @@ import com.shilapi.xcertplay.network.CarHotspotConfigRead
 import com.shilapi.xcertplay.network.CarHotspotConfigWrite
 import com.shilapi.xcertplay.network.CarHotspotSavedCredentials
 import com.shilapi.xcertplay.network.CarHotspotSettings
+import com.shilapi.xcertplay.network.CarHotspotStartMain
 import com.shilapi.xcertplay.network.CarHotspotTethering
 import com.shilapi.xcertplay.network.HotspotCredentials
 import com.shilapi.xcertplay.network.WifiChannelRanker
@@ -262,6 +263,18 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
     private var adbStatus: TextView? = null
     private var adbApproveButton: Button? = null
     private var availableUpdate: UpdateRelease? = null
+    /** The update offer dialog; held so a returning Home does not stack a second one. */
+    private var updateDialog: AlertDialog? = null
+    /**
+     * CarPlay was asked to start since KiaPlay came on screen, or KiaPlay is about to start it. The offer
+     * then waits for the next time Home is shown, so it is never in the way of a connection.
+     */
+    private var updateOfferHeld = false
+    /**
+     * Posted, so it runs after every start the same pass posted before it (Connect when KiaPlay opens, a
+     * Bluetooth start, a question asked again). Each of those goes through connect(), which holds the offer.
+     */
+    private val updateOffer = Runnable { if (page == "home" && !isFinishing) maybeShowUpdateDialog() }
     private var updateSavedPath: String? = null
     private var updateSavedUri: Uri? = null
     /** Runs the check of the public update copy; tests run it inline. */
@@ -521,6 +534,8 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
 
     override fun onResume() {
         super.onResume()
+        withdrawUpdateOffer()
+        updateOfferHeld = false
         WheelKeyService.restoreIfNeeded(this)
         // onCreate asks too, but a head unit that only sleeps keeps this screen, and the car's Bluetooth may
         // have been off when the last session ended.
@@ -557,6 +572,8 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             }
         }
         askCoveredQuestionAgain()
+        handler.removeCallbacks(updateOffer)
+        handler.post(updateOffer)
     }
     /**
      * Settings → Connection → "Turn on Bluetooth automatically" (#918). A connection start does this too, but the
@@ -573,6 +590,8 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         }, "diplay-bt-auto-on").start()
     }
     override fun onPause() {
+        handler.removeCallbacks(updateOffer)
+        withdrawUpdateOffer()
         appearanceUpdatesResumed = false
         appearanceObserverRemoval?.invoke()
         appearanceObserverRemoval = null
@@ -584,6 +603,8 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
     }
 
     override fun onDestroy() {
+        handler.removeCallbacks(updateOffer)
+        withdrawUpdateOffer()
         if (isFinishing) StartupPhonePicker.coveredAutomaticQuestion = false
         // Dismissing also stops its countdown, so it cannot connect for a destroyed screen.
         startupPickerDialog?.dismiss()
@@ -671,6 +692,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         if (!appearanceOnly) cancelKeyLearning()
         // The backup server lives only while its page is shown, however the driver left it.
         if (page != "backup" && backupServer != null) stopBackupServer()
+        if (page != "home") withdrawUpdateOffer()
         val focusSnapshot = if (appearanceOnly) {
             currentFocus?.let { focused ->
                 FocusSnapshot(
@@ -1957,7 +1979,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             }
             card.addView(label(getString(R.string.settings_usb_charging_description), 14, MUTED))
         }
-        if (!SetupGuide.usbFirst(this) && settingsSectionFilter?.contains(SettingsSection.HOTSPOT_AUTOMATION) != false) systemHotspotSettings(content)
+        if (!SetupGuide.usbFirst(this) && settingsSectionFilter?.contains(SettingsSection.HOTSPOT_AUTOMATION) != false) hotspotAutomationSettings(content)
         filteredSection(content, SettingsSection.DISPLAY_VIDEO_OUTPUT,
             getString(R.string.settings_video_output_mode), R.drawable.ic_dp_display) { card ->
             val modes = listOf(null, CarPlayVideoSurfaceMode.TEXTURE, CarPlayVideoSurfaceMode.SURFACE)
@@ -2377,6 +2399,9 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             toggle(card, getString(R.string.settings_background_update_checks),
                 getString(R.string.settings_background_update_checks_description),
                 UpdateAvailability.backgroundChecksEnabled(this)) { UpdateAvailability.saveBackgroundChecksEnabled(this, it) }
+            toggle(card, getString(R.string.settings_update_offer_dialog),
+                getString(R.string.settings_update_offer_dialog_description),
+                UpdateAvailability.offerDialogEnabled(this)) { UpdateAvailability.saveOfferDialogEnabled(this, it) }
         }
         section(content, getString(R.string.backup_title)) { card ->
             card.addView(button(getString(R.string.backup_open), false) { openBackup() }, matchButton(0, 60))
@@ -2502,26 +2527,110 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
     private fun backupPageHtml(): ByteArray = assets.open("settings-backup.html").use { it.readBytes() }
 
     private fun updateRow(): View {
+        if (updateRelease == null && availableUpdate != null && updateStage == UpdateStage.IDLE) {
+            updateRelease = availableUpdate
+            updateStage = UpdateStage.AVAILABLE
+        }
+        val activeRelease = updateRelease ?: availableUpdate
         val container = column().apply { setPadding(0, dp(12), 0, 0) }
-        updateMessage?.let { container.addView(label(it, 14, MUTED)) }
+        container.addView(label(getString(R.string.update_installed_version, version()), 15, TEXT))
+        val latestVersion = activeRelease?.tagName
+            ?: if (updateStage == UpdateStage.IDLE && updateMessage == getString(R.string.update_up_to_date)) version()
+            else null
+        if (latestVersion != null) {
+            container.addView(label(getString(R.string.update_latest_version, latestVersion), 15, TEXT).apply {
+                setPadding(0, dp(4), 0, 0)
+            })
+        }
+        if (activeRelease != null && updateStage in listOf(UpdateStage.AVAILABLE, UpdateStage.DOWNLOADING,
+                UpdateStage.VERIFYING, UpdateStage.READY)) {
+            val notes = activeRelease.releaseNotes.trim()
+            container.addView(space(10))
+            container.addView(label(getString(R.string.update_release_notes), 14, TEXT, true))
+            container.addView(label(if (notes.isNotEmpty()) notes else getString(R.string.update_no_release_notes), 14, MUTED).apply {
+                setPadding(0, dp(4), 0, 0)
+            })
+        }
+        updateMessage?.let {
+            container.addView(label(it, 14, if (updateStage == UpdateStage.FAILED) WARNING else MUTED).apply {
+                setPadding(0, dp(8), 0, 0)
+            })
+        }
+        container.addView(space(10))
         when (updateStage) {
             UpdateStage.IDLE, UpdateStage.FAILED ->
                 container.addView(button(getString(R.string.update_check), false) { checkForUpdates() },
-                    matchButton(if (updateMessage == null) 0 else 10, 60))
+                    matchButton(0, 60))
             UpdateStage.CHECKING -> container.addView(label(getString(R.string.update_checking), 14, MUTED))
-            UpdateStage.AVAILABLE -> container.addView(
-                button(getString(R.string.update_download), true) { downloadUpdate() },
-                matchButton(10, 60))
+            UpdateStage.AVAILABLE -> {
+                container.addView(button(getString(R.string.update_download), true) { downloadUpdate() },
+                    matchButton(0, 60))
+                container.addView(button(getString(R.string.update_check), false) { checkForUpdates() },
+                    matchButton(10, 60))
+            }
             UpdateStage.DOWNLOADING -> container.addView(label(getString(R.string.update_downloading, updateProgress ?: 0), 14, MUTED))
             UpdateStage.VERIFYING -> container.addView(label(getString(R.string.update_verifying), 14, MUTED))
             UpdateStage.READY -> {
                 container.addView(
-                    button(getString(R.string.update_install, updateRelease?.tagName.orEmpty()), true) { installUpdate() },
-                    matchButton(10, 60))
+                    button(getString(R.string.update_install, activeRelease?.tagName.orEmpty()), true) { installUpdate() },
+                    matchButton(0, 60))
                 updateSavedPath?.let { container.addView(label(getString(R.string.update_saved_to, it), 13, MUTED).apply { setPadding(0, dp(10), 0, 0) }) }
+                container.addView(button(getString(R.string.update_check), false) { checkForUpdates() },
+                    matchButton(10, 60))
             }
         }
         return container
+    }
+
+    /**
+     * Offers a release the background check found, once per version, on Home only. Opt-in and off by
+     * default; never while CarPlay is running or starting, while another dialog is up, or while About is
+     * already checking/downloading. The offer is spent only on an answer (Download, Later, Back).
+     */
+    private fun maybeShowUpdateDialog() {
+        if (!UpdateAvailability.offerDialogEnabled(this)) return
+        if (updateOfferHeld || carPlayAlreadyOpen()) return
+        if (updateDialog?.isShowing == true || usbPermissionDialog?.isShowing == true ||
+            startupPickerDialog?.isShowing == true) return
+        // The driver turned the check off; a release cached before that stays on the home notice.
+        if (!UpdateAvailability.backgroundChecksEnabled(this)) return
+        if (updateStage == UpdateStage.CHECKING || updateStage == UpdateStage.DOWNLOADING ||
+            updateStage == UpdateStage.VERIFYING || updateStage == UpdateStage.READY) return
+        val release = UpdateAvailability.available(this, version()) ?: return
+        if (updateRelease?.tagName == release.tagName) return
+        if (!UpdateAvailability.shouldPrompt(this, release)) return
+        if (availableUpdate?.tagName != release.tagName) {
+            availableUpdate = release
+            render()
+        }
+        val answered = { UpdateAvailability.recordPrompt(this, release) }
+        val dialog = appDialogBuilder()
+            .setTitle(getString(R.string.update_available_home))
+            .setMessage(getString(R.string.update_available_dialog_message, release.tagName))
+            .setPositiveButton(getString(R.string.update_download)) { _, _ ->
+                answered()
+                availableUpdate = release
+                openAvailableUpdate(release)
+                downloadUpdate()
+            }
+            .setNegativeButton(getString(R.string.later)) { _, _ -> answered() }
+            .setOnCancelListener { answered() }
+            .create()
+        // A stray touch beside the dialog is not an answer; it would use up the one offer for this release.
+        dialog.setCanceledOnTouchOutside(false)
+        dialog.setOnDismissListener { if (updateDialog === dialog) updateDialog = null }
+        updateDialog = dialog
+        runCatching { dialog.show() }.onFailure {
+            Log.w("DiPlay-Update", "update offer could not be shown", it)
+            if (updateDialog === dialog) updateDialog = null
+        }
+    }
+
+    /** Closes the offer unanswered: it stays news and is made again when Home is next shown without CarPlay. */
+    private fun withdrawUpdateOffer() {
+        val offer = updateDialog ?: return
+        updateDialog = null
+        if (offer.isShowing) offer.dismiss()
     }
 
     private fun checkForUpdates() {
@@ -2550,7 +2659,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                     },
                     { failure ->
                         Log.w("DiPlay-Update", "update check failed", failure)
-                        updateMessage = failure.message ?: getString(R.string.update_failed)
+                        updateMessage = formatUpdateError(failure)
                         updateStage = UpdateStage.FAILED
                         render()
                     },
@@ -2629,7 +2738,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                     },
                     { failure ->
                         Log.w("DiPlay-Update", "update download failed", failure)
-                        updateMessage = failure.message ?: getString(R.string.update_failed)
+                        updateMessage = formatUpdateError(failure)
                         updateStage = UpdateStage.FAILED
                         render()
                     },
@@ -2693,6 +2802,21 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         }
     }
 
+    /**
+     * A network that blocks GitHub fails like a missing one, so the text says only that GitHub was not
+     * reached. A refused certificate keeps its own text: it usually means a wrong car clock.
+     */
+    private fun formatUpdateError(failure: Throwable): String {
+        val unreachable = when (failure) {
+            is java.net.UnknownHostException, is java.net.SocketTimeoutException, is java.net.SocketException -> true
+            is javax.net.ssl.SSLException ->
+                generateSequence(failure.cause) { it.cause }.none { it is java.security.cert.CertificateException }
+            else -> false
+        }
+        return if (unreachable) getString(R.string.update_no_internet)
+        else failure.message?.takeIf { it.isNotBlank() } ?: getString(R.string.update_failed)
+    }
+
     private fun userAgent() = "KiaPlay/${version()}"
 
     // An opted-in connection prepares the hotspot in the controller instead of stopping at this reminder.
@@ -2705,6 +2829,93 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
      * Other head units: starting the hotspot needs only Android's "Modify system settings" access
      * (WRITE_SETTINGS), which the driver allows on the system screen. No ADB is involved.
      */
+    /**
+     * The saved-hotspot switch on head units that are not BYD (kiaplay has no BYD card). Android 8.0 to 10
+     * let the app start tethering itself with "Modify system settings" access; Android 11 and later refuse
+     * the app, so the switch goes through local ADB instead and its card shows only while ADB answers --
+     * or while the switch is already on, so it can always be turned off. Android 7.x has neither call.
+     * The USB-first Kia setup keeps its own hotspot path and never reaches this card.
+     */
+    private fun hotspotAutomationSettings(parent: LinearLayout) {
+        if (AirPlayPersistence.loadWirelessHotspotMode(this) != WirelessHotspotMode.MANUAL) return
+        if (CarHotspotTethering.appStartSupported()) {
+            systemHotspotSettings(parent)
+            return
+        }
+        if (!CarHotspotStartMain.supported()) {
+            // Android 7.x: neither the app nor the shell helper can start tethering, so there is no switch.
+            android.util.Log.i("DiPlay-Hotspot", "settings hidden: Android ${Build.VERSION.SDK_INT} has no tethering start for an app or the shell helper")
+            return
+        }
+        if (searchIndexSink != null) {
+            // Index discoverable names without starting the asynchronous ADB probe.
+            searchIndexSink?.addAll(listOf(
+                getString(R.string.settings_car_hotspot_adb),
+                getString(R.string.auto_car_hotspot_title),
+                getString(R.string.settings_permission_open),
+            ))
+            return
+        }
+        val controls = column().apply { visibility = View.GONE }
+        hotspotAutomationControls = controls
+        parent.addView(controls)
+        Thread({
+            val access = runCatching { CarHotspotSetup.check(applicationContext) }
+                .onFailure { android.util.Log.w("DiPlay-Hotspot", "settings ADB check failed", it) }
+                .getOrDefault(LocalAdb.Access.UNREACHABLE)
+            android.util.Log.i("DiPlay-Hotspot", "settings eligibility: adb=$access visible=${adbHotspotCardVisible(access)}")
+            runOnUiThread {
+                if (hotspotAutomationControls !== controls || isFinishing || isDestroyed) return@runOnUiThread
+                if (adbHotspotCardVisible(access)) {
+                    controls.visibility = View.VISIBLE
+                    renderAdbHotspotControls(controls, access)
+                }
+            }
+        }, "diplay-hotspot-adb-check").start()
+    }
+
+    /**
+     * ADB over network is often gone after a restart ("adb tcpip"). A switch that was left on stays in
+     * reach: KiaPlay keeps trying to start the hotspot at every launch and connection until it is off,
+     * and turning it off needs no ADB.
+     */
+    private fun adbHotspotCardVisible(access: LocalAdb.Access) =
+        access == LocalAdb.Access.READY || access == LocalAdb.Access.NOT_APPROVED ||
+            CarHotspotSettings.enabled(this)
+
+    private fun renderAdbHotspotControls(controls: LinearLayout, access: LocalAdb.Access) {
+        controls.removeAllViews()
+        adbSwitches.keys.retainAll(setOf(R.string.open_after_the_car_starts, R.string.settings_bluetooth_auto_on))
+        controls.visibility = if (adbHotspotCardVisible(access) &&
+            AirPlayPersistence.loadWirelessHotspotMode(this) == WirelessHotspotMode.MANUAL) View.VISIBLE else View.GONE
+        if (controls.visibility == View.GONE) return
+        section(controls, getString(R.string.settings_car_hotspot_adb), R.drawable.ic_dp_permissions) { card ->
+            adbToggle(card, R.string.auto_car_hotspot_title, R.string.auto_car_hotspot_description,
+                read = { CarHotspotSettings.enabled(this) },
+                permissions = {
+                    buildList {
+                        add(CarHotspotSetup.Permission.HOTSPOT)
+                        if (AirPlayPersistence.loadAutoStartOnBoot(this@DiPlayActivity)) {
+                            add(CarHotspotSetup.Permission.BOOT_LAUNCH)
+                        }
+                    }
+                }) {
+                CarHotspotSettings.setEnabled(this, it)
+                if (!it) startupHotspotCancelled = true
+            }
+            adbStatus = label(getString(when (access) {
+                LocalAdb.Access.READY -> R.string.adb_access_ready
+                LocalAdb.Access.NOT_APPROVED -> R.string.adb_not_approved
+                LocalAdb.Access.UNREACHABLE -> adbOffText()
+                LocalAdb.Access.UNSUPPORTED -> R.string.adb_pairing_only
+            }), 14, MUTED).also(card::addView)
+            val allReady = UsbPermissionSetup.snapshot(this).values.all { it }
+            if (!allReady) {
+                card.addView(button(getString(R.string.settings_permission_open), false) { openSettingsCategory(SettingsCategory.PERMISSIONS) }, matchButton(10, 56))
+            }
+        }
+    }
+
     private fun systemHotspotSettings(parent: LinearLayout) {
         if (!CarHotspotTethering.appStartSupported() ||
             AirPlayPersistence.loadWirelessHotspotMode(this) != WirelessHotspotMode.MANUAL) return
@@ -3365,6 +3576,13 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                 labelFactory = { label(it, 15, MUTED) }, buttonFactory = { title, click -> button(title, false, click) })
                 .also { hotspotJoinControls = it }
             parent.addView(join.build())
+            // Some cars keep their Wi-Fi client on beside the hotspot; the same pause applies there (#755).
+            toggle(parent, getString(R.string.settings_wifi_direct_scan_pause),
+                getString(R.string.settings_car_hotspot_scan_pause_description),
+                AirPlayPersistence.loadWifiDirectScanPause(this)) {
+                AirPlayPersistence.saveWifiDirectScanPause(this, it)
+                markReconnectNeeded()
+            }
         } else if (mode == WirelessHotspotMode.EXISTING_WIFI) {
             parent.addView(label(getString(if (kia) R.string.settings_usb_network_description else R.string.existing_wifi_instructions), 16, MUTED))
             parent.addView(button(getString(R.string.open_car_wi_fi_settings), false) { openCarClientWifiSettings() }, if (kia) matchSetupButton(CONTROL_GAP_DP) else matchButton(12, 60))
@@ -4706,6 +4924,9 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
 
     /** [automatic] is true when KiaPlay starts CarPlay by itself, without a tap on Connect. */
     private fun connect(wireless: Boolean, automatic: Boolean) {
+        // CarPlay or one of its start-up questions takes the screen next: the update offer makes way.
+        updateOfferHeld = true
+        withdrawUpdateOffer()
         // Any start replaces a question that was covered earlier.
         StartupPhonePicker.coveredAutomaticQuestion = false
         startupHotspotCancelled = true
@@ -5052,6 +5273,8 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
 
     private fun refreshStatus() {
         val running = CarPlayBackgroundSession.hasSession()
+        // CarPlay came up by itself with the update offer on screen, for example beside KiaPlay in a split window.
+        if (updateDialog != null && running) withdrawUpdateOffer()
         // A USB session shares this card's status and Disconnect, but not its wireless title or Wi-Fi hint (#742).
         val wired = homeUsesUsb(running)
         homeCardTitle?.text = getString(if (wired) R.string.home_usb_carplay else R.string.wireless_carplay)

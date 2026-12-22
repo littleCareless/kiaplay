@@ -928,4 +928,16 @@
     <string name="settings_call_media_output_description">Para una unidad principal en la que la música suena pero las llamadas de CarPlay no: reproduce las llamadas como la música, sin el modo de llamada de Android, y graba con el micrófono normal. La cancelación de eco y la reducción de ruido de Android para llamadas no se ejecutan; si la otra persona oye eco, activa la cancelación de eco en llamadas. La llamada sigue el volumen multimedia. No tiene efecto mientras «Audio telefónico del coche en llamadas de CarPlay» está activado. Déjalo desactivado si las llamadas ya tienen sonido. Se aplica desde la próxima llamada.</string>
     <string name="settings_call_attenuation">Nivel de voz en llamadas</string>
     <string name="settings_call_attenuation_description">Baja la voz de quien llama en las llamadas de CarPlay sin cambiar el volumen de llamadas del coche. Se aplica al instante, sea cual sea la salida que use la llamada. Déjalo en 0 dB salvo que tus llamadas suenen con ruido o poco claras.</string>
+    <string name="settings_car_hotspot_adb">Punto de acceso del coche por ADB</string>
+    <string name="settings_hotspot_interface_needed">El Android de este coche no tiene servicio Wi-Fi y KiaPlay no encontró ninguna interfaz del punto de acceso</string>
+    <string name="settings_hotspot_interface_needed_help">En «Configuración de conexión», toca «Editar punto de acceso guardado», escribe la interfaz de red del punto de acceso del coche en «Interfaz del punto de acceso (opcional)» y reintenta.</string>
+    <string name="settings_car_hotspot_scan_pause_description">Algunas unidades mantienen su propio cliente Wi-Fi activo junto al punto de acceso del coche y buscan redes con regularidad; cada búsqueda corta brevemente la música. Con esta opción, KiaPlay pausa esa búsqueda mientras CarPlay funciona, solo en esas unidades. El coche tampoco se conecta solo a una red conocida, como el punto de acceso de tu teléfono, hasta que CarPlay termine. Desactívala para que el coche se conecte automáticamente. Se aplica en la próxima conexión.</string>
+    <string name="update_installed_version">Versión instalada: %1$s</string>
+    <string name="update_latest_version">Última versión disponible: %1$s</string>
+    <string name="update_release_notes">Notas de la versión:</string>
+    <string name="update_no_release_notes">No hay notas de la versión disponibles.</string>
+    <string name="update_no_internet">KiaPlay no pudo conectarse a GitHub. Comprueba la conexión a Internet e inténtalo de nuevo.</string>
+    <string name="update_available_dialog_message">KiaPlay %1$s ya está disponible. Descárgalo ahora o instálalo más tarde en Ajustes → Acerca de.</string>
+    <string name="settings_update_offer_dialog">Mostrar un diálogo cuando se encuentre una actualización</string>
+    <string name="settings_update_offer_dialog_description">Cuando la búsqueda diaria encuentra una versión nueva, KiaPlay también pregunta una vez en su pantalla de inicio si quieres descargarla. No pregunta mientras CarPlay está en marcha o se está iniciando. No comprueba si el coche está en movimiento.</string>
 </resources>

@@ -1016,4 +1016,16 @@
     <string name="settings_call_media_output_description">Müziğin çaldığı ama CarPlay aramalarının sessiz kaldığı ana üniteler içindir: aramaları müzik gibi, Android\'in arama modu olmadan oynatır ve normal mikrofonla kaydeder. Android\'in aramalar için yankı ve gürültü azaltması çalışmaz; karşı taraf yankı duyarsa arama yankı engellemeyi açın. Arama, medya ses düzeyini izler. CarPlay aramaları için araç telefon sesi açıkken etkisi yoktur. Aramalarda zaten ses varsa kapalı bırakın. Sonraki aramadan itibaren geçerli olur.</string>
     <string name="settings_call_attenuation">Arama sesi düzeyi</string>
     <string name="settings_call_attenuation_description">Aracın arama ses düzeyini değiştirmeden CarPlay aramalarında arayanın sesini azaltır. Arama hangi çıkışı kullanırsa kullansın hemen geçerli olur. Aramalarınız cızırtılı veya anlaşılmaz değilse 0 dB\'de bırakın.</string>
+    <string name="settings_car_hotspot_adb">ADB üzerinden araç erişim noktası</string>
+    <string name="settings_hotspot_interface_needed">Bu araçtaki Android\'de Wi-Fi hizmeti yok ve KiaPlay erişim noktası arayüzünü bulamadı</string>
+    <string name="settings_hotspot_interface_needed_help">Bağlantı kurulumunda, Kaydedilen erişim noktasını düzenle\'ye dokunun, aracın erişim noktasının ağ arayüzünü Erişim noktası arayüzü (isteğe bağlı) alanına girin ve tekrar deneyin.</string>
+    <string name="settings_car_hotspot_scan_pause_description">Bazı ana üniteler araç erişim noktasının yanında kendi Wi-Fi istemcisini açık tutar ve düzenli olarak ağ arar; her arama müziği kısa süreliğine keser. Bu açıkken KiaPlay, CarPlay çalıştığı sürece bu aramayı yalnızca bu tür ünitelerde duraklatır. Araç da CarPlay bitene kadar telefonunuzun erişim noktası gibi bilinen bir ağa kendiliğinden bağlanmaz. Aracın otomatik bağlanması için kapatın. Bir sonraki bağlantıda geçerli olur.</string>
+    <string name="update_installed_version">Yüklü sürüm: %1$s</string>
+    <string name="update_latest_version">Mevcut en son sürüm: %1$s</string>
+    <string name="update_release_notes">Sürüm notları:</string>
+    <string name="update_no_release_notes">Sürüm notu yok.</string>
+    <string name="update_no_internet">KiaPlay GitHub\'a ulaşamadı. İnternet bağlantısını kontrol edip tekrar deneyin.</string>
+    <string name="update_available_dialog_message">KiaPlay %1$s kullanıma sunuldu. Şimdi indirin veya daha sonra Ayarlar → Hakkında bölümünden yükleyin.</string>
+    <string name="settings_update_offer_dialog">Güncelleme bulunduğunda iletişim kutusu göster</string>
+    <string name="settings_update_offer_dialog_description">Günlük kontrol yeni bir sürüm bulduğunda KiaPlay, ana ekranında bunu indirmek isteyip istemediğinizi de bir kez sorar. CarPlay çalışırken veya başlatılırken sormaz. Aracın hareket edip etmediğini kontrol etmez.</string>
 </resources>

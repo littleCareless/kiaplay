@@ -1033,4 +1033,16 @@
     <string name="settings_call_media_output_description">For a head unit where music plays but CarPlay calls are silent: plays calls the way music plays, without Android\'s call mode, and records them with the plain microphone. Android\'s own echo and noise reduction for calls does not run, so turn on call echo cancellation if the other person hears an echo. The call follows the media volume. It has no effect while Car phone audio for CarPlay calls is on. Leave off if calls already have sound. Applies from the next call.</string>
     <string name="settings_call_attenuation">Call voice level</string>
     <string name="settings_call_attenuation_description">Lowers the caller\'s voice in CarPlay calls without changing the car\'s call volume. Applies immediately, whichever output the call uses. Leave it at 0 dB unless your calls sound distorted or harsh. In one listening test, calls sounded clean at about -12 to -16 dB.</string>
+    <string name="settings_car_hotspot_adb">Car hotspot over ADB</string>
+    <string name="settings_hotspot_interface_needed">Android on this car has no Wi-Fi service, and KiaPlay found no hotspot interface</string>
+    <string name="settings_hotspot_interface_needed_help">In Connection setup, tap Edit saved hotspot, enter the network interface of the car hotspot in Hotspot interface (optional), then retry.</string>
+    <string name="settings_car_hotspot_scan_pause_description">Some head units keep their own Wi-Fi client on beside the car hotspot and search for networks regularly; each search briefly cuts the music. With this on, KiaPlay pauses that search while CarPlay runs, only on such units. The car then also does not join a known network, such as your phone\'s hotspot, by itself until CarPlay ends. Turn it off to let the car join automatically. Applies at the next connection.</string>
+    <string name="update_installed_version">Installed version: %1$s</string>
+    <string name="update_latest_version">Latest available version: %1$s</string>
+    <string name="update_release_notes">Release notes:</string>
+    <string name="update_no_release_notes">No release notes available.</string>
+    <string name="update_no_internet">KiaPlay could not reach GitHub. Check the internet connection and try again.</string>
+    <string name="update_available_dialog_message">KiaPlay %1$s is available. Download it now, or install it later from Settings → About.</string>
+    <string name="settings_update_offer_dialog">Show a dialog when an update is found</string>
+    <string name="settings_update_offer_dialog_description">When the daily check finds a new version, KiaPlay also asks once on its home screen whether to download it. It does not ask while CarPlay is running or starting. It does not check whether the car is moving.</string>
 </resources>

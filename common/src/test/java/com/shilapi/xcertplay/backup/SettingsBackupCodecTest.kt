@@ -485,4 +485,28 @@ class SettingsBackupCodecTest {
         assertTrue(prefs("xcertplay_airplay").getBoolean("kia_center_enabled", false))
         assertFalse(prefs("kiaplay_outputs").getBoolean("kia_cluster_guidance", true))
     }
+
+    @Test
+    fun updateChoicesTravelButTheCachedReleaseDoesNot() {
+        prefs("diplay_update_availability").edit().clear().commit()
+        val wrong = """
+            {"format": "diplay-settings", "version": 1, "settings": {
+              "diplay_update_availability": {"offer_dialog": "yes", "background_checks": 1,
+                "apk_url": "https://example.com/x.apk", "prompted_tag": "v99.0.0"}
+            }}
+        """.trimIndent()
+        val rejected = SettingsBackupCodec.import(context, wrong.toByteArray())
+        assertEquals(0, rejected.applied)
+        assertEquals(4, rejected.skipped)
+
+        val right = """
+            {"format": "diplay-settings", "version": 1, "settings": {
+              "diplay_update_availability": {"offer_dialog": true, "background_checks": false}
+            }}
+        """.trimIndent()
+        assertEquals(2, SettingsBackupCodec.import(context, right.toByteArray()).applied)
+        assertTrue(prefs("diplay_update_availability").getBoolean("offer_dialog", false))
+        assertFalse(prefs("diplay_update_availability").getBoolean("background_checks", true))
+        assertFalse(prefs("diplay_update_availability").contains("apk_url"))
+    }
 }

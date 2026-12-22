@@ -988,4 +988,16 @@
     <string name="settings_call_media_output_description">適用於音樂有聲音、CarPlay 通話卻沒有聲音的車機：通話以播放音樂的方式播放，不進入 Android 的通話模式，並用一般麥克風錄音。Android 內建的通話回音消除與降噪不會運作，若對方聽到回音，請開啟「通話回音消除」。通話音量跟著媒體音量。開啟「CarPlay 通話使用車機電話音訊」時，這個設定不會生效。通話已經有聲音時請保持關閉。從下一次通話開始生效。</string>
     <string name="settings_call_attenuation">通話對方人聲音量</string>
     <string name="settings_call_attenuation_description">在不改變車輛通話音量的情況下，降低 CarPlay 通話中對方的人聲。無論通話使用哪個輸出，調整都會立即生效。除非通話聲音有雜音或不清楚，否則請保持 0 dB。一次聽音測試中，約 -12 至 -16 dB 時通話清晰。</string>
+    <string name="settings_car_hotspot_adb">透過 ADB 的車用熱點</string>
+    <string name="settings_hotspot_interface_needed">此車機的 Android 沒有 Wi-Fi 服務，KiaPlay 找不到熱點網路介面</string>
+    <string name="settings_hotspot_interface_needed_help">請在「連線設定」點一下「編輯已儲存的熱點」，在「熱點網路介面（選填）」填入車機熱點的網路介面，再重試。</string>
+    <string name="settings_car_hotspot_scan_pause_description">部分車機在車載熱點執行時仍保持自身的 Wi-Fi 用戶端開啟，並定期搜尋網路；每次搜尋都會讓音樂短暫中斷。開啟後，僅在這類車機上，CarPlay 執行期間 KiaPlay 會暫停此搜尋。在此期間，車輛也不會自動連線已知網路（例如手機熱點），直到 CarPlay 結束。關閉此項可讓車輛自動連線。下次連線時生效。</string>
+    <string name="update_installed_version">已安裝版本：%1$s</string>
+    <string name="update_latest_version">最新可用版本：%1$s</string>
+    <string name="update_release_notes">更新說明：</string>
+    <string name="update_no_release_notes">暫無更新說明。</string>
+    <string name="update_no_internet">KiaPlay 無法連線至 GitHub。請檢查網路連線後重試。</string>
+    <string name="update_available_dialog_message">KiaPlay %1$s 已可下載。可以現在下載，也可以稍後在「設定 → 關於」中安裝。</string>
+    <string name="settings_update_offer_dialog">發現更新時顯示對話框</string>
+    <string name="settings_update_offer_dialog_description">每日檢查發現新版本後，KiaPlay 還會在自己的主畫面上詢問一次是否下載。CarPlay 執行或啟動期間不會詢問。KiaPlay 不會檢查車輛是否正在行駛。</string>
 </resources>

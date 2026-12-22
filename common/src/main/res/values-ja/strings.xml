@@ -1030,4 +1030,16 @@
     <string name="settings_call_media_output_description">音楽は鳴るのに CarPlay の通話が無音になる車載機向け：通話を音楽と同じ方法で再生し、Android の通話モードを使わず、通常のマイクで録音します。Android 標準の通話用エコーキャンセルとノイズ抑制は動作しないため、相手にエコーが聞こえる場合は「通話のエコーキャンセル」をオンにしてください。通話の音量はメディア音量に従います。「CarPlay通話を車の電話音声で出力」がオンの間は効果がありません。通話に音が出る場合はオフのままにしてください。次の通話から適用されます。</string>
     <string name="settings_call_attenuation">通話相手の声のレベル</string>
     <string name="settings_call_attenuation_description">CarPlay通話の相手の声を、車の通話音量を変えずに下げます。通話がどの出力を使っていても、すぐに反映されます。通話の音がざらついたり聞き取りにくい場合を除き、0 dBのままにしてください。</string>
+    <string name="settings_car_hotspot_adb">ADB経由の車載ホットスポット</string>
+    <string name="settings_hotspot_interface_needed">この車のAndroidにはWi-Fiサービスがなく、KiaPlayはホットスポットのインターフェースを見つけられませんでした</string>
+    <string name="settings_hotspot_interface_needed_help">「接続設定」で「保存済みのホットスポットを編集」をタップし、「ホットスポットのインターフェース（任意）」に車載ホットスポットのネットワークインターフェースを入力してから再試行してください。</string>
+    <string name="settings_car_hotspot_scan_pause_description">一部のヘッドユニットは車のホットスポットと並行して自身のWi-Fiクライアントをオンのままにし、定期的にネットワークを検索します。検索のたびに音楽が短く途切れます。オンにすると、そのようなユニットでのみ、CarPlayの動作中はKiaPlayがこの検索を一時停止します。その間、車はスマートフォンのテザリングなどの既知のネットワークにも自動で接続しません。自動接続させるにはオフにしてください。次回の接続から有効になります。</string>
+    <string name="update_installed_version">インストール済みバージョン: %1$s</string>
+    <string name="update_latest_version">利用可能な最新バージョン: %1$s</string>
+    <string name="update_release_notes">リリースノート:</string>
+    <string name="update_no_release_notes">リリースノートはありません。</string>
+    <string name="update_no_internet">GitHubに接続できませんでした。インターネット接続を確認してやり直してください。</string>
+    <string name="update_available_dialog_message">KiaPlay %1$s を利用できます。今すぐダウンロードするか、「設定 → アプリ情報」から後でインストールできます。</string>
+    <string name="settings_update_offer_dialog">更新が見つかったらダイアログを表示</string>
+    <string name="settings_update_offer_dialog_description">1日1回の確認で新しいバージョンが見つかると、KiaPlayのホーム画面でダウンロードするかどうかを一度だけ尋ねます。CarPlayの動作中や起動中には尋ねません。車が走行中かどうかは確認しません。</string>
 </resources>

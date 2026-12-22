@@ -1018,4 +1018,16 @@
     <string name="settings_call_media_output_description">Per una head unit in cui la musica si sente ma le chiamate CarPlay no: riproduce le chiamate come la musica, senza la modalità chiamata di Android, e registra con il microfono normale. La cancellazione dell’eco e la riduzione del rumore di Android per le chiamate non sono attive; se l’altra persona sente l’eco, attiva la cancellazione dell’eco nelle chiamate. La chiamata segue il volume multimediale. Non ha effetto mentre Audio telefono dell’auto per le chiamate CarPlay è attivo. Lascialo disattivato se le chiamate hanno già l’audio. Si applica dalla prossima chiamata.</string>
     <string name="settings_call_attenuation">Livello della voce nelle chiamate</string>
     <string name="settings_call_attenuation_description">Abbassa la voce di chi chiama nelle chiamate CarPlay senza cambiare il volume delle chiamate dell’auto. Si applica subito, qualunque sia l’uscita usata dalla chiamata. Lascialo a 0 dB a meno che le tue chiamate suonino disturbate o poco chiare.</string>
+    <string name="settings_car_hotspot_adb">Hotspot dell’auto via ADB</string>
+    <string name="settings_hotspot_interface_needed">L’Android di quest’auto non ha un servizio Wi-Fi e KiaPlay non ha trovato alcuna interfaccia dell’hotspot</string>
+    <string name="settings_hotspot_interface_needed_help">In Configurazione connessione tocca Modifica hotspot salvato, inserisci l’interfaccia di rete dell’hotspot dell’auto in Interfaccia dell’hotspot (facoltativa), poi riprova.</string>
+    <string name="settings_car_hotspot_scan_pause_description">Alcune unità tengono acceso il proprio client Wi-Fi accanto all’hotspot dell’auto e cercano reti regolarmente; ogni ricerca interrompe brevemente la musica. Con questa opzione, KiaPlay sospende quella ricerca mentre CarPlay è attivo, solo su queste unità. L’auto inoltre non si collega da sola a una rete nota, come l’hotspot del telefono, finché CarPlay non termina. Disattivala per lasciare che l’auto si colleghi automaticamente. Ha effetto alla prossima connessione.</string>
+    <string name="update_installed_version">Versione installata: %1$s</string>
+    <string name="update_latest_version">Ultima versione disponibile: %1$s</string>
+    <string name="update_release_notes">Note di rilascio:</string>
+    <string name="update_no_release_notes">Nessuna nota di rilascio disponibile.</string>
+    <string name="update_no_internet">KiaPlay non è riuscito a raggiungere GitHub. Controlla la connessione a Internet e riprova.</string>
+    <string name="update_available_dialog_message">KiaPlay %1$s è disponibile. Scaricalo ora o installalo più tardi in Impostazioni → Info.</string>
+    <string name="settings_update_offer_dialog">Mostra una finestra di dialogo quando viene trovato un aggiornamento</string>
+    <string name="settings_update_offer_dialog_description">Quando il controllo giornaliero trova una nuova versione, KiaPlay chiede anche una volta, nella sua schermata Home, se vuoi scaricarla. Non lo chiede mentre CarPlay è in funzione o si sta avviando. Non controlla se l’auto è in movimento.</string>
 </resources>

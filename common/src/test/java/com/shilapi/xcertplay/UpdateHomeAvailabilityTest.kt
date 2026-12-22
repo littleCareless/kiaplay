@@ -1,6 +1,7 @@
 package com.shilapi.xcertplay
 
 import android.app.Application
+import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -10,12 +11,15 @@ import com.shilapi.xcertplay.update.UpdateRelease
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowAlertDialog
 import org.robolectric.annotation.Config
 import org.robolectric.util.ReflectionHelpers
 
@@ -78,10 +82,40 @@ class UpdateHomeAvailabilityTest {
         controller.pause().stop().destroy()
     }
 
+    @Test fun theOfferDialogIsOffByDefault() {
+        UpdateAvailability.save(application, release())
+        val controller = Robolectric.buildActivity(DiPlayActivity::class.java).setup()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertNull(ShadowAlertDialog.getLatestAlertDialog())
+        controller.pause().stop().destroy()
+    }
+
+    @Test fun theOptedInOfferDialogAsksOnceAndLaterKeepsTheNotice() {
+        UpdateAvailability.saveOfferDialogEnabled(application, true)
+        UpdateAvailability.save(application, release())
+        val controller = Robolectric.buildActivity(DiPlayActivity::class.java).setup()
+        val activity = controller.get()
+        shadowOf(Looper.getMainLooper()).idle()
+        val dialog = ShadowAlertDialog.getLatestAlertDialog()
+        assertTrue(dialog.isShowing)
+        dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(UpdateAvailability.shouldPrompt(application, release()))
+        // The home notice stays after Later.
+        assertTrue(descendants(activity.window.decorView).filterIsInstance<TextView>().any {
+            it.text == activity.getString(R.string.update_available_home)
+        })
+        controller.pause().stop()
+        controller.start().resume()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(ShadowAlertDialog.getLatestAlertDialog().isShowing)
+        controller.pause().stop().destroy()
+    }
+
     private fun release() = UpdateRelease(
         tagName = "v99.0.0",
-        apkName = "DiPlay.apk",
-        apkUrl = "https://example.com/DiPlay.apk",
+        apkName = "KiaPlay.apk",
+        apkUrl = "https://example.com/KiaPlay.apk",
         checksumsUrl = "https://example.com/SHA256SUMS.txt",
     )
 
