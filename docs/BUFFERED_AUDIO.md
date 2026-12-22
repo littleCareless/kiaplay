@@ -1,6 +1,6 @@
 # Buffered music (CarPlay main buffered audio)
 
-Apple calls it "Enhanced buffering" ([WWDC23, Optimize CarPlay for vehicle systems](https://developer.apple.com/videos/play/wwdc2023/10150/)): for apps that support it, the iPhone sends music ahead of time and the car keeps the timing, so short wireless gaps are not heard. DiPlay implements the receiving side. It is off by default: **Settings → Display and performance → Buffered music (experimental)**, which reconnects CarPlay.
+Apple calls it "Enhanced buffering" ([WWDC23, Optimize CarPlay for vehicle systems](https://developer.apple.com/videos/play/wwdc2023/10150/)): for apps that support it, the iPhone sends music ahead of time and the car keeps the timing, so short wireless gaps are not heard. KiaPlay implements the receiving side. It is off by default: **Settings → Advanced → Video and audio → Buffered music (experimental)**. Toggling it reconnects CarPlay immediately if a session is running, so change it while parked. The measurements below were made upstream on a different car (see Tested); they are not K5/HUMAX results, and buffered music on the K5 wireless path is unverified. On USB there is no wireless gap for it to hide.
 
 ## What changes
 
@@ -35,6 +35,7 @@ Apple Music's lossless setting does not reach the car this way. With only PCM 48
 
 ## Tested
 
+Upstream hardware evidence only — not tested on a K5/HUMAX head unit:
 2024 BYD Tang (DiLink 5.0), iPhone on iOS 27, wireless CarPlay (Wi-Fi Direct and the car's hotspot), Apple Music:
 
 - music played from the car, with pause, resume and track changes;
