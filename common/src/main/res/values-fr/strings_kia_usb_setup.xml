@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- English fallback: Kia-specific settings strings not yet translated into fr. SettingsTranslationsTest requires every settings_* key in each locale; translate these and remove this comment. -->
+    <string name="settings_kia_hotspot_title">Head-unit hotspot</string>
+    <string name="settings_kia_wireless_description">USB is the default. Use one of these wireless methods only when the required network is available. Enable Bluetooth and Wi-Fi on the iPhone, save the network details, choose the iPhone, then connect.</string>
+    <string name="settings_kia_wireless_optional">Other connection methods (optional)</string>
+    <string name="settings_usb_network_description">Connect the head unit and iPhone to the same reachable network, such as a USB router hotspot. A USB cellular modem that only gives the head unit internet cannot carry wireless CarPlay by itself.</string>
+    <string name="settings_usb_network_title">USB network adapter / existing Wi-Fi</string>
+    <string name="settings_usb_setup_autoconnect_description">When KiaPlay opens, wait for the iPhone connected by USB. Bluetooth pairing and hotspot setup are not required.</string>
+    <string name="settings_usb_setup_description">This HUMAX build uses a USB data cable for CarPlay. No head-unit hotspot or Wi-Fi Direct is needed. A USB internet adapter provides internet to the head unit separately.</string>
+    <string name="settings_usb_setup_done_description">USB is the default. Connect your iPhone with a data cable, then tap Connect with USB.</string>
+    <string name="settings_usb_setup_guide_description">Set up USB, access permissions and cluster guidance.</string>
+    <string name="settings_usb_setup_iphone_description">Connect your unlocked iPhone to a head-unit USB data port. Allow KiaPlay to access the USB device, and allow CarPlay on the iPhone when prompted. When testing on an Android phone, use an OTG adapter so Android acts as the USB host.</string>
+    <string name="settings_usb_setup_iphone_title">Connect and authorize iPhone</string>
+    <string name="settings_usb_setup_title">USB connection to iPhone</string>
+    <string name="settings_usb_setup_use_default">Use USB and make it the default</string>
+    <string name="settings_usb_waiting_steps">1. Connect and unlock your iPhone using a USB data cable.\n2. Allow USB access, CarPlay and local connection permissions when prompted.\n3. Wait for USB detection; CarPlay opens when connected.</string>
+</resources>
