@@ -112,11 +112,56 @@ class UpdateHomeAvailabilityTest {
         controller.pause().stop().destroy()
     }
 
-    private fun release() = UpdateRelease(
+    /** The Settings search builds every page, About included, to index it. That is not a visit to About. */
+    @Test fun searchingSettingsDoesNotSpendTheOffer() {
+        UpdateAvailability.saveOfferDialogEnabled(application, true)
+        UpdateAvailability.save(application, release())
+        val controller = Robolectric.buildActivity(DiPlayActivity::class.java).setup()
+        val activity = controller.get()
+        // An offer already up from opening is closed unanswered, so the one below is made after the
+        // search; leaving Home first keeps a queued offer from opening in the meantime.
+        ReflectionHelpers.setField(activity, "page", "settings")
+        ShadowAlertDialog.getLatestAlertDialog()?.dismiss()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        ReflectionHelpers.callInstanceMethod<Any>(activity, "buildSettingsSearchIndex")
+        ReflectionHelpers.setField(activity, "page", "home")
+        ReflectionHelpers.callInstanceMethod<Unit>(activity, "maybeShowUpdateDialog")
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertTrue(ShadowAlertDialog.getLatestAlertDialog().isShowing)
+        controller.pause().stop().destroy()
+    }
+
+    @Test fun aSavedReleaseIsOfferedWithoutChangingStateWhileTheRowIsBuilt() {
+        UpdateAvailability.save(application, release(notes = "Fixes wireless CarPlay over the car hotspot."))
+        val controller = Robolectric.buildActivity(DiPlayActivity::class.java).setup()
+        val activity = controller.get()
+
+        // The Settings search builds the About page detached; that must not start the update flow.
+        ReflectionHelpers.setField(activity, "page", "settings")
+        ReflectionHelpers.callInstanceMethod<Any>(activity, "buildSettingsSearchIndex")
+        assertEquals("IDLE", ReflectionHelpers.getField<Any>(activity, "updateStage").toString())
+        assertNull(ReflectionHelpers.getField<UpdateRelease>(activity, "updateRelease"))
+
+        ReflectionHelpers.callInstanceMethod<Unit>(activity, "openSettingsCategory",
+            ReflectionHelpers.ClassParameter(SettingsCategory::class.java, SettingsCategory.ABOUT))
+        fun shows(text: String) = descendants(activity.window.decorView).filterIsInstance<TextView>()
+            .any { it.text == text }
+        assertTrue(shows(activity.getString(R.string.update_latest_version, "v99.0.0")))
+        assertTrue(shows("Fixes wireless CarPlay over the car hotspot."))
+        assertTrue(shows(activity.getString(R.string.update_download)))
+        assertTrue(shows(activity.getString(R.string.update_check)))
+
+        controller.pause().stop().destroy()
+    }
+
+    private fun release(notes: String = "") = UpdateRelease(
         tagName = "v99.0.0",
         apkName = "KiaPlay.apk",
         apkUrl = "https://example.com/KiaPlay.apk",
         checksumsUrl = "https://example.com/SHA256SUMS.txt",
+        releaseNotes = notes,
     )
 
     private fun descendants(view: View): Sequence<View> = sequence {

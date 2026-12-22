@@ -2535,7 +2535,12 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
     private fun backupPageHtml(): ByteArray = assets.open("settings-backup.html").use { it.readBytes() }
 
     private fun updateRow(): View {
-        if (updateRelease == null && availableUpdate != null && updateStage == UpdateStage.IDLE) {
+        // The offer tells the driver to install later from About, so a release the check already
+        // cached is offered directly instead of asking for another check. The Settings search builds
+        // this row detached to index it; that must not look like a visit to About, or the Home offer,
+        // which stands back once About carries the release, is spent without being made.
+        if (searchIndexSink == null && updateRelease == null && availableUpdate != null &&
+            updateStage == UpdateStage.IDLE) {
             updateRelease = availableUpdate
             updateStage = UpdateStage.AVAILABLE
         }
