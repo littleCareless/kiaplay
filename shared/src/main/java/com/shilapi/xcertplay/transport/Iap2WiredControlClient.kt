@@ -195,7 +195,7 @@ class Iap2WiredControlClient(
                 val transport = availability?.identifier
                 "iap2 4300 wiredAvailable=$available usbTransport=${transport ?: "none"}" +
                     " themeAssets=${message.themeAssets?.available ?: "unknown"}"
-            } catch (error: RuntimeException) {
+            } catch (error: Exception) {
                 "iap2 4300 decode failed: ${error.message}"
             }
         }

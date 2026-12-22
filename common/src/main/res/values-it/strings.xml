@@ -695,8 +695,9 @@
     <string name="settings_usb_charging">Ricarica dell’iPhone</string>
     <string name="settings_usb_charging_normal">Normale (2,4 A)</string>
     <string name="settings_usb_charging_reduced">Ridotta (1,5 A)</string>
+    <string name="settings_usb_charging_medium">Media (1 A)</string>
     <string name="settings_usb_charging_low">Bassa (0,5 A)</string>
-    <string name="settings_usb_charging_description">Quanta corrente di ricarica KiaPlay offre all’iPhone via USB. Se CarPlay cablato si interrompe ogni pochi secondi e l’iPhone si riconnette da solo, la porta USB dell’auto potrebbe non fornire abbastanza potenza: prova Ridotta, poi Bassa. L’iPhone si caricherà più lentamente. Si applica alla prossima connessione USB.</string>
+    <string name="settings_usb_charging_description">Quanta corrente di ricarica KiaPlay offre all’iPhone via USB. Se CarPlay cablato si interrompe ogni pochi secondi e l’iPhone si riconnette da solo, la porta USB dell’auto potrebbe non fornire abbastanza potenza: prova Ridotta, poi Media, poi Bassa. L’iPhone si caricherà più lentamente. Si applica alla prossima connessione USB.</string>
     <string name="wheel_joystick_auto_off">Il joystick si spegne da solo</string>
     <string name="wheel_joystick_auto_off_description">Dopo 15 secondi senza pressioni, e quando parte un percorso, i tasti tornano a musica e volume.</string>
     <string name="wheel_joystick_on">Joystick attivo</string>
@@ -977,4 +978,5 @@
     <string name="cluster_projection_shape_description">Mezza schermata mantiene accanto alla mappa la velocità e lo stato che il quadro strumenti mostra normalmente; schermo intero lascia che la mappa occupi tutto il quadro. KiaPlay imposta questa forma ogni volta che appare la mappa di CarPlay, che altrimenti annulla la forma scelta nell’auto. Richiede ADB in rete sull’unità principale.</string>
     <string name="settings_cluster_speedometer_album_color">Usa il colore dell’album per lo sfondo del tachimetro</string>
     <string name="settings_cluster_speedometer_album_color_description">Abbina il colore della cornice dell’album con transizioni fluide. Mantiene l’opacità selezionata.</string>
+    <string name="wired_teardown_pending">La pulizia USB è ancora in corso. Scollega l’iPhone, attendi e tocca «%1$s».</string>
 </resources>
