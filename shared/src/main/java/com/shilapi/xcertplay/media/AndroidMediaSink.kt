@@ -1994,7 +1994,10 @@ private class AudioRenderer(
     private val echoReference: EchoReference? = null,
     voiceFilter: Boolean = false,
 ) : Closeable {
-    private data class AudioPacket(val rtp: ByteArray, val sample: Int, val arrivedNs: Long)
+    private data class AudioPacket(val rtp: ByteArray, val sample: Int, val arrivedNs: Long) {
+        /** Packets Wi-Fi lost right before this one, by sequence number. */
+        var lostBefore = 0
+    }
 
     private val pcmChannels = if (format.channels >= 2) 2 else 1
     private val voiceFilter = if (voiceFilter && format.sampleRate > 0) VoiceFilter(format.sampleRate, pcmChannels) else null
@@ -2008,10 +2011,15 @@ private class AudioRenderer(
     private val mediaLagGuard = if (format.audioType == "media") MediaPacketLagGuard(format.rtpClockRate) else null
     @Volatile private var newestRtpSample = 0
     private var lagRecoveryReports = 0
+    private val lostMusicFill = if (format.audioType == "media") LostMusicFill(format.sampleRate) else null
+    private val sequenceGap = if (lostMusicFill != null) RtpSequenceGap() else null
+    private var underrunsAfterLastWrite = 0
+    private var silence = ByteArray(0)
+    private var lostFramesFilled = 0L
     @Volatile private var running = true
     @Volatile private var started = false
     private var codec: MediaCodec? = null
-    private var track: AudioTrack? = null
+    @Volatile private var track: AudioTrack? = null
     @Volatile private var navigationAttenuationDb = 0
     private var appliedNavigationAttenuationDb: Int? = null
     @Volatile private var callAttenuationDb = 0
@@ -2122,7 +2130,7 @@ private class AudioRenderer(
                 }
             }
         }
-        if (!started || !queue.offer(AudioPacket(rtp, sample, now))) {
+        if (!started || !queue.offer(AudioPacket(rtp, sample, now).apply { lostBefore = sequenceGap?.lostBefore(rtp) ?: 0 })) {
             if (started) {
                 packetsDropped.incrementAndGet()
                 packetsDroppedTotal.incrementAndGet()
@@ -2140,8 +2148,33 @@ private class AudioRenderer(
 
     override fun close() {
         running = false
+        // Drop packets queued for this track. They belong to the song playing
+        // before a skip or pause. Nothing replays them: the worker stops
+        // reading once `running` is false, and the next renderer starts from
+        // its own queue — clearing here only frees them early.
+        queue.clear()
+        // Silence the track now, on the calling thread. The worker thread only
+        // flushes it in its finally block, after a blocking write returns —
+        // on head units whose audio writes wait for room that can be long
+        // after the next track has started on a fresh renderer, so the old
+        // song is heard over the new one (#1031). pause() + flush() are
+        // quick calls; they never wait for the worker thread or for the
+        // vendor codec stop that release() may block in.
+        stopTrackNow()
         NavigationPlayback.close(navigationPlaybackToken)
         thread.interrupt()
+    }
+
+    /**
+     * Pause and discard the track's unplayed audio without taking the renderer
+     * monitor or waiting for the worker thread. The worker's finally block
+     * still runs release(), which repeats the pause/flush and releases the
+     * track; both paths are idempotent.
+     */
+    private fun stopTrackNow() {
+        val current = track ?: return
+        runCatching { current.pause() }
+        runCatching { current.flush() }
     }
 
     private fun run() {
@@ -2525,6 +2558,7 @@ private class AudioRenderer(
         }
         val rtp = packet.rtp
         val timestampUs = sampleTimestampUs(packet.sample)
+        if (packet.lostBefore > 0 && format.codec != AudioCodecKind.LPCM) lostMusicFill?.lossBefore(timestampUs, packet.lostBefore)
         when (format.codec) {
             AudioCodecKind.LPCM -> writePcm(byteSwapS16(rtp.copyOfRange(12, rtp.size)))
             AudioCodecKind.AAC_LC -> {
@@ -2670,12 +2704,32 @@ private class AudioRenderer(
                     } finally {
                         codec.releaseOutputBuffer(index, false)
                     }
-                    if (copied) writePcm(pcm, 0, size)
+                    if (copied) {
+                        val fill = lostMusicFill?.silenceBefore(info.presentationTimeUs, size / frameBytes, fillLimitFrames()) ?: 0
+                        if (fill > 0) writeSilence(fill)
+                        writePcm(pcm, 0, size)
+                        if (lostMusicFill != null) underrunsAfterLastWrite = track?.underrunCount ?: 0
+                    }
                     if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) return
                 }
                 else -> return
             }
         }
+    }
+
+    /** The start level while the track still plays what it held before this buffer's hole, else 0. */
+    private fun fillLimitFrames(): Int {
+        val track = track ?: return 0
+        if (!playbackStarted || track.underrunCount != underrunsAfterLastWrite) return 0
+        return startThresholdBytes / frameBytes
+    }
+
+    private fun writeSilence(frames: Int) {
+        val bytes = frames * frameBytes
+        if (silence.size < bytes) silence = ByteArray(bytes) else silence.fill(0, 0, bytes)
+        if (lostFramesFilled == 0L) Log.i(TAG, "audio first lost music filled frames=$frames")
+        lostFramesFilled += frames
+        writePcm(silence, 0, bytes)
     }
 
     private fun writePcm(data: ByteArray, offset: Int = 0, length: Int = data.size) {
@@ -2851,6 +2905,7 @@ private class AudioRenderer(
         bufferProgress = AudioBufferProgress(frameBytes)
         lastPlaybackHeadFrames = null
         statsLastUnderruns = 0
+        underrunsAfterLastWrite = 0
         fadeApplied = false
         trackStall?.clear()
         // Build the new track first: if the head unit refuses it, the old one is filled and started again.
@@ -3024,7 +3079,8 @@ private class AudioRenderer(
                 "inputQueuedTotal=$inputQueued inputDroppedTotal=$inputDropped " +
                 "shortOpusPacketsTotal=$shortOpusPackets oversizeAacPacketsTotal=$oversizeAacPackets " +
                 "decoderUnavailablePacketsTotal=$decoderUnavailablePackets " +
-                "outputBuffersTotal=$outputBuffers ended=$force"
+                "outputBuffersTotal=$outputBuffers " +
+                (if (lostMusicFill != null) "lostFramesFilledTotal=$lostFramesFilled " else "") + "ended=$force"
             Log.i(STATS_TAG, decoderLine)
             runCatching { report(decoderLine) }
         }
