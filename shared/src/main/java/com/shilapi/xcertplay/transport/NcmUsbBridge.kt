@@ -61,6 +61,8 @@ class NcmUsbBridge internal constructor(
     private var resyncCount = 0
     private var resyncReason: String? = null
     private var resyncSkipped = 0
+    @Volatile private var resyncSkippedTotal = 0L
+    @Volatile private var bulkInBytes = 0L
     private val readBuffer = ByteArray(READ_CHUNK_BYTES)
     // Bulk IN uses one persistent async request: bulkTransfer() pins its byte[] in a JNI critical
     // section for the whole wait, which blocks ART's GC thread flip and, with it, every other USB
@@ -214,6 +216,7 @@ class NcmUsbBridge internal constructor(
             runCatching { requestToClose?.close() }
             val answered = directAdvertisements.get()
             if (answered > 0) runCatching { onDiagnostic("NCM directly answered USB neighbor solicitations=$answered") }
+            runCatching { onDiagnostic(resyncTotals(resyncCount, resyncSkippedTotal, bulkInBytes)) }
         }
     }
 
@@ -367,6 +370,7 @@ class NcmUsbBridge internal constructor(
         val skipped = next ?: (bufferedSize - (NTH16_LENGTH - 1)).coerceAtLeast(0)
         discard(skipped)
         resyncSkipped += skipped
+        resyncSkippedTotal += skipped
         return next != null
     }
 
@@ -474,6 +478,7 @@ class NcmUsbBridge internal constructor(
             readQueued = false
             val transferred = directReadBuffer.position()
             if (transferred <= 0) return null
+            bulkInBytes += transferred
             linkStats.read(transferred)
             directReadBuffer.flip()
             directReadBuffer.get(readBuffer, 0, transferred)
@@ -531,6 +536,14 @@ class NcmUsbBridge internal constructor(
         private const val MAX_QUEUED_FRAMES = 256
         private const val MAX_QUEUED_BYTES = 1 shl 20
         private const val NANOS_PER_MILLISECOND = 1_000_000L
+
+        /**
+         * The line [close] writes once per bridge, so one wired connection: every bulk-IN resync,
+         * the bytes they skipped and all bytes read, where the per-resync lines show only the first
+         * [LOGGED_RESYNCS] and every 50th (#1378, #1338). A bridge with no resync still writes it.
+         */
+        fun resyncTotals(resyncs: Int, skippedBytes: Long, inBytes: Long): String =
+            "NCM bulk-in resync totals resyncs=$resyncs skippedBytes=$skippedBytes inBytes=$inBytes"
 
         /**
          * Retries a USB setup call that a vendor kernel can lose to its own cdc_ncm driver, which may
