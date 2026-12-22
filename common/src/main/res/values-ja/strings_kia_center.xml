@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kia_center_title">車両パネル</string>
+    <string name="kia_center_climate">エアコン</string>
+    <string name="kia_center_odometer">総走行距離</string>
+    <string name="kia_center_left_temp">左側の設定温度</string>
+    <string name="kia_center_right_temp">右側の設定温度</string>
+    <string name="kia_center_home">車両ホーム</string>
+    <string name="kia_center_radio">車載ラジオ</string>
+    <string name="kia_center_radio_unavailable">車載ラジオを利用できません。</string>
+    <string name="kia_center_sending">送信中…</string>
+    <string name="kia_center_rpm">エンジン回転数</string>
+    <string name="kia_center_outside">外気温</string>
+    <string name="settings_kia_center">CarPlay Ultra（実験的機能）</string>
+    <string name="settings_kia_center_enable">CarPlay Ultra を有効にする</string>
+    <string name="settings_kia_center_description">車載パネルと iPhone 向け車両サービスを同時に有効にします。CarPlay に再接続すると利用可能な機能が更新されます。オフにすると車両データの読み書きが直ちに停止します。テスト版では参考車種のテーマを使用します。</string>
+    <string name="kia_bench_mode">T3113C テストベンチ。この端末では車両データと操作をシミュレートします。</string>
+</resources>

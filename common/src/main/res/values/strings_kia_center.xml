@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kia_center_title">Vehicle centre</string>
+    <string name="kia_center_climate">Climate</string>
+    <string name="kia_center_odometer">Odometer</string>
+    <string name="kia_center_left_temp">Left temperature</string>
+    <string name="kia_center_right_temp">Right temperature</string>
+    <string name="kia_center_home">Car home</string>
+    <string name="kia_center_radio">Car radio</string>
+    <string name="kia_center_radio_unavailable">Car radio is unavailable.</string>
+    <string name="kia_center_sending">Sending…</string>
+    <string name="kia_center_rpm">Engine speed</string>
+    <string name="kia_center_outside">Outside temperature</string>
+    <string name="settings_kia_center">CarPlay Ultra (experimental)</string>
+    <string name="settings_kia_center_enable">Enable CarPlay Ultra</string>
+    <string name="settings_kia_center_description">Enable the local vehicle panel and iPhone vehicle services together. Reconnect CarPlay to negotiate iPhone features. Turning this off stops vehicle access immediately. Test builds use a reference vehicle theme.</string>
+    <string name="kia_bench_mode">T3113C test bench. This phone simulates vehicle readings and controls.</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_kia_cluster_guidance">起亞儀表導航</string>
+    <string name="settings_kia_cluster_guidance_description">在相容的起亞／現代儀表上顯示 CarPlay 轉向、距離、路名和到達時間。</string>
+</resources>

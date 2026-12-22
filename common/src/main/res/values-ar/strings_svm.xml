@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_video_output_mode">وضع إخراج الفيديو</string>
+    <string name="settings_video_output_auto">تلقائي</string>
+    <string name="settings_video_output_description">اختر تلقائي أو TextureView أو SurfaceView لحل انقطاع الصورة بعد الكاميرا. يسري عند الاتصال التالي؛ يلزم إعادة الاتصال.</string>
+    <string name="settings_video_output_choice">الإخراج</string>
+</resources>

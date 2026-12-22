@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kia_cluster_theme_title">仪表主题</string>
+    <string-array name="kia_cluster_theme_labels">
+        <item>古典主题</item>
+        <item>智能天气主题</item>
+        <item>多维动态空间主题</item>
+    </string-array>
+</resources>

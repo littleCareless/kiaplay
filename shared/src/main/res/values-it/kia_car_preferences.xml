@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kia_vehicle_preferences">Funzioni del veicolo</string>
+    <string name="kia_welcome_sound">Suono di benvenuto</string>
+    <string name="kia_headlamp_delay">Spegnimento ritardato dei fari</string>
+    <string name="kia_wiper_light_display">Indicazioni tergicristalli e luci</string>
+    <string name="kia_tuner_preferences">Radio</string>
+    <string name="kia_radio_band">Banda radio</string>
+</resources>

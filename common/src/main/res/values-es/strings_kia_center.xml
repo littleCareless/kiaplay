@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kia_center_title">Panel del vehículo</string>
+    <string name="kia_center_climate">Climatización</string>
+    <string name="kia_center_odometer">Cuentakilómetros</string>
+    <string name="kia_center_left_temp">Temperatura izquierda</string>
+    <string name="kia_center_right_temp">Temperatura derecha</string>
+    <string name="kia_center_home">Inicio del vehículo</string>
+    <string name="kia_center_radio">Radio del vehículo</string>
+    <string name="kia_center_radio_unavailable">La radio del vehículo no está disponible.</string>
+    <string name="kia_center_sending">Enviando…</string>
+    <string name="kia_center_rpm">Régimen del motor</string>
+    <string name="kia_center_outside">Temperatura exterior</string>
+    <string name="settings_kia_center">CarPlay Ultra (experimental)</string>
+    <string name="settings_kia_center_enable">Activar CarPlay Ultra</string>
+    <string name="settings_kia_center_description">Activa el panel local y los servicios del vehículo para el iPhone. Vuelve a conectar CarPlay para actualizar las funciones disponibles. Al desactivar esta opción, el intercambio de datos se detiene de inmediato. Las versiones de prueba usan el tema de un vehículo de referencia.</string>
+    <string name="kia_bench_mode">Banco de pruebas T3113C. Este teléfono simula los datos y los mandos del vehículo.</string>
+</resources>

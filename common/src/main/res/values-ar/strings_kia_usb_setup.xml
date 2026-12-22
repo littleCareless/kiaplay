@@ -1,0 +1,16 @@
+<resources>
+    <string name="settings_usb_setup_title">توصيل iPhone عبر USB</string>
+    <string name="settings_usb_setup_description">يستخدم إصدار HUMAX هذا كابل بيانات USB لتشغيل CarPlay. لا يحتاج إلى نقطة اتصال السيارة أو Wi-Fi Direct. يتولى محول إنترنت USB خارجي اتصال وحدة السيارة بالإنترنت بشكل مستقل.</string>
+    <string name="settings_usb_setup_iphone_title">وصّل iPhone واسمح بالوصول</string>
+    <string name="settings_usb_setup_iphone_description">وصّل iPhone بعد فتح قفله بمنفذ بيانات USB في السيارة. اسمح لـ KiaPlay بالوصول إلى جهاز USB ووافق على CarPlay في iPhone عند الطلب. للاختبار على هاتف Android، استخدم محول OTG ليعمل Android كمضيف USB.</string>
+    <string name="settings_usb_setup_use_default">استخدام USB وجعله الافتراضي</string>
+    <string name="settings_usb_setup_done_description">USB هو الاتصال الافتراضي. وصّل iPhone بكابل بيانات ثم اضغط الاتصال عبر USB.</string>
+    <string name="settings_usb_setup_guide_description">إعداد USB وأذونات الوصول وإرشادات لوحة العدادات.</string>
+    <string name="settings_usb_setup_autoconnect_description">عند فتح KiaPlay، ينتظر iPhone المتصل عبر USB. لا يلزم إقران Bluetooth أو إعداد نقطة اتصال.</string>
+    <string name="settings_usb_waiting_steps">1. وصّل iPhone بكابل بيانات USB وافتح قفله.\n2. اسمح بالوصول عبر USB وCarPlay والاتصال المحلي عند الطلب.\n3. انتظر اكتشاف USB؛ سيظهر CarPlay عند الاتصال.</string>
+    <string name="settings_kia_wireless_optional">طرق اتصال أخرى (اختيارية)</string>
+    <string name="settings_usb_network_title">محوّل شبكة USB / شبكة Wi-Fi موجودة</string>
+    <string name="settings_kia_hotspot_title">نقطة اتصال السيارة</string>
+    <string name="settings_usb_network_description">صِل وحدة السيارة وiPhone بشبكة واحدة تسمح بالتواصل بينهما، مثل نقطة اتصال موجّه USB. المودم الخلوي USB الذي يوفّر الإنترنت للسيارة فقط لا يكفي وحده لتشغيل CarPlay اللاسلكي.</string>
+    <string name="settings_kia_wireless_description">USB هو الخيار الافتراضي. استخدم الاتصال اللاسلكي عند توفّر الشبكة المناسبة. فعّل Bluetooth وWi-Fi على iPhone، واحفظ بيانات الشبكة، واختر iPhone ثم اتصل.</string>
+</resources>

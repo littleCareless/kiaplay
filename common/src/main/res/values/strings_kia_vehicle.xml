@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_humax_controls">Kia/Humax steering-wheel controls</string>
+    <string name="settings_humax_controls_description">On compatible Kia/Hyundai head units, use the wheel for Siri, music and calls while CarPlay is connected. With car Bluetooth audio, music and call keys stay with the car. Volume and source selection stay with the car.</string>
+    <string name="kia_window">Window</string>
+    <string name="kia_sunroof">Sunroof</string>
+    <string name="kia_shade">Sunshade</string>
+    <string name="kia_ac">Air conditioning</string>
+    <string name="kia_recirc">Recirculation</string>
+    <string name="kia_sync">Climate sync</string>
+    <string name="kia_auto">Automatic climate</string>
+    <string name="kia_temperature">Temperature</string>
+    <string name="kia_fan">Fan speed</string>
+    <string name="kia_air_direction">Air direction</string>
+    <string name="kia_steering_heat">Steering wheel heating</string>
+    <string name="kia_seat_ventilation">Seat ventilation</string>
+    <string name="kia_seat_heat">Seat heating</string>
+    <string name="kia_defog">Defrost</string>
+    <string name="kia_air_cleaning">Air cleaning</string>
+    <string name="kia_front_left">Front left</string>
+    <string name="kia_front_right">Front right</string>
+    <string name="kia_rear_left">Rear left</string>
+    <string name="kia_rear_right">Rear right</string>
+    <string name="kia_left">Left</string>
+    <string name="kia_right">Right</string>
+    <string name="kia_face">Face</string>
+    <string name="kia_face_feet">Face and feet</string>
+    <string name="kia_feet">Feet</string>
+    <string name="kia_feet_defog">Feet and defrost</string>
+    <string name="kia_on">On</string>
+    <string name="kia_off">Off</string>
+    <string name="kia_send">Send</string>
+    <string name="settings_kia_comfort">Vehicle comfort controls (experimental)</string>
+    <string name="kia_comfort_help">Commands apply when sent. Windows and roof require a confirmed stationary vehicle. Unknown or unsupported controls are omitted.</string>
+    <string name="kia_unavailable">This head unit or its vehicle interface is unavailable.</string>
+    <string name="kia_sent">Command sent. Check the vehicle response.</string>
+    <string name="kia_stopped_required">Stationary vehicle could not be confirmed.</string>
+    <string name="kia_failed">Command failed or timed out.</string>
+    <string name="settings_kia_maintenance">Original vehicle maintenance</string>
+</resources>

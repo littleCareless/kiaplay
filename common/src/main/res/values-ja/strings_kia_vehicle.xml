@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_humax_controls">Kia／Hyundai のステアリング操作</string>
+    <string name="settings_humax_controls_description">対応車載機では、CarPlay 接続中にステアリングで Siri、音楽、通話を操作できます。車の Bluetooth 音声を使う場合、音楽と通話のキーは車側で動作します。音量と音源の切り替えは常に車側で行います。</string>
+    <string name="kia_window">窓</string>
+    <string name="kia_sunroof">サンルーフ</string>
+    <string name="kia_shade">サンシェード</string>
+    <string name="kia_ac">エアコン</string>
+    <string name="kia_recirc">内気循環</string>
+    <string name="kia_sync">空調同期</string>
+    <string name="kia_auto">自動空調</string>
+    <string name="kia_temperature">温度</string>
+    <string name="kia_fan">風量</string>
+    <string name="kia_air_direction">送風方向</string>
+    <string name="kia_steering_heat">ステアリングヒーター</string>
+    <string name="kia_seat_ventilation">シート通風</string>
+    <string name="kia_seat_heat">シートヒーター</string>
+    <string name="kia_defog">霜取り</string>
+    <string name="kia_air_cleaning">空気清浄</string>
+    <string name="kia_front_left">左前</string>
+    <string name="kia_front_right">右前</string>
+    <string name="kia_rear_left">左後</string>
+    <string name="kia_rear_right">右後</string>
+    <string name="kia_left">左側</string>
+    <string name="kia_right">右側</string>
+    <string name="kia_face">顔</string>
+    <string name="kia_face_feet">顔と足元</string>
+    <string name="kia_feet">足元</string>
+    <string name="kia_feet_defog">足元と霜取り</string>
+    <string name="kia_on">オン</string>
+    <string name="kia_off">オフ</string>
+    <string name="kia_send">送信</string>
+    <string name="settings_kia_comfort">車両の快適機能（実験的機能）</string>
+    <string name="kia_comfort_help">コマンドは送信時に適用されます。窓とルーフの操作には停車の確認が必要です。不明または非対応の操作は表示しません。</string>
+    <string name="kia_unavailable">車載機または車両インターフェースを利用できません。</string>
+    <string name="kia_sent">コマンドを送信しました。車両の反応を確認してください。</string>
+    <string name="kia_stopped_required">停車を確認できませんでした。</string>
+    <string name="kia_failed">コマンドが失敗したかタイムアウトしました。</string>
+    <string name="settings_kia_maintenance">車両標準のメンテナンス</string>
+</resources>

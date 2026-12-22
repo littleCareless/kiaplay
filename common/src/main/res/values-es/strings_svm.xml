@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_video_output_mode">Modo de salida de vídeo</string>
+    <string name="settings_video_output_auto">Automático</string>
+    <string name="settings_video_output_description">Elige automático, TextureView o SurfaceView para resolver cortes al usar la cámara. Se aplica en la siguiente conexión; requiere reconectar.</string>
+    <string name="settings_video_output_choice">Salida</string>
+</resources>

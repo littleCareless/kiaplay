@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_kia_cluster_guidance">기아 계기판 길 안내</string>
+    <string name="settings_kia_cluster_guidance_description">지원되는 기아/현대 계기판에 CarPlay 방향 화살표, 거리, 도로명 및 도착 시간을 표시합니다.</string>
+</resources>

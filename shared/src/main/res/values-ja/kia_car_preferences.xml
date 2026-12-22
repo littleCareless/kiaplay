@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kia_vehicle_preferences">車両機能</string>
+    <string name="kia_welcome_sound">ウェルカムサウンド</string>
+    <string name="kia_headlamp_delay">ヘッドライト消灯遅延</string>
+    <string name="kia_wiper_light_display">ワイパー・ライト操作表示</string>
+    <string name="kia_tuner_preferences">ラジオ</string>
+    <string name="kia_radio_band">ラジオバンド</string>
+</resources>

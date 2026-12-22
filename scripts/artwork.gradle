@@ -1,0 +1,16 @@
+// Generate raw PNGs required by BitmapFactory and the audio test in the build directory.
+def outputDir = layout.buildDirectory.dir('generated/publicArtwork')
+def generator = rootProject.file('scripts/Artwork.java')
+def artwork = tasks.register('generatePublicArtwork', Exec) {
+    inputs.file(generator)
+    inputs.property('edition', rootProject.name)
+    outputs.dir(outputDir)
+    commandLine new File(System.getProperty('java.home'), 'bin/java'),
+        '-Djava.awt.headless=true', generator, outputDir.get().asFile, project.name,
+        rootProject.name.toLowerCase(java.util.Locale.ROOT)
+}
+android.sourceSets.main.res.srcDir(outputDir.get().dir('res').asFile)
+if (project.name == 'shared') {
+    android.sourceSets.main.assets.srcDir(outputDir.get().dir('assets').asFile)
+}
+tasks.named('preBuild').configure { dependsOn artwork }

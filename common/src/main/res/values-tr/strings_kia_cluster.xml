@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_kia_cluster_guidance">Kia gösterge panelinde navigasyon</string>
+    <string name="settings_kia_cluster_guidance_description">Desteklenen Kia/Hyundai gösterge panellerinde CarPlay dönüşlerini, mesafeyi, sokak adını ve varış saatini gösterir.</string>
+</resources>

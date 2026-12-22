@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kia_vehicle_preferences">وظائف السيارة</string>
+    <string name="kia_welcome_sound">صوت الترحيب</string>
+    <string name="kia_headlamp_delay">تأخير إطفاء المصابيح الأمامية</string>
+    <string name="kia_wiper_light_display">عرض الماسحات والأضواء</string>
+    <string name="kia_tuner_preferences">الراديو</string>
+    <string name="kia_radio_band">نطاق الراديو</string>
+</resources>

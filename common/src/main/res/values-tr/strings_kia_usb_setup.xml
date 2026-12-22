@@ -1,0 +1,16 @@
+<resources>
+    <string name="settings_usb_setup_title">iPhone için USB bağlantısı</string>
+    <string name="settings_usb_setup_description">Bu HUMAX sürümü CarPlay için USB veri kablosu kullanır. Araç erişim noktası veya Wi-Fi Direct gerekmez. Harici USB internet aygıtı, araç ünitesinin internet bağlantısını ayrı olarak sağlar.</string>
+    <string name="settings_usb_setup_iphone_title">iPhone’u bağlayın ve izin verin</string>
+    <string name="settings_usb_setup_iphone_description">Kilidi açık iPhone’u aracın USB veri bağlantı noktasına bağlayın. KiaPlay’in USB aygıtına erişmesine ve iPhone’da istendiğinde CarPlay’e izin verin. Android telefonda test ederken Android’in USB ana cihazı olması için OTG adaptörü kullanın.</string>
+    <string name="settings_usb_setup_use_default">USB kullan ve varsayılan yap</string>
+    <string name="settings_usb_setup_done_description">Varsayılan bağlantı USB’dir. iPhone’u veri kablosuyla bağlayıp USB ile bağlan’a dokunun.</string>
+    <string name="settings_usb_setup_guide_description">USB, erişim izinleri ve gösterge paneli yönlendirmesini ayarlayın.</string>
+    <string name="settings_usb_setup_autoconnect_description">KiaPlay açıldığında USB ile bağlı iPhone’u bekler. Bluetooth eşleştirmesi veya erişim noktası kurulumu gerekmez.</string>
+    <string name="settings_usb_waiting_steps">1. iPhone’u USB veri kablosuyla bağlayıp kilidini açın.\n2. İstendiğinde USB erişimi, CarPlay ve yerel bağlantı izinlerini verin.\n3. USB algılamasını bekleyin; bağlanınca CarPlay açılır.</string>
+    <string name="settings_kia_wireless_optional">Diğer bağlantı yöntemleri (isteğe bağlı)</string>
+    <string name="settings_usb_network_title">USB ağ adaptörü / mevcut Wi-Fi</string>
+    <string name="settings_kia_hotspot_title">Araç erişim noktası</string>
+    <string name="settings_usb_network_description">Araç ünitesini ve iPhone’u birbirine erişebilen aynı ağa bağlayın; örneğin bir USB yönlendiricinin erişim noktasına. Yalnızca araç ünitesine internet sağlayan USB hücresel modem, kablosuz CarPlay için tek başına yeterli değildir.</string>
+    <string name="settings_kia_wireless_description">Varsayılan bağlantı USB’dir. Gerekli ağ mevcutsa bu kablosuz yöntemleri kullanın. iPhone’da Bluetooth ve Wi-Fi’yi açın, ağ bilgilerini kaydedin, iPhone’u seçip bağlanın.</string>
+</resources>

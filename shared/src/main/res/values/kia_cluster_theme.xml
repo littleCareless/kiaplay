@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kia_cluster_theme_title">Instrument cluster theme</string>
+    <string-array name="kia_cluster_theme_labels">
+        <item>NEO CLASSIC</item>
+        <item>CONNECTED SMART</item>
+        <item>GALACTIC MOTION</item>
+    </string-array>
+</resources>

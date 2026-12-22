@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_kia_cluster_guidance">Навигация на приборной панели Kia</string>
+    <string name="settings_kia_cluster_guidance_description">Показывать стрелки CarPlay, расстояние, улицу и время прибытия на совместимых приборных панелях Kia/Hyundai.</string>
+</resources>

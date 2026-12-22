@@ -1,0 +1,16 @@
+<resources>
+    <string name="settings_usb_setup_title">Conexión USB al iPhone</string>
+    <string name="settings_usb_setup_description">Esta versión para HUMAX usa un cable de datos USB para CarPlay. No necesita un punto de acceso del coche ni Wi-Fi Direct. Un adaptador USB de internet conecta la unidad a internet por separado.</string>
+    <string name="settings_usb_setup_iphone_title">Conectar y autorizar el iPhone</string>
+    <string name="settings_usb_setup_iphone_description">Conecta el iPhone desbloqueado a un puerto USB de datos del coche. Permite a KiaPlay acceder al dispositivo USB y acepta CarPlay en el iPhone cuando se solicite. Para probar en un móvil Android, usa un adaptador OTG para que Android actúe como host USB.</string>
+    <string name="settings_usb_setup_use_default">Usar USB como conexión predeterminada</string>
+    <string name="settings_usb_setup_done_description">USB es la conexión predeterminada. Conecta el iPhone con un cable de datos y pulsa Conectar por USB.</string>
+    <string name="settings_usb_setup_guide_description">Configura USB, permisos de acceso e indicaciones en el cuadro.</string>
+    <string name="settings_usb_setup_autoconnect_description">Al abrir KiaPlay, espera al iPhone conectado por USB. No hace falta emparejar por Bluetooth ni configurar un punto de acceso.</string>
+    <string name="settings_usb_waiting_steps">1. Conecta y desbloquea el iPhone con un cable de datos USB.\n2. Acepta los permisos de USB, CarPlay y conexión local cuando se soliciten.\n3. Espera a que se detecte el USB; CarPlay se mostrará al conectar.</string>
+    <string name="settings_kia_wireless_optional">Otros métodos de conexión (opcionales)</string>
+    <string name="settings_usb_network_title">Adaptador de red USB / Wi-Fi existente</string>
+    <string name="settings_kia_hotspot_title">Punto de acceso del coche</string>
+    <string name="settings_usb_network_description">Conecta la unidad e iPhone a una misma red que permita comunicarse, como el punto de acceso de un router USB. Un módem USB que solo da internet a la unidad no basta para CarPlay inalámbrico.</string>
+    <string name="settings_kia_wireless_description">USB es la opción predeterminada. Usa estas opciones inalámbricas si dispones de la red necesaria. Activa Bluetooth y Wi-Fi en el iPhone, guarda los datos de red, elige el iPhone y conecta.</string>
+</resources>

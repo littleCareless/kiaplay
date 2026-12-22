@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kia_center_title">車輛中控</string>
+    <string name="kia_center_climate">空調</string>
+    <string name="kia_center_odometer">總里程</string>
+    <string name="kia_center_left_temp">左區設定溫度</string>
+    <string name="kia_center_right_temp">右區設定溫度</string>
+    <string name="kia_center_home">原車主畫面</string>
+    <string name="kia_center_radio">原廠收音機</string>
+    <string name="kia_center_radio_unavailable">原廠收音機無法使用。</string>
+    <string name="kia_center_sending">正在傳送…</string>
+    <string name="kia_center_rpm">引擎轉速</string>
+    <string name="kia_center_outside">車外溫度</string>
+    <string name="settings_kia_center">CarPlay Ultra（實驗性）</string>
+    <string name="settings_kia_center_enable">啟用 CarPlay Ultra</string>
+    <string name="settings_kia_center_description">同時啟用本機車輛面板與 iPhone 車輛服務。重新連接 CarPlay 後協商可用功能。關閉後立即停止中控讀寫。測試版使用參考車款主題。</string>
+    <string name="kia_bench_mode">T3113C 台架模擬。本機使用模擬車輛資料，操作只會改變測試狀態。</string>
+</resources>

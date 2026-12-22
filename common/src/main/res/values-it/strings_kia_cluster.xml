@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_kia_cluster_guidance">Indicazioni sul quadro Kia</string>
+    <string name="settings_kia_cluster_guidance_description">Mostra frecce, distanza, strada e ora di arrivo di CarPlay sui quadri Kia/Hyundai compatibili.</string>
+</resources>

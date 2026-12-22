@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_video_output_mode">Modalità uscita video</string>
+    <string name="settings_video_output_auto">Automatico</string>
+    <string name="settings_video_output_description">Scegli automatico, TextureView o SurfaceView per risolvere le interruzioni della telecamera. Si applica alla prossima connessione; riconnettere.</string>
+    <string name="settings_video_output_choice">Uscita</string>
+</resources>

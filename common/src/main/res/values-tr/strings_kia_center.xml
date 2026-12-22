@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kia_center_title">Araç paneli</string>
+    <string name="kia_center_climate">Klima</string>
+    <string name="kia_center_odometer">Kilometre sayacı</string>
+    <string name="kia_center_left_temp">Sol sıcaklık</string>
+    <string name="kia_center_right_temp">Sağ sıcaklık</string>
+    <string name="kia_center_home">Araç ana ekranı</string>
+    <string name="kia_center_radio">Araç radyosu</string>
+    <string name="kia_center_radio_unavailable">Araç radyosu kullanılamıyor.</string>
+    <string name="kia_center_sending">Gönderiliyor…</string>
+    <string name="kia_center_rpm">Motor devri</string>
+    <string name="kia_center_outside">Dış sıcaklık</string>
+    <string name="settings_kia_center">CarPlay Ultra (deneysel)</string>
+    <string name="settings_kia_center_enable">CarPlay Ultra’yı etkinleştir</string>
+    <string name="settings_kia_center_description">Araç panelini ve iPhone araç hizmetlerini birlikte açar. Kullanılabilen özellikleri güncellemek için CarPlay bağlantısını yeniden kurun. Kapatıldığında araçla veri alışverişi hemen durur. Test sürümleri örnek araç temasını kullanır.</string>
+    <string name="kia_bench_mode">T3113C test düzeneği. Bu telefon araç verilerini ve kumandalarını simüle eder.</string>
+</resources>

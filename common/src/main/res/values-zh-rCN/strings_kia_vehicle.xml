@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_humax_controls">起亚／现代原厂方控</string>
+    <string name="settings_humax_controls_description">在兼容车机上，CarPlay 连接期间用方控唤起 Siri、切歌及接挂电话。使用车载蓝牙音频时，音乐与电话键交给原车；音量和音源切换始终由原车控制。</string>
+    <string name="kia_window">车窗</string>
+    <string name="kia_sunroof">天窗</string>
+    <string name="kia_shade">遮阳帘</string>
+    <string name="kia_ac">空调 AC</string>
+    <string name="kia_recirc">内循环</string>
+    <string name="kia_sync">空调同步</string>
+    <string name="kia_auto">自动空调</string>
+    <string name="kia_temperature">温度</string>
+    <string name="kia_fan">风量</string>
+    <string name="kia_air_direction">出风模式</string>
+    <string name="kia_steering_heat">方向盘加热</string>
+    <string name="kia_seat_ventilation">座椅通风</string>
+    <string name="kia_seat_heat">座椅加热</string>
+    <string name="kia_defog">除霜</string>
+    <string name="kia_air_cleaning">空气净化</string>
+    <string name="kia_front_left">左前</string>
+    <string name="kia_front_right">右前</string>
+    <string name="kia_rear_left">左后</string>
+    <string name="kia_rear_right">右后</string>
+    <string name="kia_left">左侧</string>
+    <string name="kia_right">右侧</string>
+    <string name="kia_face">吹面</string>
+    <string name="kia_face_feet">吹面与吹脚</string>
+    <string name="kia_feet">吹脚</string>
+    <string name="kia_feet_defog">吹脚与除霜</string>
+    <string name="kia_on">开启</string>
+    <string name="kia_off">关闭</string>
+    <string name="kia_send">发送</string>
+    <string name="settings_kia_comfort">车身与空调控制（实验性）</string>
+    <string name="kia_comfort_help">点击发送后立即下发。车窗和天窗须确认车辆静止；未明确或不支持的控制不开放。</string>
+    <string name="kia_unavailable">当前车机或车辆接口不可用。</string>
+    <string name="kia_sent">指令已发送，请查看车辆实际反馈。</string>
+    <string name="kia_stopped_required">尚未确认车辆静止，未发送。</string>
+    <string name="kia_failed">发送失败或超时。</string>
+    <string name="settings_kia_maintenance">原车保养提醒</string>
+</resources>

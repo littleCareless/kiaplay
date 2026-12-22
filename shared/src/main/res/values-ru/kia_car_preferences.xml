@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kia_vehicle_preferences">Функции автомобиля</string>
+    <string name="kia_welcome_sound">Звук приветствия</string>
+    <string name="kia_headlamp_delay">Задержка выключения фар</string>
+    <string name="kia_wiper_light_display">Индикация стеклоочистителей и освещения</string>
+    <string name="kia_tuner_preferences">Радио</string>
+    <string name="kia_radio_band">Диапазон радио</string>
+</resources>

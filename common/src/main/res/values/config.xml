@@ -1,0 +1,4 @@
+<resources>
+    <bool name="config_usb_first_setup">false</bool>
+    <bool name="config_advanced_audio_channel_mapping">false</bool>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_humax_controls">Comandi al volante Kia/Hyundai</string>
+    <string name="settings_humax_controls_description">Sulle unità compatibili, usa il volante per Siri, musica e chiamate durante la connessione CarPlay. Con audio Bluetooth dell’auto, i tasti musica e chiamate restano all’auto. Volume e sorgente restano sempre gestiti dall’auto.</string>
+    <string name="kia_window">Finestrino</string>
+    <string name="kia_sunroof">Tetto apribile</string>
+    <string name="kia_shade">Tendina parasole</string>
+    <string name="kia_ac">Climatizzatore</string>
+    <string name="kia_recirc">Ricircolo</string>
+    <string name="kia_sync">Sincronizzazione clima</string>
+    <string name="kia_auto">Clima automatico</string>
+    <string name="kia_temperature">Temperatura</string>
+    <string name="kia_fan">Ventola</string>
+    <string name="kia_air_direction">Direzione aria</string>
+    <string name="kia_steering_heat">Riscaldamento volante</string>
+    <string name="kia_seat_ventilation">Ventilazione sedile</string>
+    <string name="kia_seat_heat">Riscaldamento sedile</string>
+    <string name="kia_defog">Sbrinamento</string>
+    <string name="kia_air_cleaning">Purificazione aria</string>
+    <string name="kia_front_left">Anteriore sinistro</string>
+    <string name="kia_front_right">Anteriore destro</string>
+    <string name="kia_rear_left">Posteriore sinistro</string>
+    <string name="kia_rear_right">Posteriore destro</string>
+    <string name="kia_left">Sinistra</string>
+    <string name="kia_right">Destra</string>
+    <string name="kia_face">Viso</string>
+    <string name="kia_face_feet">Viso e piedi</string>
+    <string name="kia_feet">Piedi</string>
+    <string name="kia_feet_defog">Piedi e sbrinamento</string>
+    <string name="kia_on">Attivo</string>
+    <string name="kia_off">Disattivo</string>
+    <string name="kia_send">Invia</string>
+    <string name="settings_kia_comfort">Comandi comfort (sperimentale)</string>
+    <string name="kia_comfort_help">I comandi si applicano quando inviati. Finestrini e tetto richiedono la conferma che il veicolo sia fermo. I comandi non noti o non supportati sono omessi.</string>
+    <string name="kia_unavailable">Unità o interfaccia del veicolo non disponibile.</string>
+    <string name="kia_sent">Comando inviato. Controlla la risposta del veicolo.</string>
+    <string name="kia_stopped_required">Impossibile confermare che il veicolo sia fermo.</string>
+    <string name="kia_failed">Comando non riuscito o scaduto.</string>
+    <string name="settings_kia_maintenance">Manutenzione originale del veicolo</string>
+</resources>

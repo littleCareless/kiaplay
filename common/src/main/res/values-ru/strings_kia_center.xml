@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kia_center_title">Панель автомобиля</string>
+    <string name="kia_center_climate">Климат</string>
+    <string name="kia_center_odometer">Пробег</string>
+    <string name="kia_center_left_temp">Температура слева</string>
+    <string name="kia_center_right_temp">Температура справа</string>
+    <string name="kia_center_home">Главный экран автомобиля</string>
+    <string name="kia_center_radio">Штатное радио</string>
+    <string name="kia_center_radio_unavailable">Штатное радио недоступно.</string>
+    <string name="kia_center_sending">Отправка…</string>
+    <string name="kia_center_rpm">Обороты двигателя</string>
+    <string name="kia_center_outside">Наружная температура</string>
+    <string name="settings_kia_center">CarPlay Ultra (экспериментально)</string>
+    <string name="settings_kia_center_enable">Включить CarPlay Ultra</string>
+    <string name="settings_kia_center_description">Включает панель автомобиля и автомобильные сервисы для iPhone. Подключите CarPlay заново, чтобы обновить доступные функции. При выключении обмен данными с автомобилем сразу прекращается. Тестовые сборки используют тему эталонного автомобиля.</string>
+    <string name="kia_bench_mode">Стенд T3113C. Этот телефон имитирует показания и команды автомобиля.</string>
+</resources>

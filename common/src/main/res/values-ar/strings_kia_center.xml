@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kia_center_title">لوحة السيارة</string>
+    <string name="kia_center_climate">المناخ</string>
+    <string name="kia_center_odometer">عداد المسافة</string>
+    <string name="kia_center_left_temp">درجة حرارة اليسار</string>
+    <string name="kia_center_right_temp">درجة حرارة اليمين</string>
+    <string name="kia_center_home">شاشة السيارة الرئيسية</string>
+    <string name="kia_center_radio">راديو السيارة</string>
+    <string name="kia_center_radio_unavailable">راديو السيارة غير متاح.</string>
+    <string name="kia_center_sending">جارٍ الإرسال…</string>
+    <string name="kia_center_rpm">سرعة دوران المحرك</string>
+    <string name="kia_center_outside">درجة الحرارة الخارجية</string>
+    <string name="settings_kia_center">CarPlay Ultra (تجريبي)</string>
+    <string name="settings_kia_center_enable">تفعيل CarPlay Ultra</string>
+    <string name="settings_kia_center_description">فعّل لوحة السيارة المحلية وخدمات السيارة على iPhone معًا. أعد توصيل CarPlay لتحديث الميزات المتاحة. عند إيقاف هذا الخيار يتوقف تبادل بيانات السيارة فورًا. تستخدم إصدارات الاختبار سمة مركبة مرجعية.</string>
+    <string name="kia_bench_mode">منصة اختبار T3113C. يحاكي هذا الهاتف بيانات السيارة وأوامر التحكم.</string>
+</resources>

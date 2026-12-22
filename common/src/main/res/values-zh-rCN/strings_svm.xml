@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_video_output_mode">视频输出模式</string>
+    <string name="settings_video_output_auto">自动</string>
+    <string name="settings_video_output_description">选择自动、TextureView 或 SurfaceView，排查全景切换后的黑屏。下次连接生效，需要重连。</string>
+    <string name="settings_video_output_choice">输出</string>
+</resources>

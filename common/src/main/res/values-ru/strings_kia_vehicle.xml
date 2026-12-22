@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_humax_controls">Кнопки руля Kia/Hyundai</string>
+    <string name="settings_humax_controls_description">На совместимых устройствах кнопки управляют Siri, музыкой и звонками при подключённом CarPlay. При звуке через Bluetooth автомобиля музыка и звонки управляются автомобилем. Громкость и выбор источника всегда остаются у автомобиля.</string>
+    <string name="kia_window">Окно</string>
+    <string name="kia_sunroof">Люк</string>
+    <string name="kia_shade">Шторка люка</string>
+    <string name="kia_ac">Кондиционер</string>
+    <string name="kia_recirc">Рециркуляция</string>
+    <string name="kia_sync">Синхронизация климата</string>
+    <string name="kia_auto">Автоматический климат</string>
+    <string name="kia_temperature">Температура</string>
+    <string name="kia_fan">Вентилятор</string>
+    <string name="kia_air_direction">Направление воздуха</string>
+    <string name="kia_steering_heat">Обогрев руля</string>
+    <string name="kia_seat_ventilation">Вентиляция сиденья</string>
+    <string name="kia_seat_heat">Обогрев сиденья</string>
+    <string name="kia_defog">Обогрев стекла</string>
+    <string name="kia_air_cleaning">Очистка воздуха</string>
+    <string name="kia_front_left">Переднее левое</string>
+    <string name="kia_front_right">Переднее правое</string>
+    <string name="kia_rear_left">Заднее левое</string>
+    <string name="kia_rear_right">Заднее правое</string>
+    <string name="kia_left">Слева</string>
+    <string name="kia_right">Справа</string>
+    <string name="kia_face">Лицо</string>
+    <string name="kia_face_feet">Лицо и ноги</string>
+    <string name="kia_feet">Ноги</string>
+    <string name="kia_feet_defog">Ноги и стекло</string>
+    <string name="kia_on">Включено</string>
+    <string name="kia_off">Выключено</string>
+    <string name="kia_send">Отправить</string>
+    <string name="settings_kia_comfort">Управление комфортом (экспериментально)</string>
+    <string name="kia_comfort_help">Команды применяются при отправке. Для окон и люка требуется подтверждённая остановка. Неизвестные и неподдерживаемые команды не показаны.</string>
+    <string name="kia_unavailable">Устройство или интерфейс автомобиля недоступен.</string>
+    <string name="kia_sent">Команда отправлена. Проверьте реакцию автомобиля.</string>
+    <string name="kia_stopped_required">Не удалось подтвердить остановку автомобиля.</string>
+    <string name="kia_failed">Ошибка команды или превышено время ожидания.</string>
+    <string name="settings_kia_maintenance">Штатное обслуживание автомобиля</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_video_output_mode">Режим виведення відео</string>
+    <string name="settings_video_output_auto">Автоматично</string>
+    <string name="settings_video_output_description">Виберіть автоматичний режим, TextureView або SurfaceView для усунення чорного екрана після камери. Застосовується при наступному з’єднанні; потрібне повторне підключення.</string>
+    <string name="settings_video_output_choice">Вивід</string>
+</resources>

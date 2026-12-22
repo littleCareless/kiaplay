@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_humax_controls">Kia/Hyundai direksiyon tuşları</string>
+    <string name="settings_humax_controls_description">Uyumlu ünitelerde CarPlay bağlıyken Siri, müzik ve aramalar için direksiyonu kullanın. Araç Bluetooth sesi kullanıldığında müzik ve arama tuşları araçta kalır. Ses düzeyi ve kaynak seçimi her zaman araç tarafından yönetilir.</string>
+    <string name="kia_window">Pencere</string>
+    <string name="kia_sunroof">Açılır tavan</string>
+    <string name="kia_shade">Güneşlik</string>
+    <string name="kia_ac">Klima</string>
+    <string name="kia_recirc">İç sirkülasyon</string>
+    <string name="kia_sync">Klima eşitleme</string>
+    <string name="kia_auto">Otomatik klima</string>
+    <string name="kia_temperature">Sıcaklık</string>
+    <string name="kia_fan">Fan hızı</string>
+    <string name="kia_air_direction">Hava yönü</string>
+    <string name="kia_steering_heat">Direksiyon ısıtma</string>
+    <string name="kia_seat_ventilation">Koltuk havalandırma</string>
+    <string name="kia_seat_heat">Koltuk ısıtma</string>
+    <string name="kia_defog">Buz çözme</string>
+    <string name="kia_air_cleaning">Hava temizleme</string>
+    <string name="kia_front_left">Sol ön</string>
+    <string name="kia_front_right">Sağ ön</string>
+    <string name="kia_rear_left">Sol arka</string>
+    <string name="kia_rear_right">Sağ arka</string>
+    <string name="kia_left">Sol</string>
+    <string name="kia_right">Sağ</string>
+    <string name="kia_face">Yüz</string>
+    <string name="kia_face_feet">Yüz ve ayaklar</string>
+    <string name="kia_feet">Ayaklar</string>
+    <string name="kia_feet_defog">Ayaklar ve buz çözme</string>
+    <string name="kia_on">Açık</string>
+    <string name="kia_off">Kapalı</string>
+    <string name="kia_send">Gönder</string>
+    <string name="settings_kia_comfort">Konfor kontrolleri (deneysel)</string>
+    <string name="kia_comfort_help">Komutlar gönderildiğinde uygulanır. Pencereler ve tavan için aracın durduğu doğrulanmalıdır. Bilinmeyen veya desteklenmeyen kontroller gösterilmez.</string>
+    <string name="kia_unavailable">Ünite veya araç arayüzü kullanılamıyor.</string>
+    <string name="kia_sent">Komut gönderildi. Aracın tepkisini kontrol edin.</string>
+    <string name="kia_stopped_required">Aracın durduğu doğrulanamadı.</string>
+    <string name="kia_failed">Komut başarısız oldu veya zaman aşımına uğradı.</string>
+    <string name="settings_kia_maintenance">Orijinal araç bakımı</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kia_center_title">차량 제어판</string>
+    <string name="kia_center_climate">공조</string>
+    <string name="kia_center_odometer">총 주행 거리</string>
+    <string name="kia_center_left_temp">왼쪽 설정 온도</string>
+    <string name="kia_center_right_temp">오른쪽 설정 온도</string>
+    <string name="kia_center_home">차량 홈</string>
+    <string name="kia_center_radio">차량 라디오</string>
+    <string name="kia_center_radio_unavailable">차량 라디오를 사용할 수 없습니다.</string>
+    <string name="kia_center_sending">전송 중…</string>
+    <string name="kia_center_rpm">엔진 회전수</string>
+    <string name="kia_center_outside">외기 온도</string>
+    <string name="settings_kia_center">CarPlay Ultra (실험 기능)</string>
+    <string name="settings_kia_center_enable">CarPlay Ultra 사용</string>
+    <string name="settings_kia_center_description">차량 제어판과 iPhone 차량 서비스를 함께 켭니다. CarPlay를 다시 연결하면 사용할 수 있는 기능이 갱신됩니다. 끄면 차량 데이터 읽기와 쓰기가 즉시 중단됩니다. 테스트 버전은 참조 차량의 테마를 사용합니다.</string>
+    <string name="kia_bench_mode">T3113C 테스트 벤치입니다. 이 기기는 차량 데이터와 제어를 모의 실행합니다.</string>
+</resources>

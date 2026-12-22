@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kia_vehicle_preferences">Araç işlevleri</string>
+    <string name="kia_welcome_sound">Karşılama sesi</string>
+    <string name="kia_headlamp_delay">Far kapatma gecikmesi</string>
+    <string name="kia_wiper_light_display">Silecek ve aydınlatma göstergesi</string>
+    <string name="kia_tuner_preferences">Radyo</string>
+    <string name="kia_radio_band">Radyo bandı</string>
+</resources>

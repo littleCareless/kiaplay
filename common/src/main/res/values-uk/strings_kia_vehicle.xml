@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_humax_controls">Кнопки керма Kia/Hyundai</string>
+    <string name="settings_humax_controls_description">На сумісних пристроях кнопки керують Siri, музикою й дзвінками під час підключення CarPlay. Зі звуком через Bluetooth автомобіля кнопки музики й дзвінків залишаються автомобілю. Гучність і вибір джерела завжди контролює автомобіль.</string>
+    <string name="kia_window">Вікно</string>
+    <string name="kia_sunroof">Люк</string>
+    <string name="kia_shade">Шторка люка</string>
+    <string name="kia_ac">Кондиціонер</string>
+    <string name="kia_recirc">Рециркуляція</string>
+    <string name="kia_sync">Синхронізація клімату</string>
+    <string name="kia_auto">Автоматичний клімат</string>
+    <string name="kia_temperature">Температура</string>
+    <string name="kia_fan">Вентилятор</string>
+    <string name="kia_air_direction">Напрямок повітря</string>
+    <string name="kia_steering_heat">Обігрів керма</string>
+    <string name="kia_seat_ventilation">Вентиляція сидіння</string>
+    <string name="kia_seat_heat">Обігрів сидіння</string>
+    <string name="kia_defog">Обігрів скла</string>
+    <string name="kia_air_cleaning">Очищення повітря</string>
+    <string name="kia_front_left">Переднє ліве</string>
+    <string name="kia_front_right">Переднє праве</string>
+    <string name="kia_rear_left">Заднє ліве</string>
+    <string name="kia_rear_right">Заднє праве</string>
+    <string name="kia_left">Ліворуч</string>
+    <string name="kia_right">Праворуч</string>
+    <string name="kia_face">Обличчя</string>
+    <string name="kia_face_feet">Обличчя та ноги</string>
+    <string name="kia_feet">Ноги</string>
+    <string name="kia_feet_defog">Ноги та скло</string>
+    <string name="kia_on">Увімкнено</string>
+    <string name="kia_off">Вимкнено</string>
+    <string name="kia_send">Надіслати</string>
+    <string name="settings_kia_comfort">Керування комфортом (експериментально)</string>
+    <string name="kia_comfort_help">Команди застосовуються під час надсилання. Для вікон і люка потрібна підтверджена зупинка. Невідомі та непідтримувані команди не показано.</string>
+    <string name="kia_unavailable">Пристрій або інтерфейс автомобіля недоступний.</string>
+    <string name="kia_sent">Команду надіслано. Перевірте реакцію автомобіля.</string>
+    <string name="kia_stopped_required">Не вдалося підтвердити зупинку автомобіля.</string>
+    <string name="kia_failed">Помилка команди або вичерпано час очікування.</string>
+    <string name="settings_kia_maintenance">Штатне обслуговування автомобіля</string>
+</resources>

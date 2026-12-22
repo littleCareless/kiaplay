@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_humax_controls">أزرار المقود في كيا وهيونداي</string>
+    <string name="settings_humax_controls_description">في الوحدات المتوافقة، استخدم المقود مع Siri والموسيقى والمكالمات أثناء اتصال CarPlay. عند استخدام صوت بلوتوث السيارة، تبقى أزرار الموسيقى والمكالمات للسيارة. تتحكم السيارة دائماً في مستوى الصوت واختيار المصدر.</string>
+    <string name="kia_window">النافذة</string>
+    <string name="kia_sunroof">فتحة السقف</string>
+    <string name="kia_shade">ستارة السقف</string>
+    <string name="kia_ac">تكييف الهواء</string>
+    <string name="kia_recirc">تدوير الهواء</string>
+    <string name="kia_sync">مزامنة التكييف</string>
+    <string name="kia_auto">تكييف تلقائي</string>
+    <string name="kia_temperature">درجة الحرارة</string>
+    <string name="kia_fan">سرعة المروحة</string>
+    <string name="kia_air_direction">اتجاه الهواء</string>
+    <string name="kia_steering_heat">تدفئة المقود</string>
+    <string name="kia_seat_ventilation">تهوية المقعد</string>
+    <string name="kia_seat_heat">تدفئة المقعد</string>
+    <string name="kia_defog">إزالة الصقيع</string>
+    <string name="kia_air_cleaning">تنقية الهواء</string>
+    <string name="kia_front_left">أمامي يسار</string>
+    <string name="kia_front_right">أمامي يمين</string>
+    <string name="kia_rear_left">خلفي يسار</string>
+    <string name="kia_rear_right">خلفي يمين</string>
+    <string name="kia_left">يسار</string>
+    <string name="kia_right">يمين</string>
+    <string name="kia_face">الوجه</string>
+    <string name="kia_face_feet">الوجه والقدمين</string>
+    <string name="kia_feet">القدمين</string>
+    <string name="kia_feet_defog">القدمين وإزالة الصقيع</string>
+    <string name="kia_on">تشغيل</string>
+    <string name="kia_off">إيقاف</string>
+    <string name="kia_send">إرسال</string>
+    <string name="settings_kia_comfort">التحكم في راحة السيارة (تجريبي)</string>
+    <string name="kia_comfort_help">تُطبق الأوامر عند إرسالها. تتطلب النوافذ والسقف تأكيد توقف السيارة. لا تظهر عناصر التحكم غير المعروفة أو غير المدعومة.</string>
+    <string name="kia_unavailable">وحدة السيارة أو واجهتها غير متاحة.</string>
+    <string name="kia_sent">تم إرسال الأمر. تحقق من استجابة السيارة.</string>
+    <string name="kia_stopped_required">تعذر تأكيد توقف السيارة.</string>
+    <string name="kia_failed">فشل الأمر أو انتهت مهلته.</string>
+    <string name="settings_kia_maintenance">صيانة السيارة الأصلية</string>
+</resources>

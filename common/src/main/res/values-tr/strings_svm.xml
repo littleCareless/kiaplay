@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_video_output_mode">Video çıkış modu</string>
+    <string name="settings_video_output_auto">Otomatik</string>
+    <string name="settings_video_output_description">Kamera geçişi sonrası siyah ekranı gidermek için otomatik, TextureView veya SurfaceView seçin. Sonraki bağlantıda uygulanır; yeniden bağlantı gerekir.</string>
+    <string name="settings_video_output_choice">Çıkış</string>
+</resources>

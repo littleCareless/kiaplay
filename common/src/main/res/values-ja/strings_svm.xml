@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_video_output_mode">映像出力モード</string>
+    <string name="settings_video_output_auto">自動</string>
+    <string name="settings_video_output_description">自動、TextureView、SurfaceView を選択して全周囲カメラ切替後の黒画面を調整します。次回接続時に適用され、再接続が必要です。</string>
+    <string name="settings_video_output_choice">出力</string>
+</resources>

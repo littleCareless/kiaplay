@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kia_vehicle_preferences">Vehicle features</string>
+    <string name="kia_welcome_sound">Welcome sound</string>
+    <string name="kia_headlamp_delay">Headlight delay</string>
+    <string name="kia_wiper_light_display">Wiper and light display</string>
+    <string name="kia_tuner_preferences">Radio</string>
+    <string name="kia_radio_band">Radio band</string>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_humax_controls">기아/현대 순정 스티어링 휠 제어</string>
+    <string name="settings_humax_controls_description">호환 헤드 유닛에서 CarPlay 연결 중 스티어링 휠로 Siri, 음악 및 통화를 제어합니다. 차량 블루투스 오디오 사용 시 음악 및 통화 키는 차량에서 처리합니다. 음량과 음원 선택은 항상 차량에서 처리합니다.</string>
+    <string name="kia_window">창문</string>
+    <string name="kia_sunroof">선루프</string>
+    <string name="kia_shade">선셰이드</string>
+    <string name="kia_ac">에어컨</string>
+    <string name="kia_recirc">내기 순환</string>
+    <string name="kia_sync">공조 동기화</string>
+    <string name="kia_auto">자동 공조</string>
+    <string name="kia_temperature">온도</string>
+    <string name="kia_fan">풍량</string>
+    <string name="kia_air_direction">송풍 방향</string>
+    <string name="kia_steering_heat">핸들 열선</string>
+    <string name="kia_seat_ventilation">통풍 시트</string>
+    <string name="kia_seat_heat">열선 시트</string>
+    <string name="kia_defog">성에 제거</string>
+    <string name="kia_air_cleaning">공기 청정</string>
+    <string name="kia_front_left">왼쪽 앞</string>
+    <string name="kia_front_right">오른쪽 앞</string>
+    <string name="kia_rear_left">왼쪽 뒤</string>
+    <string name="kia_rear_right">오른쪽 뒤</string>
+    <string name="kia_left">왼쪽</string>
+    <string name="kia_right">오른쪽</string>
+    <string name="kia_face">얼굴</string>
+    <string name="kia_face_feet">얼굴과 발</string>
+    <string name="kia_feet">발</string>
+    <string name="kia_feet_defog">발과 성에 제거</string>
+    <string name="kia_on">켜기</string>
+    <string name="kia_off">끄기</string>
+    <string name="kia_send">전송</string>
+    <string name="settings_kia_comfort">차량 편의 제어 (실험 기능)</string>
+    <string name="kia_comfort_help">명령은 전송할 때 적용됩니다. 창문과 선루프는 차량 정지가 확인되어야 합니다. 알 수 없거나 지원되지 않는 제어는 표시하지 않습니다.</string>
+    <string name="kia_unavailable">헤드 유닛 또는 차량 인터페이스를 사용할 수 없습니다.</string>
+    <string name="kia_sent">명령을 전송했습니다. 차량의 반응을 확인하세요.</string>
+    <string name="kia_stopped_required">차량 정지를 확인할 수 없습니다.</string>
+    <string name="kia_failed">명령이 실패했거나 시간이 초과되었습니다.</string>
+    <string name="settings_kia_maintenance">차량 순정 정비 알림</string>
+</resources>

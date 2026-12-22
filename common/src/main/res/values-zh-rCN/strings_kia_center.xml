@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kia_center_title">车辆中控</string>
+    <string name="kia_center_climate">空调</string>
+    <string name="kia_center_odometer">总里程</string>
+    <string name="kia_center_left_temp">左区设定温度</string>
+    <string name="kia_center_right_temp">右区设定温度</string>
+    <string name="kia_center_home">原车桌面</string>
+    <string name="kia_center_radio">原厂收音机</string>
+    <string name="kia_center_radio_unavailable">原厂收音机不可用。</string>
+    <string name="kia_center_sending">正在发送…</string>
+    <string name="kia_center_rpm">发动机转速</string>
+    <string name="kia_center_outside">车外温度</string>
+    <string name="settings_kia_center">CarPlay Ultra（实验性）</string>
+    <string name="settings_kia_center_enable">启用 CarPlay Ultra</string>
+    <string name="settings_kia_center_description">同时启用本地车辆面板和 iPhone 车辆服务。重新连接 CarPlay 后协商可用功能。关闭后立即停止中控读写。测试包使用参考车型主题。</string>
+    <string name="kia_bench_mode">T3113C 台架模拟。本机使用模拟车辆数据，操作只改变测试状态。</string>
+</resources>

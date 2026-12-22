@@ -1,0 +1,16 @@
+<resources>
+    <string name="settings_usb_setup_title">Подключение iPhone по USB</string>
+    <string name="settings_usb_setup_description">Эта версия для HUMAX использует кабель USB для CarPlay. Точка доступа магнитолы и Wi-Fi Direct не требуются. Внешний USB-модем отдельно обеспечивает доступ магнитолы в интернет.</string>
+    <string name="settings_usb_setup_iphone_title">Подключите iPhone и разрешите доступ</string>
+    <string name="settings_usb_setup_iphone_description">Подключите разблокированный iPhone к USB-порту магнитолы с передачей данных. Разрешите KiaPlay доступ к USB-устройству и подтвердите CarPlay на iPhone. Для проверки на телефоне Android используйте OTG-переходник, чтобы Android работал USB-хостом.</string>
+    <string name="settings_usb_setup_use_default">Использовать USB по умолчанию</string>
+    <string name="settings_usb_setup_done_description">По умолчанию используется USB. Подключите iPhone кабелем передачи данных и нажмите «Подключить по USB».</string>
+    <string name="settings_usb_setup_guide_description">Настройте USB, разрешения и навигацию на приборной панели.</string>
+    <string name="settings_usb_setup_autoconnect_description">При запуске KiaPlay ожидает iPhone, подключённый по USB. Сопряжение Bluetooth и настройка точки доступа не нужны.</string>
+    <string name="settings_usb_waiting_steps">1. Подключите iPhone кабелем USB и разблокируйте его.\n2. Разрешите доступ USB, CarPlay и локальное подключение при запросе.\n3. Дождитесь обнаружения USB: после подключения откроется CarPlay.</string>
+    <string name="settings_kia_wireless_optional">Другие способы подключения (необязательно)</string>
+    <string name="settings_usb_network_title">Сетевой адаптер USB / существующая Wi-Fi</string>
+    <string name="settings_kia_hotspot_title">Точка доступа автомобиля</string>
+    <string name="settings_usb_network_description">Подключите головное устройство и iPhone к общей сети с доступом друг к другу, например к точке доступа USB-роутера. USB-модема, дающего интернет только головному устройству, недостаточно для беспроводного CarPlay.</string>
+    <string name="settings_kia_wireless_description">По умолчанию используется USB. Эти беспроводные способы доступны при наличии нужной сети. Включите Bluetooth и Wi-Fi на iPhone, сохраните параметры сети, выберите iPhone и подключитесь.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_video_output_mode">Режим вывода видео</string>
+    <string name="settings_video_output_auto">Автоматически</string>
+    <string name="settings_video_output_description">Выберите автоматический режим, TextureView или SurfaceView для устранения чёрного экрана после камеры. Применяется при следующем подключении; требуется переподключение.</string>
+    <string name="settings_video_output_choice">Вывод</string>
+</resources>

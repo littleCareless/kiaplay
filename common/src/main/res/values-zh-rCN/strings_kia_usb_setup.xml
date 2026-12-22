@@ -1,0 +1,16 @@
+<resources>
+    <string name="settings_usb_setup_title">USB 直连 iPhone</string>
+    <string name="settings_usb_setup_description">本 HUMAX 适配版通过 USB 数据线运行 CarPlay，无需车机热点或 Wi-Fi Direct。外接 USB 上网设备单独负责车机联网。</string>
+    <string name="settings_usb_setup_iphone_title">连接 iPhone 并授权</string>
+    <string name="settings_usb_setup_iphone_description">将已解锁的 iPhone 接到车机 USB 数据口，允许 KiaPlay 访问 USB 设备，并在 iPhone 出现 CarPlay 提示时允许。在安卓手机上测试时，使用 OTG 转接头，让安卓手机担任 USB 主机。</string>
+    <string name="settings_usb_setup_use_default">使用 USB 直连并设为默认</string>
+    <string name="settings_usb_setup_done_description">默认使用 USB 直连。用数据线接好 iPhone，然后点“通过 USB 连接”。</string>
+    <string name="settings_usb_setup_guide_description">设置 USB 直连、访问权限和仪表导航输出。</string>
+    <string name="settings_usb_setup_autoconnect_description">打开 KiaPlay 时等待通过 USB 连接的 iPhone，无需蓝牙配对或热点设置。</string>
+    <string name="settings_usb_waiting_steps">1. 用 USB 数据线连接 iPhone，并解锁手机。\n2. 出现提示时允许 USB 访问、CarPlay 和本地连接授权。\n3. 等待 USB 识别，连接成功后自动显示 CarPlay。</string>
+    <string name="settings_kia_wireless_optional">其他连接方式（可选）</string>
+    <string name="settings_usb_network_title">USB 上网卡 / 现有 Wi-Fi</string>
+    <string name="settings_kia_hotspot_title">车机热点</string>
+    <string name="settings_usb_network_description">让车机与 iPhone 接入同一可互通网络，例如 USB 路由上网卡提供的热点。仅为车机提供移动数据、不能与 iPhone 互通的上网卡，无法单独承载无线 CarPlay。</string>
+    <string name="settings_kia_wireless_description">默认使用 USB 数据线。具备相应网络时，也可使用以下无线方式。打开 iPhone 的蓝牙和 Wi-Fi，保存网络信息、选择 iPhone 后再连接。</string>
+</resources>

@@ -1,0 +1,16 @@
+<resources>
+    <string name="settings_usb_setup_title">iPhone と USB 接続</string>
+    <string name="settings_usb_setup_description">この HUMAX 対応版は USB データケーブルで CarPlay を実行します。車載ホットスポットや Wi-Fi Direct は不要です。車載機のインターネット接続は外付け USB 通信機器が別途担当します。</string>
+    <string name="settings_usb_setup_iphone_title">iPhone を接続して許可</string>
+    <string name="settings_usb_setup_iphone_description">ロック解除した iPhone を車載機の USB データポートにつなぎます。KiaPlay の USB アクセスと、iPhone に表示される CarPlay の使用を許可してください。Android スマートフォンでテストする場合は、OTG アダプターを使い、Android を USB ホストにします。</string>
+    <string name="settings_usb_setup_use_default">USB を使い、既定の接続に設定</string>
+    <string name="settings_usb_setup_done_description">既定の接続は USB です。データケーブルで iPhone をつなぎ、「USB で接続」を押してください。</string>
+    <string name="settings_usb_setup_guide_description">USB 接続、アクセス許可、メーターへの経路案内を設定します。</string>
+    <string name="settings_usb_setup_autoconnect_description">KiaPlay を開くと、USB 接続の iPhone を待ち受けます。Bluetooth ペアリングやホットスポット設定は不要です。</string>
+    <string name="settings_usb_waiting_steps">1. USB データケーブルで iPhone を接続し、ロックを解除します。\n2. 表示される USB アクセス、CarPlay、ローカル接続の許可を承認します。\n3. USB の認識を待ちます。接続すると CarPlay が表示されます。</string>
+    <string name="settings_kia_wireless_optional">その他の接続方法（任意）</string>
+    <string name="settings_usb_network_title">USB ネットワーク機器 / 既存の Wi-Fi</string>
+    <string name="settings_kia_hotspot_title">車載機のホットスポット</string>
+    <string name="settings_usb_network_description">車載機と iPhone を相互通信できる同じネットワークに接続します。USB ルーターのホットスポットなどが利用できます。車載機にモバイル通信のみを提供する USB モデムだけでは、ワイヤレス CarPlay は利用できません。</string>
+    <string name="settings_kia_wireless_description">標準は USB 接続です。対応するネットワークがある場合は、以下の無線接続も利用できます。iPhone の Bluetooth と Wi-Fi をオンにし、ネットワーク情報を保存して iPhone を選択し、接続してください。</string>
+</resources>

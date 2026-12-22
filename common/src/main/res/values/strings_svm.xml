@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_video_output_mode">Video output mode</string>
+    <string name="settings_video_output_auto">Automatic</string>
+    <string name="settings_video_output_description">Select automatic, TextureView or SurfaceView to troubleshoot camera interruptions. Takes effect on the next connection; reconnect required.</string>
+    <string name="settings_video_output_choice">Output</string>
+</resources>

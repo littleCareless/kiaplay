@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kia_vehicle_preferences">车辆功能</string>
+    <string name="kia_welcome_sound">迎宾音</string>
+    <string name="kia_headlamp_delay">大灯延时关闭</string>
+    <string name="kia_wiper_light_display">仪表雨刷和灯光提示</string>
+    <string name="kia_tuner_preferences">收音机</string>
+    <string name="kia_radio_band">广播波段</string>
+</resources>

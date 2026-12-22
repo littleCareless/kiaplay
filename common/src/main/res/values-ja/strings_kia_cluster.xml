@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_kia_cluster_guidance">Kia メーターのナビ案内</string>
+    <string name="settings_kia_cluster_guidance_description">対応する Kia／Hyundai のメーターに CarPlay の矢印、距離、道路名、到着時刻を表示します。</string>
+</resources>
