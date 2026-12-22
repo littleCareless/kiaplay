@@ -88,6 +88,7 @@ object AirPlayPersistence {
     private const val KEY_MTK_DECODER_TUNING = "mtk_decoder_tuning"
     private const val KEY_DIRECT_VIDEO_OUTPUT = "direct_video_output"
     private const val KEY_LOW_LATENCY_DECODER = "low_latency_decoder"
+    private const val KEY_VIDEO_LIFECYCLE_GUARD = "video_lifecycle_guard"
     private const val KEY_FPS_COUNTER = "fps_counter"
     private const val KEY_CLUSTER_MAP = "cluster_map_enabled"
 
@@ -238,13 +239,20 @@ object AirPlayPersistence {
             .apply()
     }
 
+    // Legacy key: routing moved to navigation_audio_channel in #64 (v0.2.8); the only live consumer
+    // is loadNavigationAudioChannel(), which inherits this value when the new key is absent and
+    // clamps out-of-range imports to 0. loadNavigationStreamType() feeds unused plumbing and
+    // saveNavigationStreamType() has no production caller, but backup imports write this key
+    // directly, so both ends validate against AUDIO_CHANNELS. The two readers fall back differently
+    // (14 here, 0 on the inheritance path); writes clamp to 0 to match the latter, not 14.
     fun loadNavigationStreamType(context: Context): Int =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getInt(KEY_NAVIGATION_STREAM_TYPE, 14)
+            .takeIf { it in AUDIO_CHANNELS } ?: 14
 
     fun saveNavigationStreamType(context: Context, streamType: Int) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putInt(KEY_NAVIGATION_STREAM_TYPE, streamType)
+            .putInt(KEY_NAVIGATION_STREAM_TYPE, streamType.takeIf { it in AUDIO_CHANNELS } ?: 0)
             .apply()
     }
 
@@ -783,6 +791,14 @@ object AirPlayPersistence {
 
     fun saveFpsCounter(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_FPS_COUNTER, enabled).apply()
+    }
+
+    /** Video decoder lifecycle guard (Advanced → Media): off by default, read when a connection starts. */
+    fun loadVideoLifecycleGuard(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_VIDEO_LIFECYCLE_GUARD, false)
+
+    fun saveVideoLifecycleGuard(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_VIDEO_LIFECYCLE_GUARD, enabled).apply()
     }
 
     fun loadLowLatencyDecoder(context: Context): Boolean =
