@@ -103,6 +103,7 @@ class SettingsBackupCodecTest {
         AirPlayPersistence.saveCallSpeakerphone(context, true)
         AirPlayPersistence.saveLauncherBubble(context, true)
         AirPlayPersistence.saveLauncherBubbleSize(context, 16)
+        AirPlayPersistence.saveLimitControlConnections(context, true)
         val document = SettingsBackupCodec.export(context, "0.2.21")
         prefs("xcertplay_airplay").edit().clear().commit()
 
@@ -114,6 +115,7 @@ class SettingsBackupCodecTest {
         assertTrue(AirPlayPersistence.loadCallSpeakerphone(context))
         assertTrue(AirPlayPersistence.loadLauncherBubble(context))
         assertEquals(16, AirPlayPersistence.loadLauncherBubbleSize(context))
+        assertTrue(AirPlayPersistence.loadLimitControlConnections(context))
     }
 
     @Test

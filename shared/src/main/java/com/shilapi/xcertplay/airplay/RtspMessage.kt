@@ -108,6 +108,9 @@ object RtspMessage {
         return Scan(messages, offset, -1)
     }
 
+    internal fun isCommandPath(path: String): Boolean =
+        path == "/command" || runCatching { java.net.URI(path).rawPath == "/command" }.getOrDefault(false)
+
     /** Builds a response, echoing the request protocol and CSeq. */
     fun buildResponse(request: Request, response: Response): ByteArray {
         val protocol = response.protocol ?: request.protocol

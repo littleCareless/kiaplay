@@ -43,6 +43,7 @@ object SettingsBackupCodec {
         "adapt_pip_resolution", "auto_start_on_boot", "bt_suspend_during_carplay",
         "launcher_bubble", "launcher_bubble_size",
         "bt_suspend_delay_seconds", "location_reporting_enabled", "external_controller", "usb_charging_current",
+        "limit_control_connections",
     )
 
     /** Families of layout settings with many keys and nothing sensitive in them. */

@@ -105,6 +105,13 @@ data class AirPlayConfig(
      * restricted the same way, because the iPhone picks one format for both directions.
      */
     val callAtCallRate: Boolean = false,
+    /**
+     * Bound the control connections the listener keeps and close one that has not passed pair-verify in time
+     * (see [com.shilapi.xcertplay.network.AirPlayConnectionLimits]). Experimental and off by default: it has
+     * not run on a car over USB yet, and over Wi-Fi only together with other changes. Off, the listener takes every connection and keeps it
+     * until the peer or the session closes it, as every earlier version did.
+     */
+    val limitControlConnections: Boolean = false,
     val kiaVehicle: KiaVehicleState? = null,
 )
 

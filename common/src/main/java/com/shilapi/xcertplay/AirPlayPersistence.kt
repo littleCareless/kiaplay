@@ -79,6 +79,7 @@ object AirPlayPersistence {
     private const val KEY_MAIN_BUFFERED_AUDIO = "main_buffered_audio"
     private const val KEY_SPEECH_WITHOUT_8_16_KHZ = "speech_without_8_16_khz"
     private const val KEY_CALL_AT_CALL_RATE = "call_at_call_rate"
+    private const val KEY_LIMIT_CONTROL_CONNECTIONS = "limit_control_connections"
     private const val KEY_CAR_BLUETOOTH_AUDIO = "car_bluetooth_audio"
     private const val KEY_CALL_ECHO_CANCELLATION = "call_echo_cancellation"
     private const val KEY_CALL_VOICE_FILTER = "call_voice_filter"
@@ -722,6 +723,19 @@ object AirPlayPersistence {
 
     fun saveCallAtCallRate(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_CALL_AT_CALL_RATE, enabled).apply()
+    }
+
+    /**
+     * Bound the connections the AirPlay listener keeps and close one that does not pair in time
+     * ([com.shilapi.xcertplay.airplay.AirPlayConfig.limitControlConnections]). Off by default: it has
+     * not run on a car over USB yet, and over Wi-Fi only together with other changes. Experimental, applies at reconnect.
+     */
+    fun loadLimitControlConnections(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_LIMIT_CONTROL_CONNECTIONS, false)
+
+    fun saveLimitControlConnections(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_LIMIT_CONTROL_CONNECTIONS, enabled).apply()
     }
 
     /** Offer no CarPlay audio, so the iPhone keeps audio on its Bluetooth link with the car; applies at reconnect. */

@@ -112,6 +112,7 @@ internal enum class SettingsSection {
     HOTSPOT_AUTOMATION,
     DISPLAY_AND_PERFORMANCE,
     DISPLAY_VIDEO_OUTPUT,
+    EXPERIMENTAL_CONNECTION,
     EXPERIMENTAL_DISPLAY,
     ADVANCED_MEDIA,
 
@@ -152,6 +153,7 @@ internal object SettingsInformationArchitecture {
             SettingsSection.KIA_CENTER,
 
             SettingsSection.LAUNCHER_BUBBLE,
+            SettingsSection.EXPERIMENTAL_CONNECTION,
             SettingsSection.EXPERIMENTAL_DISPLAY,
             SettingsSection.ADVANCED_MEDIA,
             SettingsSection.NAVIGATION_WHEEL,
@@ -1896,6 +1898,16 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                 getString(R.string.settings_force_full_settings_hint), SettingsLayoutPreferences.forceFull(this)) {
                 SettingsLayoutPreferences.saveForceFull(this, it)
                 render()
+            }
+        }
+        // Opt-in connection behavior that is not confirmed on a car yet.
+        filteredSection(content, SettingsSection.EXPERIMENTAL_CONNECTION,
+            getString(R.string.settings_experimental_connection), R.drawable.ic_dp_connection) { card ->
+            toggle(card, getString(R.string.settings_limit_control_connections),
+                getString(R.string.settings_limit_control_connections_description),
+                AirPlayPersistence.loadLimitControlConnections(this)) {
+                AirPlayPersistence.saveLimitControlConnections(this, it)
+                markReconnectNeeded()
             }
         }
         filteredSection(content, SettingsSection.EXPERIMENTAL_DISPLAY,

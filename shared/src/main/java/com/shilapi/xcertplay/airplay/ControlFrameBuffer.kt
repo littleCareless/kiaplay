@@ -41,6 +41,9 @@ internal class ControlFrameBuffer(initialCapacity: Int = 16 * 1024) {
         buffer = buffer.copyOf(maxOf(required, capacity))
     }
 
+    /** Drops any partial message; used when encryption turns on so clear bytes cannot be finished. */
+    fun clear() { size = 0; needed = -1 }
+
     /** Returns the complete messages buffered so far, keeping any partial tail for the next read. */
     fun drain(): List<RtspMessage.Request> {
         if (size == 0) return emptyList()

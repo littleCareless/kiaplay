@@ -4643,6 +4643,9 @@ open class CarPlayHostActivity : ComponentActivity() {
         appendLog(effectiveSummary)
         val carBluetoothAudio = AirPlayPersistence.loadCarBluetoothAudio(this)
         if (carBluetoothAudio) logCarBluetoothAudio()
+        // Settings → Advanced → Connection (experimental). A report must show that the listener ran with the limits.
+        val limitControlConnections = AirPlayPersistence.loadLimitControlConnections(this)
+        if (limitControlConnections) appendLog("AirPlay connection limits: on (limit_control_connections=true)")
         return AirPlayConfig(
             kiaVehicle = kiaVehicle,
             deviceName = "KiaPlay",
@@ -4663,6 +4666,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             speechWithout8And16Khz = AirPlayPersistence.loadSpeechWithout8And16Khz(this),
             callAtCallRate = AirPlayPersistence.loadCallAtCallRate(this),
             disableAudioOutput = carBluetoothAudio,
+            limitControlConnections = limitControlConnections,
         )
     }
 

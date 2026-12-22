@@ -844,6 +844,43 @@ class AdaptiveSettingsUiTest {
         }
     }
 
+    // The limits have not run on a car over USB yet, so they are off until a driver opts in.
+    @Test fun connectionLimitsAreAnAdvancedOptInForTheNextConnection() {
+        assertFalse(AirPlayPersistence.loadLimitControlConnections(context))
+        val screen = openSettings()
+        val session = mock(CarPlayController::class.java)
+        var stops = 0
+        CarPlayBackgroundSession.store(session, mock(AndroidMediaSink::class.java), 800, 480, Any(),
+            CarPlaySessionDisplay(800, 480, Surface.ROTATION_0, false, false, 800, 480)) { stops++ }
+        CarPlayBackgroundSession.active = true
+        try {
+            val title = screen.getString(R.string.settings_limit_control_connections)
+            assertTrue(title, title.endsWith(" (experimental)"))
+            fun switches(category: SettingsCategory): List<Switch> {
+                ReflectionHelpers.setField(screen, "settingsCategory", category)
+                ReflectionHelpers.callInstanceMethod<Unit>(screen, "render")
+                return descendants(screen.window.decorView).filterIsInstance<Switch>()
+                    .filter { it.contentDescription == title }.toList()
+            }
+            for (category in SettingsCategory.entries.filter { it != SettingsCategory.ADVANCED }) {
+                assertEquals(category.name, 0, switches(category).size)
+            }
+            PendingReconnect.clear()
+            val setting = switches(SettingsCategory.ADVANCED).single()
+            assertFalse(setting.isChecked)
+            assertTrue(texts(screen).any { it.text.toString() == screen.getString(R.string.settings_experimental_connection) })
+            setting.performClick()
+
+            assertTrue(AirPlayPersistence.loadLimitControlConnections(context))
+            assertTrue(PendingReconnect.isPending(session))
+            assertSame(session, CarPlayBackgroundSession.snapshot()?.controller)
+            assertEquals(0, stops)
+        } finally {
+            CarPlayBackgroundSession.clear()
+            PendingReconnect.clear()
+        }
+    }
+
     @Test fun usbChargingIsSavedForTheNextWiredConnectionWithoutDroppingTheSession() {
         AirPlayPersistence.saveWirelessEnabled(context, false)
         val screen = openSettings()
@@ -861,11 +898,22 @@ class AdaptiveSettingsUiTest {
             row.performClick()
             val dialog = ShadowAlertDialog.getLatestAlertDialog()
             assertEquals(screen.getString(R.string.save), dialog.getButton(AlertDialog.BUTTON_POSITIVE).text.toString())
-            shadowOf(dialog).clickOnItem(UsbChargingCurrent.entries.indexOf(UsbChargingCurrent.LOW))
+            // The labels are listed by hand, so each one must sit at its entry's index.
+            val labels = UsbChargingCurrent.entries.map {
+                screen.getString(when (it) {
+                    UsbChargingCurrent.NORMAL -> R.string.settings_usb_charging_normal
+                    UsbChargingCurrent.REDUCED -> R.string.settings_usb_charging_reduced
+                    UsbChargingCurrent.MEDIUM -> R.string.settings_usb_charging_medium
+                    UsbChargingCurrent.LOW -> R.string.settings_usb_charging_low
+                })
+            }
+            assertEquals(labels, (0 until dialog.listView.adapter.count).map { dialog.listView.adapter.getItem(it).toString() })
+            shadowOf(dialog).clickOnItem(UsbChargingCurrent.entries.indexOf(UsbChargingCurrent.MEDIUM))
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
             shadowOf(Looper.getMainLooper()).idle()
 
-            assertEquals(UsbChargingCurrent.LOW, AirPlayPersistence.loadUsbChargingCurrent(context))
+            assertEquals(UsbChargingCurrent.MEDIUM, AirPlayPersistence.loadUsbChargingCurrent(context))
+            assertEquals("${screen.getString(R.string.settings_usb_charging)} · ${screen.getString(R.string.settings_usb_charging_medium)}", row.text.toString())
             assertTrue(PendingReconnect.isPending(session))
             assertEquals(0, stops)
             assertSame(session, CarPlayBackgroundSession.snapshot()?.controller)
