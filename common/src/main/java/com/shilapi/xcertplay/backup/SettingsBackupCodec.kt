@@ -35,6 +35,9 @@ object SettingsBackupCodec {
         "call_speakerphone", "call_media_output",
         "video_output_mode", "smooth_video", "direct_video_output", "low_latency_decoder", "mtk_decoder_tuning", "fps_counter",
         "video_lifecycle_guard",
+        // With the values it saved: the three settings it changes travel too, and only the switch undoes them.
+        "weak_device_mode", "weak_device_prev_display_scale_percent", "weak_device_prev_direct_video_output",
+        "weak_device_prev_wireless_music_buffer_millis",
         "center_map_overlay", "center_map_auto_hide",
         "center_map_follows_dashboard", "settings_gesture_fingers", "display_width_physical_mm",
         "display_physical_size_basis", "right_hand_drive", "hide_top_bar", "hide_bottom_bar",
@@ -66,6 +69,7 @@ object SettingsBackupCodec {
         "call_voice_filter", "call_speakerphone", "call_media_output",
         "smooth_video", "direct_video_output", "low_latency_decoder", "mtk_decoder_tuning", "fps_counter",
         "video_lifecycle_guard",
+        "weak_device_mode", "weak_device_prev_direct_video_output",
         "center_map_overlay", "center_map_auto_hide", "center_map_follows_dashboard",
         "right_hand_drive", "hide_top_bar", "hide_bottom_bar", "temporary_system_bars",
         "carplay_same_task", "safe_area_draw_outside",
@@ -84,6 +88,7 @@ object SettingsBackupCodec {
         "media_buffer_ms", "wired_media_buffer_ms", "ambient_delay_seconds",
         "settings_gesture_fingers", "display_width_physical_mm",
         "black_corner_radius_dp", "launcher_bubble_size", "bt_suspend_delay_seconds",
+        "weak_device_prev_display_scale_percent", "weak_device_prev_wireless_music_buffer_millis",
         // Fixed keys of the carplay_night_ prefix family.
         "carplay_night_start_minute", "carplay_night_end_minute",
     )
@@ -99,6 +104,7 @@ object SettingsBackupCodec {
     private val DIPLAY_KEYS = setOf(
         "auto_connect",
         "connect_on_phone_bluetooth",
+        "ask_which_iphone",
         "default_connection_mode",
         "settings_force_full_layout",
         "app_appearance_button",
@@ -107,7 +113,7 @@ object SettingsBackupCodec {
     )
     // The diplay file's getBoolean / getInt / getString keys; settings_gesture_fingers is shared with the main file.
     private val DIPLAY_BOOLEAN_KEYS = setOf(
-        "auto_connect", "connect_on_phone_bluetooth", "settings_force_full_layout",
+        "auto_connect", "connect_on_phone_bluetooth", "ask_which_iphone", "settings_force_full_layout",
     )
     private val DIPLAY_INT_KEYS = setOf("settings_gesture_fingers")
     private val DIPLAY_STRING_KEYS = setOf("default_connection_mode")

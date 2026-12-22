@@ -1003,4 +1003,14 @@
     <string name="wired_teardown_pending">USB cleanup is still running. Unplug the iPhone, wait, then tap %1$s.</string>
     <string name="settings_wifi_direct_unavailable">Not available</string>
     <string name="settings_wifi_direct_unsupported_help">Choose Built-in car hotspot or Existing Wi-Fi / Same LAN in Connection setup, then retry.</string>
+    <string name="settings_permissions">Permissions</string>
+    <string name="settings_permissions_summary">Every permission KiaPlay needs, in one place. Feature switches stay with their features.</string>
+    <string name="settings_permission_overlay_missing">Draw over other apps: not allowed.</string>
+    <string name="settings_permission_overlay_open">Allow drawing over other apps</string>
+    <string name="settings_permission_accessibility_missing">Accessibility service is off. USB prompts cannot be confirmed automatically.</string>
+    <string name="settings_permission_grant_adb_hint">Grants accessibility, usage access and draw-over-apps over local ADB. System settings and app permissions use the buttons above.</string>
+    <string name="settings_permission_grant_adb">Grant ADB permissions</string>
+    <string name="settings_permission_open">Open Permissions</string>
+    <string name="settings_weak_device_mode">Weak head-unit mode (experimental)</string>
+    <string name="settings_weak_device_mode_description">One switch for slow head units: lowers Resolution to 75% if it is higher, uses Direct video output and sets Music buffer (wireless CarPlay) to its most stable value, so music starts and pauses later. While it is on, Picture adjustments do not apply. Turning it off undoes any change made to those settings while it was on. Applies at the next CarPlay connection. Measured upstream on a Ts7 head unit, not a K5; the effect on a K5/HUMAX head unit is unverified.</string>
 </resources>

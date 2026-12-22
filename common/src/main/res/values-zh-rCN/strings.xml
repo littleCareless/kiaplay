@@ -960,4 +960,14 @@
     <string name="wired_teardown_pending">USB 清理仍在进行中。请断开 iPhone，稍候，然后点按“%1$s”。</string>
     <string name="settings_wifi_direct_unavailable">不可用</string>
     <string name="settings_wifi_direct_unsupported_help">请在“连接设置”中选择“车载热点”或“现有 Wi-Fi / 同一局域网”，然后重试。</string>
+    <string name="settings_permissions">权限</string>
+    <string name="settings_permissions_summary">KiaPlay 需要的所有权限集中在一处。功能开关仍留在各自的功能中。</string>
+    <string name="settings_permission_overlay_missing">显示在其他应用上层：未允许。</string>
+    <string name="settings_permission_overlay_open">允许显示在其他应用上层</string>
+    <string name="settings_permission_accessibility_missing">无障碍服务已关闭，无法自动确认 USB 提示。</string>
+    <string name="settings_permission_grant_adb_hint">通过本地 ADB 授予无障碍、使用情况访问和显示在其他应用上层权限。系统设置与应用权限请使用上方按钮。</string>
+    <string name="settings_permission_grant_adb">通过 ADB 授权</string>
+    <string name="settings_permission_open">打开权限</string>
+    <string name="settings_weak_device_mode">低配车机模式（实验性）</string>
+    <string name="settings_weak_device_mode_description" formatted="false">专为低配车机设计的一键开关：将分辨率降至 75%（如果高于 75%），使用直接视频输出，并将音乐缓冲（无线）设为最稳定的值，音乐开始和暂停会稍有延迟。开启期间，画面调整不适用。关闭后会撤销开启期间对这些设置所做的任何更改。下次 CarPlay 连接时生效。上游实测机型为 Ts7、非 K5；K5/HUMAX 车机上的效果待验证。</string>
 </resources>

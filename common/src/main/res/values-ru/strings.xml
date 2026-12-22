@@ -898,4 +898,14 @@
     <string name="wired_teardown_pending">Завершение работы USB ещё выполняется. Отключите iPhone, подождите и нажмите «%1$s».</string>
     <string name="settings_wifi_direct_unavailable">Недоступно</string>
     <string name="settings_wifi_direct_unsupported_help">В разделе «Настройка подключения» выберите «Встроенная точка доступа автомобиля» или «Существующая Wi-Fi / Одна LAN» и повторите попытку.</string>
+    <string name="settings_permissions">Разрешения</string>
+    <string name="settings_permissions_summary">Все разрешения, нужные KiaPlay, в одном месте. Переключатели функций остаются с функциями.</string>
+    <string name="settings_permission_overlay_missing">Поверх других приложений: не разрешено.</string>
+    <string name="settings_permission_overlay_open">Разрешить поверх других приложений</string>
+    <string name="settings_permission_accessibility_missing">Служба специальных возможностей выключена. Подтверждения USB нельзя принять автоматически.</string>
+    <string name="settings_permission_grant_adb_hint">Выдаёт специальные возможности, доступ к использованию и показ поверх других приложений через локальный ADB. Системные настройки и разрешения приложения — кнопками выше.</string>
+    <string name="settings_permission_grant_adb">Выдать разрешения через ADB</string>
+    <string name="settings_permission_open">Открыть разрешения</string>
+    <string name="settings_weak_device_mode">Режим слабого головного устройства (экспериментально)</string>
+    <string name="settings_weak_device_mode_description">Один переключатель для медленных головных устройств: снижает Разрешение до 75 %, если оно выше, включает Прямой вывод видео и ставит Буфер музыки (беспроводной CarPlay) на самое стабильное значение, поэтому музыка начинает играть и ставится на паузу позже. Пока он включён, настройки изображения не применяются. Выключение отменяет любые изменения этих настроек, сделанные пока режим был включён. Применяется при следующем подключении CarPlay.</string>
 </resources>

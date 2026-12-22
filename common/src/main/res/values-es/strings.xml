@@ -898,4 +898,14 @@
     <string name="wired_teardown_pending">La limpieza USB sigue en curso. Desconecta el iPhone, espera y pulsa «%1$s».</string>
     <string name="settings_wifi_direct_unavailable">No disponible</string>
     <string name="settings_wifi_direct_unsupported_help">En «Configuración de conexión», elige «Punto de acceso integrado del coche» o «Wi-Fi existente / Misma LAN» y reintenta.</string>
+    <string name="settings_permissions">Permisos</string>
+    <string name="settings_permissions_summary">Todos los permisos que KiaPlay necesita, en un solo lugar. Los interruptores de funciones se quedan con sus funciones.</string>
+    <string name="settings_permission_overlay_missing">Mostrar sobre otras aplicaciones: no permitido.</string>
+    <string name="settings_permission_overlay_open">Permitir mostrar sobre otras aplicaciones</string>
+    <string name="settings_permission_accessibility_missing">El servicio de accesibilidad está desactivado. Los avisos USB no se pueden confirmar automáticamente.</string>
+    <string name="settings_permission_grant_adb_hint">Concede accesibilidad, acceso al uso y mostrar sobre otras aplicaciones por ADB local. Los ajustes del sistema y los permisos de la aplicación usan los botones de arriba.</string>
+    <string name="settings_permission_grant_adb">Conceder permisos por ADB</string>
+    <string name="settings_permission_open">Abrir Permisos</string>
+    <string name="settings_weak_device_mode">Modo de unidad principal débil (experimental)</string>
+    <string name="settings_weak_device_mode_description">Un interruptor para unidades principales lentas: baja la Resolución al 75 % si es mayor, usa la Salida de vídeo directa y pone el Búfer de música (inalámbrico) en su valor más estable, así la música empieza y se pausa más tarde. Mientras está activado, los ajustes de imagen no se aplican. Al desactivarlo se deshacen los cambios realizados en esos ajustes mientras estaba activado. Se aplica en la próxima conexión de CarPlay.</string>
 </resources>

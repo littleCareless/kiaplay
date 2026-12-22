@@ -1130,8 +1130,11 @@ open class CarPlayHostActivity : ComponentActivity() {
     }
 
     private fun requestWirelessPermissions() {
-        val permissions = requiredWirelessPermissions()
-        if (permissions.all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }) {
+        // Only what is not allowed yet is asked for (#784, see WirelessPermissions.toRequest). The answer is
+        // still judged on every required permission, in the callback of wirelessPermissions.
+        val permissionsToRequest =
+            WirelessPermissions.toRequest(requiredWirelessPermissions(), missingWirelessPermissions())
+        if (permissionsToRequest.isEmpty()) {
             wirelessPermissionsReady = true
             updateHotspotStatusBlock()
             maybeStartCarPlay()
@@ -1140,7 +1143,12 @@ open class CarPlayHostActivity : ComponentActivity() {
         wirelessPermissionsReady = false
         updateHotspotStatusBlock()
         awaitingWirelessPermissions = true
-        wirelessPermissions.launch(permissions.toTypedArray())
+        // With the time on each line, an answer in the same instant shows that Android put up no dialog.
+        appendLog(
+            "Wireless startup permissions asked=" +
+                permissionsToRequest.joinToString(",") { it.substringAfterLast('.') },
+        )
+        wirelessPermissions.launch(permissionsToRequest.toTypedArray())
     }
 
     private fun hasRequiredWirelessPermissions(): Boolean =
@@ -1196,6 +1204,9 @@ open class CarPlayHostActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         isActivityStarted = true
+        // CarPlay came on screen, new or reused (a USB attach brings back the open screen): a question
+        // covered earlier in KiaPlay must not start wireless later.
+        StartupPhonePicker.coveredAutomaticQuestion = false
         logThemeState(ThemeModeDiagnostics.Source.START, resources.configuration)
         mainHandler.removeCallbacks(pollConfiguration)
         mainHandler.post(pollConfiguration)
@@ -6592,6 +6603,7 @@ internal object CarPlayBackgroundSession {
     @Synchronized
     fun store(controller: CarPlayController, sink: AndroidMediaSink, width: Int, height: Int,
         owner: Any, display: CarPlaySessionDisplay, stop: (() -> Unit) -> Unit) {
+        StartupPhonePicker.coveredAutomaticQuestion = false
         if (this.controller !== controller) {
             callPopupReady = false
             hotspotReady = null

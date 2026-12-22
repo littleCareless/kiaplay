@@ -1000,4 +1000,14 @@
     <string name="wired_teardown_pending">USBの終了処理が続いています。iPhoneを外して待ち、「%1$s」をタップしてください。</string>
     <string name="settings_wifi_direct_unavailable">利用不可</string>
     <string name="settings_wifi_direct_unsupported_help">「接続設定」で「車載ホットスポット」または「既存のWi-Fi／同一LAN」を選んでから再試行してください。</string>
+    <string name="settings_permissions">権限</string>
+    <string name="settings_permissions_summary">KiaPlay に必要な権限を 1 か所にまとめました。機能のスイッチは各機能に残ります。</string>
+    <string name="settings_permission_overlay_missing">他のアプリの上に重ねて表示: 許可されていません。</string>
+    <string name="settings_permission_overlay_open">他のアプリの上に重ねて表示を許可</string>
+    <string name="settings_permission_accessibility_missing">ユーザー補助サービスがオフです。USB の確認を自動で行えません。</string>
+    <string name="settings_permission_grant_adb_hint">ローカル ADB 経由でユーザー補助、使用状況へのアクセス、重ねて表示を許可します。システム設定とアプリの権限は上のボタンを使います。</string>
+    <string name="settings_permission_grant_adb">ADB で権限を許可</string>
+    <string name="settings_permission_open">権限を開く</string>
+    <string name="settings_weak_device_mode">低スペック車載端末モード（実験的機能）</string>
+    <string name="settings_weak_device_mode_description" formatted="false">低スペックの車載端末向けのスイッチ1つ：解像度が75%より高い場合は75%に下げ、映像の直接出力を使い、音楽のバッファ（ワイヤレス）を最も安定した値にします（音楽の再生と一時停止が遅くなります）。オンの間は画質調整は適用されません。オフにすると、オンの間にこれらの設定に加えた変更がすべて元に戻ります。次回のCarPlay接続から反映されます。</string>
 </resources>

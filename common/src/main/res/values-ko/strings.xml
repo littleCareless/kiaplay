@@ -994,4 +994,14 @@
     <string name="wired_teardown_pending">USB 정리가 아직 진행 중입니다. iPhone을 분리하고 기다린 후 ‘%1$s’을 누르세요.</string>
     <string name="settings_wifi_direct_unavailable">사용할 수 없음</string>
     <string name="settings_wifi_direct_unsupported_help">연결 설정에서 차량 내장 핫스팟 또는 기존 Wi-Fi / 동일 LAN을 선택한 뒤 다시 시도하세요.</string>
+    <string name="settings_permissions">권한</string>
+    <string name="settings_permissions_summary">KiaPlay에 필요한 모든 권한을 한곳에 모았습니다. 기능 스위치는 각 기능에 그대로 있습니다.</string>
+    <string name="settings_permission_overlay_missing">다른 앱 위에 표시: 허용되지 않음.</string>
+    <string name="settings_permission_overlay_open">다른 앱 위에 표시 허용</string>
+    <string name="settings_permission_accessibility_missing">접근성 서비스가 꺼져 있습니다. USB 확인을 자동으로 처리할 수 없습니다.</string>
+    <string name="settings_permission_grant_adb_hint">로컬 ADB로 접근성, 사용 정보 접근, 다른 앱 위에 표시를 허용합니다. 시스템 설정과 앱 권한은 위 버튼을 사용합니다.</string>
+    <string name="settings_permission_grant_adb">ADB 권한 부여</string>
+    <string name="settings_permission_open">권한 열기</string>
+    <string name="settings_weak_device_mode">저사양 헤드 유닛 모드 (실험 기능)</string>
+    <string name="settings_weak_device_mode_description" formatted="false">느린 헤드 유닛용 스위치 하나: 해상도가 75%보다 높으면 75%로 낮추고, 직접 영상 출력을 사용하며, 음악 버퍼(무선 CarPlay)를 가장 안정적인 값으로 설정합니다(음악 시작과 일시 정지가 늦어집니다). 켜져 있는 동안에는 화면 조정이 적용되지 않습니다. 끄면 켜져 있는 동안 해당 설정에 가한 변경이 모두 되돌려집니다. 다음 CarPlay 연결부터 적용됩니다.</string>
 </resources>

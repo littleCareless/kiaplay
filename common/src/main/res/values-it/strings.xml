@@ -988,4 +988,14 @@
     <string name="wired_teardown_pending">La pulizia USB è ancora in corso. Scollega l’iPhone, attendi e tocca «%1$s».</string>
     <string name="settings_wifi_direct_unavailable">Non disponibile</string>
     <string name="settings_wifi_direct_unsupported_help">In Configurazione connessione scegli Hotspot integrato dell’auto o Wi-Fi esistente / Stessa LAN, poi riprova.</string>
+    <string name="settings_permissions">Permessi</string>
+    <string name="settings_permissions_summary">Tutti i permessi necessari a KiaPlay, in un unico posto. Gli interruttori delle funzioni restano con le loro funzioni.</string>
+    <string name="settings_permission_overlay_missing">Visualizza sopra altre app: non consentito.</string>
+    <string name="settings_permission_overlay_open">Consenti la visualizzazione sopra altre app</string>
+    <string name="settings_permission_accessibility_missing">Il servizio di accessibilità è disattivato. Le richieste USB non possono essere confermate automaticamente.</string>
+    <string name="settings_permission_grant_adb_hint">Concede accessibilità, accesso ai dati di utilizzo e visualizzazione sopra altre app tramite ADB locale. Impostazioni di sistema e permessi dell’app usano i pulsanti qui sopra.</string>
+    <string name="settings_permission_grant_adb">Concedi permessi ADB</string>
+    <string name="settings_permission_open">Apri Permessi</string>
+    <string name="settings_weak_device_mode">Modalità head unit lenta (sperimentale)</string>
+    <string name="settings_weak_device_mode_description">Un interruttore per le head unit lente: abbassa la Risoluzione al 75% se superiore, usa l\'Uscita video diretta e imposta il Buffer musicale (CarPlay wireless) sul valore più stabile, quindi la musica inizia e va in pausa più tardi. Mentre è attivo, le regolazioni dell\'immagine non si applicano. Disattivandolo si annullano le modifiche apportate a queste impostazioni mentre era attivo. Si applica alla prossima connessione CarPlay.</string>
 </resources>

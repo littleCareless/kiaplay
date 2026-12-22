@@ -22,6 +22,8 @@ import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
 import com.shilapi.xcertplay.adb.LocalAdb
+import com.shilapi.xcertplay.hud.AdbAccess
+import com.shilapi.xcertplay.media.MediaAudioBuffer
 import com.shilapi.xcertplay.host.R
 import com.shilapi.xcertplay.orchestration.WirelessHotspotMode
 import com.shilapi.xcertplay.orchestration.CarPlayController
@@ -60,13 +62,13 @@ class AdaptiveSettingsUiTest {
     private var activity: DiPlayActivity? = null
 
     @Test
-    @Config(sdk = [29], qualifiers = "ja-w320dp-h600dp")
+    @Config(sdk = [29], qualifiers = "ja-w320dp-h600dp", shadows = [AdbAccessProbe::class])
     fun japaneseSettingsDoNotEllipsizeVisibleTextOnNarrowScreens() {
         verifySettingsDoNotEllipsizeVisibleText("アプリの言語")
     }
 
     @Test
-    @Config(sdk = [29], qualifiers = "zh-rTW-w320dp-h600dp-xhdpi")
+    @Config(sdk = [29], qualifiers = "zh-rTW-w320dp-h600dp-xhdpi", shadows = [AdbAccessProbe::class])
     fun traditionalChineseSettingsFitNarrowScreensWithLargeFonts() {
         RuntimeEnvironment.setFontScale(1.3f)
         AirPlayPersistence.saveAudioFocusEnabled(context, true)
@@ -74,7 +76,7 @@ class AdaptiveSettingsUiTest {
     }
 
     @Test
-    @Config(sdk = [29], qualifiers = "zh-rTW-w1000dp-h700dp-xhdpi")
+    @Config(sdk = [29], qualifiers = "zh-rTW-w1000dp-h700dp-xhdpi", shadows = [AdbAccessProbe::class])
     fun traditionalChineseSettingsFitExpandedScreensWithLargeFonts() {
         RuntimeEnvironment.setFontScale(1.3f)
         AirPlayPersistence.saveAudioFocusEnabled(context, true)
@@ -107,6 +109,7 @@ class AdaptiveSettingsUiTest {
     }
 
     @After fun tearDown() {
+        AdbAccessProbe.finish()
         activity?.finish()
         RuntimeEnvironment.setFontScale(1f)
         AppAppearanceRuntime.resetForTest()
@@ -727,7 +730,9 @@ class AdaptiveSettingsUiTest {
         assertTrue(texts(screen).any { it.text == screen.getString(R.string.picture_adjustments) })
     }
 
-    @Test fun settingsLiveWhereDriversLookForThem() {
+    @Test
+    @Config(shadows = [AdbAccessProbe::class])
+    fun settingsLiveWhereDriversLookForThem() {
         val screen = openSettings()
         fun visibleIn(category: Int): List<CharSequence> {
             descendants(screen.window.decorView).first { candidate ->
@@ -742,6 +747,23 @@ class AdaptiveSettingsUiTest {
         val vehicle = visibleIn(R.string.settings_vehicle)
         val advanced = visibleIn(R.string.settings_advanced)
         val connection = visibleIn(R.string.connection)
+        AdbAccessProbe.entered = CountDownLatch(1)
+        val permissions = visibleIn(R.string.settings_permissions)
+        // The page asks local ADB for its state on a worker; wait for it here, not in the next test.
+        assertTrue(AdbAccessProbe.entered.await(10, TimeUnit.SECONDS))
+        AdbAccessProbe.joinPermissionsChecks()
+
+        // A grant is fixed on Permissions. Connection keeps the feature switch and a link to that page.
+        listOf(R.string.app_permissions, R.string.settings_permission_grant_adb).forEach {
+            assertTrue(text(it), text(it) in permissions)
+            assertFalse(text(it), text(it) in connection)
+        }
+        assertFalse(text(R.string.btn_auto_apply_permissions) in connection)
+        assertTrue(text(R.string.settings_permission_open) in connection)
+        assertTrue(text(R.string.usb_auto_confirm_title) in connection)
+        assertFalse(text(R.string.usb_auto_confirm_title) in permissions)
+        assertTrue(text(R.string.settings_ask_which_iphone) in connection)
+        assertFalse(text(R.string.settings_ask_which_iphone) in advanced)
 
         assertTrue(display.any { it.startsWith(text(R.string.carplay_dock)) })
         assertFalse(vehicle.any { it.startsWith(text(R.string.carplay_dock)) })
@@ -752,7 +774,7 @@ class AdaptiveSettingsUiTest {
         assertFalse(advanced.any { it.startsWith(text(R.string.settings_navigation_attenuation)) })
         assertTrue(audio.any { it.startsWith(text(R.string.settings_music_buffer_wireless)) })
         assertTrue(audio.any { it.startsWith(text(R.string.settings_music_buffer_wired)) })
-        listOf(R.string.main_buffered_audio, R.string.settings_car_bluetooth_audio, R.string.settings_car_bluetooth_music_focus, R.string.settings_car_music_link_drop, R.string.efficient_video, R.string.smooth_video, R.string.settings_direct_video_output, R.string.settings_low_latency_decoder, R.string.call_echo_cancellation, R.string.call_voice_filter, R.string.settings_disable_media_key_audio_focus, R.string.contrib_audio_home_toggle_audio_focus).forEach {
+        listOf(R.string.main_buffered_audio, R.string.settings_car_bluetooth_audio, R.string.settings_car_bluetooth_music_focus, R.string.settings_car_music_link_drop, R.string.efficient_video, R.string.smooth_video, R.string.settings_direct_video_output, R.string.settings_weak_device_mode, R.string.settings_low_latency_decoder, R.string.call_echo_cancellation, R.string.call_voice_filter, R.string.settings_disable_media_key_audio_focus, R.string.contrib_audio_home_toggle_audio_focus).forEach {
             assertTrue(text(it), text(it) in advanced)
             assertFalse(text(it), text(it) in audio)
         }
@@ -779,7 +801,7 @@ class AdaptiveSettingsUiTest {
         assertFalse(audio.any { it.startsWith(text(R.string.settings_app_appearance)) })
         assertFalse(vehicle.any { it.startsWith(text(R.string.settings_app_appearance)) })
         assertFalse(advanced.any { it.startsWith(text(R.string.settings_app_appearance)) })
-        listOf(R.string.main_buffered_audio, R.string.efficient_video, R.string.smooth_video, R.string.settings_direct_video_output, R.string.settings_low_latency_decoder, R.string.call_echo_cancellation, R.string.call_voice_filter, R.string.settings_disable_media_key_audio_focus, R.string.right_hand_drive, R.string.car_button_in_carplay,
+        listOf(R.string.main_buffered_audio, R.string.efficient_video, R.string.smooth_video, R.string.settings_direct_video_output, R.string.settings_weak_device_mode, R.string.settings_low_latency_decoder, R.string.call_echo_cancellation, R.string.call_voice_filter, R.string.settings_disable_media_key_audio_focus, R.string.right_hand_drive, R.string.car_button_in_carplay,
             R.string.side_panel, R.string.split_screen_areas, R.string.carplay_rotation).forEach {
             assertFalse(text(it), text(it) in display)
         }
@@ -810,6 +832,67 @@ class AdaptiveSettingsUiTest {
             assertEquals(0, disconnects)
             assertSame(session, CarPlayBackgroundSession.snapshot()?.controller)
         } finally {
+            CarPlayBackgroundSession.clear()
+            PendingReconnect.clear()
+        }
+    }
+
+    @Test
+    fun weakHeadUnitModeSwitchAppliesAndRestoresItsThreeSettings() {
+        val resolution = AirPlayPersistence.loadDisplayScalePercent(context)
+        val directVideoOutput = AirPlayPersistence.loadDirectVideoOutput(context)
+        val musicBuffer = AirPlayPersistence.loadMediaBufferMillis(context, wireless = true)
+        AirPlayPersistence.saveDisplayScalePercent(context, 110)
+        AirPlayPersistence.saveDirectVideoOutput(context, false)
+        AirPlayPersistence.saveMediaBufferMillis(context, wireless = true, 500)
+        val screen = openSettings()
+        val session = mock(CarPlayController::class.java)
+        var stops = 0
+        CarPlayBackgroundSession.store(session, mock(AndroidMediaSink::class.java), 800, 480, Any(),
+            CarPlaySessionDisplay(800, 480, Surface.ROTATION_0, false, false, 800, 480)) { stops++ }
+        CarPlayBackgroundSession.active = true
+        try {
+            ReflectionHelpers.setField(screen, "settingsCategory", SettingsCategory.ADVANCED)
+            ReflectionHelpers.callInstanceMethod<Unit>(screen, "render")
+            fun switch(title: Int) = descendants(screen.window.decorView).filterIsInstance<Switch>()
+                .single { it.contentDescription == screen.getString(title) }
+            fun assertWaitsForReconnectConsent() {
+                assertTrue(PendingReconnect.isPending(session))
+                assertEquals(View.VISIBLE, ReflectionHelpers.getField<View>(screen, "reconnectBar").visibility)
+                assertSame(session, CarPlayBackgroundSession.snapshot()?.controller)
+                assertEquals(0, stops)
+            }
+            PendingReconnect.clear()
+            assertFalse(switch(R.string.settings_weak_device_mode).isChecked)
+            assertFalse(switch(R.string.settings_direct_video_output).isChecked)
+
+            switch(R.string.settings_weak_device_mode).performClick()
+
+            assertTrue(AirPlayPersistence.loadWeakDeviceMode(context))
+            assertEquals(75, AirPlayPersistence.loadDisplayScalePercent(context))
+            assertTrue(AirPlayPersistence.loadDirectVideoOutput(context))
+            assertEquals(MediaAudioBuffer.MOST_STABLE_MILLIS, AirPlayPersistence.loadMediaBufferMillis(context, wireless = true))
+            // The card is drawn again, so the Direct video output row above shows what the mode saved.
+            assertTrue(switch(R.string.settings_weak_device_mode).isChecked)
+            assertTrue(switch(R.string.settings_direct_video_output).isChecked)
+            assertWaitsForReconnectConsent()
+
+            PendingReconnect.clear()
+            switch(R.string.settings_weak_device_mode).performClick()
+
+            assertFalse(AirPlayPersistence.loadWeakDeviceMode(context))
+            assertEquals(110, AirPlayPersistence.loadDisplayScalePercent(context))
+            assertFalse(AirPlayPersistence.loadDirectVideoOutput(context))
+            assertEquals(500, AirPlayPersistence.loadMediaBufferMillis(context, wireless = true))
+            assertFalse(switch(R.string.settings_weak_device_mode).isChecked)
+            assertFalse(switch(R.string.settings_direct_video_output).isChecked)
+            assertWaitsForReconnectConsent()
+        } finally {
+            AirPlayPersistence.saveWeakDeviceMode(context, false)
+            AirPlayPersistence.clearWeakDevicePrevious(context)
+            AirPlayPersistence.saveDisplayScalePercent(context, resolution)
+            AirPlayPersistence.saveDirectVideoOutput(context, directVideoOutput)
+            AirPlayPersistence.saveMediaBufferMillis(context, wireless = true, musicBuffer)
             CarPlayBackgroundSession.clear()
             PendingReconnect.clear()
         }
@@ -883,7 +966,9 @@ class AdaptiveSettingsUiTest {
     }
 
     // The limits have not run on a car over USB yet, so they are off until a driver opts in.
-    @Test fun connectionLimitsAreAnAdvancedOptInForTheNextConnection() {
+    @Test
+    @Config(shadows = [AdbAccessProbe::class])
+    fun connectionLimitsAreAnAdvancedOptInForTheNextConnection() {
         assertFalse(AirPlayPersistence.loadLimitControlConnections(context))
         val screen = openSettings()
         val session = mock(CarPlayController::class.java)
@@ -1345,6 +1430,45 @@ class AdaptiveSettingsUiTest {
         companion object {
             val workers = CopyOnWriteArrayList<Thread>()
             var entered = CountDownLatch(1)
+        }
+    }
+
+    @Implements(AdbAccess::class, isInAndroidSdk = false)
+    internal class AdbAccessProbe {
+        @Implementation fun checkState(context: Context, mayAsk: Boolean): AdbAccess.State {
+            workers += Thread.currentThread()
+            if (mayAsk) {
+                asked = true
+                answer.await(10, TimeUnit.SECONDS)
+                entered.countDown()
+                return granted
+            }
+            entered.countDown()
+            return result
+        }
+
+        companion object {
+            val workers = CopyOnWriteArrayList<Thread>()
+            var entered = CountDownLatch(1)
+            @Volatile var result = AdbAccess.State.READY
+            @Volatile var granted = AdbAccess.State.READY
+            @Volatile var answer = CountDownLatch(0)
+            @Volatile var asked = false
+
+            fun joinPermissionsChecks() = join("diplay-permissions-")
+
+            /** Ends an open approval and waits for the page's threads, so none of them reaches into the next test. */
+            fun finish() {
+                answer.countDown()
+                join("diplay-permissions-")
+                result = AdbAccess.State.READY
+                granted = AdbAccess.State.READY
+                answer = CountDownLatch(0)
+                asked = false
+            }
+
+            private fun join(prefix: String) = Thread.getAllStackTraces().keys
+                .filter { it.name.startsWith(prefix) }.forEach { it.join(10_000) }
         }
     }
 
