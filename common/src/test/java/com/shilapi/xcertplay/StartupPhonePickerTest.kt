@@ -12,11 +12,11 @@ class StartupPhonePickerTest {
     private val audioSource = "0000110a-0000-1000-8000-00805f9b34fb"
     private val handsFree = "0000111e-0000-1000-8000-00805f9b34fb"
 
-    private val alex = Candidate("AA:00:00:00:00:01", "Alex’s iPhone", listOf(handsFreeGateway, iap2), isPhone = true, connected = false)
-    private val sam = Candidate("AA:00:00:00:00:02", "Sam’s iPhone", listOf(audioSource, iap2), isPhone = true, connected = false)
-    private val headset = Candidate("AA:00:00:00:00:03", "Headset", listOf(handsFree), isPhone = false, connected = true)
+    private val alex = Candidate("00:11:22:33:44:01", "Alex’s iPhone", listOf(handsFreeGateway, iap2), isPhone = true, connected = false)
+    private val sam = Candidate("00:11:22:33:44:02", "Sam’s iPhone", listOf(audioSource, iap2), isPhone = true, connected = false)
+    private val headset = Candidate("00:11:22:33:44:03", "Headset", listOf(handsFree), isPhone = false, connected = true)
     // An Android phone is a PHONE in its Bluetooth class too, but it offers no iAP2 service.
-    private val android = Candidate("AA:00:00:00:00:05", "Pixel", listOf(handsFreeGateway, audioSource), isPhone = true, connected = false)
+    private val android = Candidate("00:11:22:33:44:55", "Pixel", listOf(handsFreeGateway, audioSource), isPhone = true, connected = false)
 
     @After fun tearDown() {
         StartupPhonePicker.lastOutcome = null
@@ -67,13 +67,13 @@ class StartupPhonePickerTest {
 
     @Test fun aNewDriverOrOwnerIsAskedWithoutACountdown() {
         // The last iPhone used is no longer paired, for example after the car was sold.
-        assertEquals(Decision.Ask(listOf(alex, sam), null), StartupPhonePicker.decide(listOf(sam, alex), "AA:00:00:00:00:09"))
+        assertEquals(Decision.Ask(listOf(alex, sam), null), StartupPhonePicker.decide(listOf(sam, alex), "00:11:22:33:44:99"))
         assertEquals(Decision.Ask(listOf(alex, sam), null), StartupPhonePicker.decide(listOf(sam, alex), null))
     }
 
     @Test fun withoutCachedServicesTheDeviceClassDecides() {
         for (uuids in listOf(null, emptyList<String>())) {
-            val unknown = Candidate("AA:00:00:00:00:04", "iPhone", uuids, isPhone = null, connected = false)
+            val unknown = Candidate("00:11:22:33:44:04", "iPhone", uuids, isPhone = null, connected = false)
             assertEquals(Decision.Ask(listOf(alex, unknown), alex.address),
                 StartupPhonePicker.decide(listOf(unknown, alex), alex.address))
             val notAPhone = unknown.copy(isPhone = false)

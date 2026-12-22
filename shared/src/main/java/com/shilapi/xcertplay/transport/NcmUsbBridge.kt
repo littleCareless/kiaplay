@@ -60,8 +60,6 @@ class NcmUsbBridge internal constructor(
     private val resyncTimes = ArrayDeque<Long>()
     // The reader thread writes these totals; close() reads them for the session's report line.
     @Volatile private var resyncCount = 0
-    @Volatile private var resyncSkippedTotal = 0L
-    @Volatile private var bulkInBytes = 0L
     private var resyncReason: String? = null
     private var resyncSkipped = 0
     @Volatile private var resyncSkippedTotal = 0L

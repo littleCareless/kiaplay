@@ -41,8 +41,8 @@ class StartupPhonePickerScreenshotsTest {
         val adapter = activity.getSystemService(BluetoothManager::class.java).adapter
         fun device(address: String, name: String): BluetoothDevice =
             adapter.getRemoteDevice(address).also { shadowOf(it).setName(name) }
-        val alex = device("AA:00:00:00:00:01", "Alex’s iPhone")
-        val sam = device("AA:00:00:00:00:02", "Sam’s iPhone")
+        val alex = device("00:11:22:33:44:01", "Alex’s iPhone")
+        val sam = device("00:11:22:33:44:02", "Sam’s iPhone")
         try {
             for (shot in listOf(
                 Shot("usual-full-en", 560, "en-US", alex.address),

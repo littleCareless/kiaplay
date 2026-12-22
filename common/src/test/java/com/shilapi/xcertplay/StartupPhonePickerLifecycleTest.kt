@@ -71,8 +71,8 @@ class StartupPhonePickerLifecycleTest {
             shadowOf(it).setName(name)
             shadowOf(it).setUuids(arrayOf(ParcelUuid.fromString(StartupPhonePicker.IAP2_IPHONE_UUID)))
         }
-        alex = iphone("AA:00:00:00:00:01", "Alex’s iPhone")
-        sam = iphone("AA:00:00:00:00:02", "Sam’s iPhone")
+        alex = iphone("00:11:22:33:44:01", "Alex’s iPhone")
+        sam = iphone("00:11:22:33:44:02", "Sam’s iPhone")
         shadowOf(adapter).setEnabled(true)
         shadowOf(adapter).setBondedDevices(setOf(alex, sam))
     }

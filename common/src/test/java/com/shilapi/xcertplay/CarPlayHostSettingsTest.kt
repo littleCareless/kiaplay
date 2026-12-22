@@ -143,7 +143,7 @@ class CarPlayHostSettingsTest {
         assertEquals(field("autoStartOnBoot"), menuSwitch(R.string.start_carplay_automatically_after_device_boot).isChecked)
     }
 
-    @Test fun aKiaSwitchChangedElsewhereRebuildsTheMenu() {
+    @Test fun kiaSwitchChangedElsewhereRebuildsTheMenu() {
         invoke("openSettingsMenu")
         val first = menu()
         invoke("cancelSettingsEdits")
