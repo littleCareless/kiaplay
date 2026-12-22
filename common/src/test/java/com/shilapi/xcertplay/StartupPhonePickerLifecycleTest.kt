@@ -540,9 +540,9 @@ class StartupPhonePickerLifecycleTest {
         DiPlayPreferences.savePhone(context, alex.address, "iPhone")
         connectWireless(automatic = false)
         val texts = texts(picker()!!)
-        assertTrue(texts.toString(), "iPhone · 00:01" in texts)
-        assertTrue(texts.toString(), "iPhone · 00:02" in texts)
-        assertTrue(texts.toString(), activity.getString(com.shilapi.xcertplay.host.R.string.startup_picker_countdown, "iPhone · 00:01", 8) in texts)
+        assertTrue(texts.toString(), "iPhone · 44:01" in texts)
+        assertTrue(texts.toString(), "iPhone · 44:02" in texts)
+        assertTrue(texts.toString(), activity.getString(com.shilapi.xcertplay.host.R.string.startup_picker_countdown, "iPhone · 44:01", 8) in texts)
     }
 
     @Test fun decidingAgainReplacesTheQuestionOnScreen() {
