@@ -32,7 +32,7 @@ object SettingsBackupCodec {
         "ambient_lux_threshold", "display_fps", "media_buffer_ms", "wired_media_buffer_ms", "main_buffered_audio",
         "ambient_delay_seconds",
         "speech_without_8_16_khz", "car_bluetooth_audio", "call_echo_cancellation", "call_voice_filter",
-        "call_speakerphone",
+        "call_speakerphone", "call_media_output",
         "video_output_mode", "smooth_video", "direct_video_output", "low_latency_decoder", "mtk_decoder_tuning", "fps_counter",
         "video_lifecycle_guard",
         "center_map_overlay", "center_map_auto_hide",

@@ -17,7 +17,7 @@ class BluetoothAdapterProofTest {
         }
     }
 
-    private val unit = BluetoothAdapterProof.key("board-a", "00:11:22:33:44:51")
+    private val unit = BluetoothAdapterProof.key("board-a", "00:11:22:33:44:01")
 
     @Test fun anAdapterIsUnprovenUntilALinkOnItCarriesAByte() {
         val proof = BluetoothAdapterProof()
@@ -75,9 +75,9 @@ class BluetoothAdapterProofTest {
         val store = MemoryStore()
         BluetoothAdapterProof().record(unit, store)
         val fresh = BluetoothAdapterProof()
-        assertFalse(fresh.proven(BluetoothAdapterProof.key("board-b", "00:11:22:33:44:51"), store))
-        assertFalse(fresh.proven(BluetoothAdapterProof.key("board-a", "00:11:22:33:44:52"), store))
-        assertFalse(fresh.proven(BluetoothAdapterProof.key(null, "00:11:22:33:44:51"), store))
+        assertFalse(fresh.proven(BluetoothAdapterProof.key("board-b", "00:11:22:33:44:01"), store))
+        assertFalse(fresh.proven(BluetoothAdapterProof.key("board-a", "00:11:22:33:44:02"), store))
+        assertFalse(fresh.proven(BluetoothAdapterProof.key(null, "00:11:22:33:44:01"), store))
     }
 
     @Test fun aFailingStoreLeavesTheProcessMemoryWorking() {
@@ -92,12 +92,12 @@ class BluetoothAdapterProofTest {
     }
 
     @Test fun theKeyIsStableAndDoesNotContainTheAddress() {
-        assertEquals(unit, BluetoothAdapterProof.key("board-a", "00:11:22:33:44:51"))
+        assertEquals(unit, BluetoothAdapterProof.key("board-a", "00:11:22:33:44:01"))
         assertEquals(BluetoothAdapterProof.key("board-a", "AA:BB:CC:DD:EE:FF"),
             BluetoothAdapterProof.key("board-a", "aa:bb:cc:dd:ee:ff"))
         assertEquals(32, unit.length)
         assertTrue(unit.all { it in '0'..'9' || it in 'a'..'f' })
         assertFalse(unit.contains("001122", ignoreCase = true))
-        assertNotEquals(unit, BluetoothAdapterProof.key("board-a", "00:11:22:33:44:52"))
+        assertNotEquals(unit, BluetoothAdapterProof.key("board-a", "00:11:22:33:44:02"))
     }
 }

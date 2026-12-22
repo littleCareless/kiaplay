@@ -8,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CarMusicLinkGuardTest {
-    private val phone = "44:A7:F4:3D:E9:17"
+    private val phone = "DA:12:34:56:78:9A"
 
     private class FakeJournal(
         var address: String? = null,
@@ -67,7 +67,7 @@ class CarMusicLinkGuardTest {
     fun onlyThisSessionsIphoneCountsAsItsLinkComingUp() {
         assertTrue(CarMusicLinkGuard.linkUp(BluetoothProfile.STATE_CONNECTED, phone, phone))
         assertTrue(CarMusicLinkGuard.linkUp(BluetoothProfile.STATE_CONNECTING, phone.lowercase(), phone))
-        assertFalse(CarMusicLinkGuard.linkUp(BluetoothProfile.STATE_CONNECTED, "11:22:33:44:55:66", phone))
+        assertFalse(CarMusicLinkGuard.linkUp(BluetoothProfile.STATE_CONNECTED, "00:11:22:33:44:66", phone))
         assertFalse(CarMusicLinkGuard.linkUp(BluetoothProfile.STATE_DISCONNECTED, phone, phone))
         assertFalse(CarMusicLinkGuard.linkUp(BluetoothProfile.STATE_CONNECTED, null, phone))
         assertFalse(CarMusicLinkGuard.linkUp(BluetoothProfile.STATE_CONNECTED, phone, null))
@@ -99,7 +99,7 @@ class CarMusicLinkGuardTest {
     @Test
     fun anotherDevicesLinkIsLeftAlone() {
         val journal = FakeJournal()
-        val link = FakeLink(up = listOf("11:22:33:44:55:66"))
+        val link = FakeLink(up = listOf("00:11:22:33:44:66"))
         assertTrue(CarMusicLinkGuard(journal).drop(link, phone).contains("nothing to drop"))
         assertTrue(link.disconnected.isEmpty())
         assertNull(journal.address)
@@ -187,7 +187,7 @@ class CarMusicLinkGuardTest {
 
     @Test
     fun aNoteLeftForAnotherIphoneIsHandedBackBeforeTheNewDrop() {
-        val other = "11:22:33:44:55:66"
+        val other = "00:11:22:33:44:66"
         val journal = FakeJournal(address = other)
         val link = FakeLink(up = listOf(phone))
         val line = CarMusicLinkGuard(journal).drop(link, phone)
@@ -202,7 +202,7 @@ class CarMusicLinkGuardTest {
     fun aHandBackThatCantGoThroughStillLetsThisSessionDrop() {
         // A refused or missing connect() for the other iPhone must not leave this iPhone paused.
         for (result in listOf(false, null)) {
-            val other = "11:22:33:44:55:66"
+            val other = "00:11:22:33:44:66"
             val journal = FakeJournal(address = other)
             val link = FakeLink(up = listOf(phone), connectResult = result)
             val line = CarMusicLinkGuard(journal).drop(link, phone)
@@ -325,7 +325,7 @@ class CarMusicLinkGuardTest {
 
     @Test
     fun anotherIphonesHeldSettingIsGivenBackBeforeTheNewHold() {
-        val other = "11:22:33:44:55:66"
+        val other = "00:11:22:33:44:66"
         val journal = FakeJournal(held = HeldPriority(other, 100))
         val link = FakeLink(priorities = mutableMapOf(other to 0, phone to 100))
         val line = CarMusicLinkGuard(journal).hold(link, phone)
@@ -338,7 +338,7 @@ class CarMusicLinkGuardTest {
     @Test
     fun anotherIphonesRefusedGiveBackKeepsItsNoteInsteadOfTheNewHold() {
         // A setting left off doesn't come back by itself, so its note must not be overwritten by a new hold.
-        val other = "11:22:33:44:55:66"
+        val other = "00:11:22:33:44:66"
         val journal = FakeJournal(held = HeldPriority(other, 100))
         val link = FakeLink(priorities = mutableMapOf(other to 0, phone to 100), setPriorityResult = false)
         val line = CarMusicLinkGuard(journal).hold(link, phone)
@@ -353,7 +353,7 @@ class CarMusicLinkGuardTest {
     fun aRefusedGiveBackForAnIphoneNoLongerPairedDropsItsNote() {
         // The car forgot the other iPhone: its note can never be given back, and kept it would stop every
         // later hold. Bluetooth that can't be read (off) is no proof of that, so the note stays then.
-        val other = "11:22:33:44:55:66"
+        val other = "00:11:22:33:44:66"
         val gone = FakeJournal(held = HeldPriority(other, 100))
         val unpaired = FakeLink(priorities = mutableMapOf(other to 0, phone to 100), paired = false, setPriorityResult = false)
         val line = CarMusicLinkGuard(gone).restore(unpaired)
@@ -448,7 +448,7 @@ class CarMusicLinkGuardTest {
 
     @Test
     fun anotherIphonesDroppedLinkIsHandedBackWithoutUndoingThisSessionsHold() {
-        val other = "11:22:33:44:55:66"
+        val other = "00:11:22:33:44:66"
         val journal = FakeJournal(address = other)
         val link = FakeLink(up = listOf(phone), priorities = mutableMapOf(phone to 100))
         val guard = CarMusicLinkGuard(journal)

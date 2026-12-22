@@ -9,7 +9,7 @@ import java.util.concurrent.TimeUnit
 /**
  * 把 CarPlay 指引送到起亚/现代（HKMC）车机仪表，独立于 FCE 输出。
  *
- * 依赖 [KiaVhalWriter]：`/vendor/bin/vhal_prop_set` 在不在决定这条通道是否可用。
+ * 使用系统授权的 Android Car 属性接口。
  * 与 FCE 一样自带开关 [OutputSettings.kiaCluster]，默认打开（这是我们的主目标车型）。
  */
 internal object KiaClusterBridge {
@@ -18,7 +18,8 @@ internal object KiaClusterBridge {
     private val lock = Any()
     private val outputLock = Any()
     private val route = KiaClusterPush.route()
-    private var output = KiaClusterOutput(KiaVhalWriter())
+    private val writer = KiaClusterWriter()
+    private var output = KiaClusterOutput(writer)
     private var push = KiaClusterPush(output)
     @Volatile private var outputReport = "Kia writes: idle"
     private var receivedFrames = 0L
@@ -44,16 +45,15 @@ internal object KiaClusterBridge {
     private var tickStarted = false
     private var guidanceQueued = false
 
-    /** 车机上有 vhal_prop_set 才算支持。 */
-    fun available(): Boolean = KiaVhalWriter.isAvailable()
+    /** 权限已授予时可尝试连接，接口可用性由实际调用确认。 */
+    fun available(): Boolean = ClusterAccess.available()
 
     fun initialize(appContext: Context) = synchronized(lock) {
         if (context != null) return@synchronized
         context = appContext.applicationContext
+        ClusterAccess.init(appContext)
         if (!available()) {
-            // 没有 vhal_prop_set（例如在手机上调试）：不启定时器、不写任何属性，
-            // 只保留 iAP2 解析与干跑日志，用来验证映射。
-            Log.i(TAG, "未找到 /vendor/bin/vhal_prop_set：起亚仪表通道不启用，仅干跑（[DRY] 日志）")
+            Log.i(TAG, "未获厂商属性权限，仅解析导航")
             return@synchronized
         }
         if (!tickStarted) {
@@ -62,7 +62,7 @@ internal object KiaClusterBridge {
                 Thread(runnable, "kiaplay-kia-cluster").apply { isDaemon = true }
             }.scheduleAtFixedRate(::tick, 1, 1, TimeUnit.SECONDS)
         }
-        Log.i(TAG, "起亚仪表输出就绪（/vendor/bin/vhal_prop_set 存在）")
+        Log.i(TAG, "已获厂商属性权限，等待导航")
     }
 
     fun onFrame(frame: Iap2Frame) = synchronized(lock) {
@@ -85,7 +85,7 @@ internal object KiaClusterBridge {
     private var drySig: String? = null
 
     /**
-     * 干跑：车机上没有 vhal_prop_set 时（例如在手机上调试），
+     * 干跑：未获权限时（例如在手机上调试），
      * 把「本应推给仪表的值」按真实编码算出来并记日志，用来验证 iAP2 -> MCAN 映射。
      * 不产生任何 shell 调用、不写任何属性。
      */
@@ -93,15 +93,11 @@ internal object KiaClusterBridge {
         val apple = route.currentApple() ?: run { drySig = null; return }
         val mcan = KiaMcanTable.mcan(apple.type)
         val dist = apple.distanceMeters.coerceAtLeast(0)
-        val unit: Int; val over: Int; val under: Int
-        if (dist >= 1000) { unit = 1; over = dist / 1000; under = (dist % 1000) / 100 }
-        else { unit = 0; over = dist; under = 0 }
+        val (unit, over, under) = kiaRouteDistance(dist)
         val sig = "$mcan|$dist|${apple.road}|${apple.arrivalEpochSeconds}"
         if (sig == drySig) return
         drySig = sig
-        Log.i(TAG, "[DRY] iap2=%d -> mcan=0x%02x(%s) dist=%dm -> SCALE=%d OVER=%d UNDER=%d road=%s eta=%s"
-            .format(apple.type, mcan, KiaMcanTable.name(mcan), dist, unit, over, under,
-                apple.road.ifEmpty { "-" }, apple.arrivalEpochSeconds ?: "-"))
+        Log.i(TAG, "[DRY] iap2=${apple.type} -> mcan=$mcan dist=${dist}m scale=$unit over=$over under=$under")
     }
 
     fun clear() = synchronized(lock) {
@@ -146,12 +142,12 @@ internal object KiaClusterBridge {
         dispatcher.offer(guidance)
         if (!guidanceQueued) {
             guidanceQueued = true
-            Log.i(TAG, "仪表指引已排队 iap2=${apple.type} mcan=0x%02x(%s) dist=%dm road=%s"
-                .format(mcan, KiaMcanTable.name(mcan), apple.distanceMeters, apple.road))
+            Log.i(TAG, "仪表指引已排队 iap2=${apple.type} mcan=0x%02x(%s) dist=%dm"
+                .format(mcan, KiaMcanTable.name(mcan), apple.distanceMeters))
         }
     }
 
-    /** App cleanup policy: clear now, then retry on three ticks unless fresh guidance takes over. */
+    /** App cleanup policy: clear now, then retry failed fields for up to three ticks unless fresh guidance takes over. */
     private fun endLocked() {
         dispatcher.stop()
         guidanceQueued = false
@@ -174,7 +170,7 @@ internal object KiaClusterBridge {
         withOutput(Unit) { it.updateTunnel(isTunnel, remainDistanceMeters, roadClass) }
     fun updateDestination(index: Int, name: String): Boolean =
         if (index !in 0..7) false else withOutput(false) {
-            KiaVhalWriter().sendTp(KiaClusterProperties.TP_ID_TX_CLU_NAVI, KiaTpText.destination(index, name))
+            it.updateDestination(index, name)
         }
     fun updateCompass(carDirectionDeg: Float): Boolean = withOutput(false) { it.updateCompass(carDirectionDeg) }
     fun updateCameraAlert(enabled: Boolean): Boolean = withOutput(false) { it.updateCameraAlert(enabled) }
@@ -193,7 +189,8 @@ internal object KiaClusterBridge {
      */
     fun report(): String {
         val source = synchronized(lock) { "Kia input: parsedFrames=$receivedFrames parseGapMs=$parseGapMs" }
-        return source + "; " + dispatcher.report() + "; " + outputReport
+        return source + "; " + dispatcher.report() + "; " + outputReport +
+            "; " + (context?.let { ClusterAccess.report(it) } ?: "未初始化")
     }
     fun selfCheck(): String {
         val state = report()

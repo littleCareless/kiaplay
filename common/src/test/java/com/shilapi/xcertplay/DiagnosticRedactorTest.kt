@@ -228,7 +228,7 @@ class DiagnosticRedactorTest {
         assertEquals("connected=[redacted]", DiagnosticRedactor.redact("connected=[aa:bb:cc]"))
         assertEquals("connected=[redacted]", DiagnosticRedactor.redact("connected=[aa:bb:cc:dd:ee:ff]"))
         assertEquals("wireless RFCOMM connected address=[address]",
-            DiagnosticRedactor.redact("wireless RFCOMM connected address=C0:A6:00:29:58:0A"))
+            DiagnosticRedactor.redact("wireless RFCOMM connected address=12:34:56:78:9A:BC"))
     }
 
     @Test fun hexLetterNamesInConnectedListsAreRedacted() {

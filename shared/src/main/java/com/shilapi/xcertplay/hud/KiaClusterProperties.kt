@@ -13,7 +13,7 @@ package com.shilapi.xcertplay.hud
 internal object KiaClusterProperties {
     /** ★ 转向码写这里（固件字段 mTbtDisplayType）。**不是** TBT_DIRECTION，那个实测无效。 */
     const val TBT_DISP_TYPE = 557869057
-    /** 路名。 */
+    /** f215：侧街枚举 INT32，未列入 CarClusterManager 可写集合。 */
     const val TBT_SIDE_STREET = 557869058
     /** 实测无效，仅保留 ID 备查。 */
     const val TBT_DIRECTION = 557869059

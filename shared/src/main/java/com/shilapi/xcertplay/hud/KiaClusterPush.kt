@@ -29,8 +29,12 @@ internal class KiaClusterPush(private val output: KiaClusterOutput) {
             stop()
         } else if (pendingClearTicks > 0) {
             pendingClearTicks--
-            output.stop(force = true)
-            clearRetries++
+            if (output.cleanupPending) {
+                output.retryCleanup()
+                clearRetries++
+            }
+            if (!output.cleanupPending) pendingClearTicks = 0
+            if (pendingClearTicks == 0) output.expireCleanup()
         }
     }
 
@@ -38,7 +42,7 @@ internal class KiaClusterPush(private val output: KiaClusterOutput) {
         val stopped = output.stop()
         if (stopped) {
             ticksSinceSend = 0
-            pendingClearTicks = CLEAR_RETRY_TICKS
+            pendingClearTicks = if (output.cleanupPending) CLEAR_RETRY_TICKS else 0
             clears++
         }
         return stopped

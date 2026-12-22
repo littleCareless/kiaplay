@@ -4,23 +4,50 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 /** 记录写入的假 writer。 */
 private class FakeKiaWriter : KiaPropertyWriter {
+    val calls = mutableListOf<Int>()
     val ints = LinkedHashMap<Int, Int>()
     val strings = LinkedHashMap<Int, String>()
     var lastTp: Pair<Int, ByteArray>? = null
     val bytes = LinkedHashMap<Int, ByteArray>()
-    override fun setInt(propertyId: Int, value: Int): Boolean { ints[propertyId] = value; return true }
+    override fun setInt(propertyId: Int, value: Int): Boolean { calls.add(propertyId); ints[propertyId] = value; return true }
     override fun setString(propertyId: Int, value: String): Boolean { strings[propertyId] = value; return true }
-    override fun sendTp(tpId: Int, payload: ByteArray): Boolean { lastTp = tpId to payload; return true }
+    override fun sendTp(tpId: Int, payload: ByteArray): Boolean { calls.add(tpId); lastTp = tpId to payload; return true }
     override fun setBytes(propertyId: Int, value: ByteArray): Boolean { bytes[propertyId] = value; return true }
 }
 
 class KiaClusterOutputTest {
     private val writer = FakeKiaWriter()
     private val output = KiaClusterOutput(writer)
+
+    @Test fun firmwareOrderAndWarningRounding() {
+        output.update(KiaClusterGuidance(KiaMcanTable.LEFT, 25, "", 3299L, 1704067200L, "测试"))
+        assertEquals(listOf(557869113, 557869107, 557869106, 557869105, 557869108,
+            557869109, 557869112, 557869111, 1179), writer.calls.takeLast(9))
+        output.updateWarningDistance(1950)
+        assertEquals(2, writer.ints[KiaClusterProperties.WARN_DIST_OVER])
+        assertEquals(0, writer.ints[KiaClusterProperties.WARN_DIST_UNDER])
+        output.updateSpeedLimit(60)
+        assertEquals(listOf(557869097, 557869096, 557869095, 557869104), writer.calls.takeLast(4))
+    }
+
+    @Test fun routeDistanceMatchesFirmwareExceptSafeOneKilometer() {
+        for ((meters, over, under) in listOf(
+            Triple(1000, 1, 0), Triple(1049, 1, 0), Triple(1050, 1, 1),
+            Triple(1950, 2, 0), Triple(3299, 3, 3), Triple(99999, 100, 0),
+            Triple(100000, 100, 0), Triple(100999, 100, 0), Triple(65534999, 65534, 0),
+        )) {
+            output.update(KiaClusterGuidance(KiaMcanTable.LEFT, meters, "", meters.toLong(), 1_793_440_100))
+            assertEquals(over, writer.ints[KiaClusterProperties.TBT_DIST_OVER])
+            assertEquals(under, writer.ints[KiaClusterProperties.TBT_DIST_UNDER])
+            assertEquals(over, writer.ints[KiaClusterProperties.EST_OVER])
+            assertEquals(under, writer.ints[KiaClusterProperties.EST_UNDER])
+        }
+    }
 
     @Test fun `米级距离写 OVER 米数且 SCALE 为 0`() {
         output.update(KiaClusterGuidance(mcan = KiaMcanTable.LEFT, distanceMeters = 350, road = "长白山东路"))
@@ -35,7 +62,7 @@ class KiaClusterOutputTest {
         output.update(KiaClusterGuidance(mcan = KiaMcanTable.RIGHT, distanceMeters = 7394))
         assertEquals(1, writer.ints[KiaClusterProperties.TBT_SCALE])
         assertEquals(7, writer.ints[KiaClusterProperties.TBT_DIST_OVER])
-        assertEquals(3, writer.ints[KiaClusterProperties.TBT_DIST_UNDER])
+        assertEquals(4, writer.ints[KiaClusterProperties.TBT_DIST_UNDER])
     }
 
     @Test fun `转向码绝不写到 TBT_DIRECTION`() {
@@ -54,13 +81,25 @@ class KiaClusterOutputTest {
         assertTrue(output.active)
         assertTrue(output.stop())
         assertEquals(KiaMcanTable.NONE, writer.ints[KiaClusterProperties.TBT_DISP_TYPE])
-        assertEquals(0, writer.ints[KiaClusterProperties.NAVI_STATUS])
-        assertEquals("", writer.strings[KiaClusterProperties.TBT_SIDE_STREET])
+        assertEquals(1, writer.ints[KiaClusterProperties.NAVI_STATUS])
+        assertEquals(1, writer.ints[KiaClusterProperties.NAVI_APPLIED])
+        assertFalse(writer.ints.keys.any { it in 0x21406831..0x21406839 })
+        assertTrue(writer.strings.isEmpty())
         assertFalse(output.active)
     }
 
-    @Test fun `缺字段时写无效标记而不是 0`() {
-        output.update(KiaClusterGuidance(KiaMcanTable.LEFT, 100))
+    @Test fun roadAndInvalidEtaNeverProduceDestinationOrEstimate() {
+        for (eta in listOf(null, 0L, -1L, 1_793_440_100_000L, Long.MAX_VALUE)) {
+            output.update(KiaClusterGuidance(KiaMcanTable.LEFT, 100, "道路", 1000, eta), force = true)
+        }
+        assertNull(writer.lastTp)
+        assertTrue(writer.strings.isEmpty())
+        assertFalse(writer.ints.containsKey(KiaClusterProperties.TBT_SIDE_STREET))
+        assertFalse(writer.ints.keys.any { it in 0x21406831..0x21406839 })
+    }
+
+    @Test fun `有时间但缺距离时写无效标记而不是 0`() {
+        output.update(KiaClusterGuidance(KiaMcanTable.LEFT, 100, arrivalEpochSeconds = 1_793_440_100))
         assertEquals(15, writer.ints[KiaClusterProperties.EST_UNIT])
         assertEquals(0xFFFF, writer.ints[KiaClusterProperties.EST_OVER])
         assertEquals(15, writer.ints[KiaClusterProperties.EST_UNDER])
@@ -74,14 +113,18 @@ class KiaClusterOutputTest {
         assertEquals(2, writer.ints[KiaClusterProperties.EST_FORMAT])
         assertEquals(1, writer.ints[KiaClusterProperties.EST_TIME_TYPE])
         assertTrue(writer.ints.containsKey(KiaClusterProperties.EST_HOUR))
+        writer.ints.clear()
+        output.stop()
+        assertEquals(0, writer.ints[KiaClusterProperties.EST_TIME_TYPE])
+        assertFalse(writer.ints.containsKey(KiaClusterProperties.EST_FORMAT))
     }
 
-    @Test fun `TP 标题帧带 0xF4 与 UTC-16BE 路名`() {
-        output.update(KiaClusterGuidance(KiaMcanTable.LEFT, 100, "A路"))
+    @Test fun `TP 标题帧带 0xF4 与 UTF-16BE 目的地`() {
+        output.update(KiaClusterGuidance(KiaMcanTable.LEFT, 100, "A路", destination = "车站"))
         val (id, payload) = writer.lastTp!!
         assertEquals(KiaClusterProperties.TP_ID_TX_CLU_NAVI, id)
         assertEquals(0xF4, payload[0].toInt() and 0xFF)
-        assertArrayEquals("A路".toByteArray(Charsets.UTF_16BE), payload.copyOfRange(2, payload.size))
+        assertArrayEquals("车站".toByteArray(Charsets.UTF_16BE), payload.copyOfRange(2, payload.size))
     }
 
     // ── 平台类 NavigationCluster 其余能力（字节码复刻）

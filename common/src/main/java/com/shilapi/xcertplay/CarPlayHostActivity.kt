@@ -5584,6 +5584,12 @@ open class CarPlayHostActivity : ComponentActivity() {
         ) {
             return
         }
+        if (!wirelessEnabled && WiredTeardownGuard.pendingControllerAttempts().isNotEmpty()) {
+            startupRetryStopped = true
+            startupRetryButton?.visibility = View.VISIBLE
+            setConnectionStage(getString(R.string.wired_teardown_pending, getString(R.string.retry_carplay_connection)))
+            return
+        }
         startCarPlay(size)
     }
 
@@ -5674,6 +5680,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         handshakeResetInProgress = true
         val oldController = controller
         val oldSink = sink
+        if (oldController?.isWiredTransport == true) WiredTeardownGuard.hold(oldController)
         CarPlayMediaKeys.detach(oldController)
         CarPlayBackgroundSession.clear(oldController, keepOwner = true)
         controller = null
@@ -5879,6 +5886,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         mainHandler.removeCallbacks(applyDisplaySize)
         val oldController = controller
         val oldSink = sink
+        if (oldController?.isWiredTransport == true) WiredTeardownGuard.hold(oldController)
         CarPlayMediaKeys.detach(oldController)
         CarPlayBackgroundSession.clear(oldController)
         controller = null

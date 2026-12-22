@@ -56,7 +56,7 @@ class CarMusicLinkDropTest {
         }
     }
 
-    private val address = "44:A7:F4:3D:E9:17"
+    private val address = "DA:12:34:56:78:9A"
     private val app: Context get() = RuntimeEnvironment.getApplication()
     private val adapter get() = BluetoothAdapter.getDefaultAdapter()
     private val phone get() = adapter.getRemoteDevice(address)

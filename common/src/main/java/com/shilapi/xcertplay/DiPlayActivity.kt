@@ -1790,11 +1790,14 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         filteredSection(content, SettingsSection.USB_CONNECTION,
             getString(R.string.settings_usb_connection), R.drawable.ic_dp_connection) { card ->
             val currents = UsbChargingCurrent.entries
-            choice(card, getString(R.string.settings_usb_charging), listOf(
-                getString(R.string.settings_usb_charging_normal),
-                getString(R.string.settings_usb_charging_reduced),
-                getString(R.string.settings_usb_charging_low),
-            ), currents.indexOf(AirPlayPersistence.loadUsbChargingCurrent(this)), reconnects = false) {
+            choice(card, getString(R.string.settings_usb_charging), currents.map { current ->
+                getString(when (current) {
+                    UsbChargingCurrent.NORMAL -> R.string.settings_usb_charging_normal
+                    UsbChargingCurrent.REDUCED -> R.string.settings_usb_charging_reduced
+                    UsbChargingCurrent.MEDIUM -> R.string.settings_usb_charging_medium
+                    UsbChargingCurrent.LOW -> R.string.settings_usb_charging_low
+                })
+            }, currents.indexOf(AirPlayPersistence.loadUsbChargingCurrent(this)), reconnects = false) {
                 AirPlayPersistence.saveUsbChargingCurrent(this, currents[it])
                 if (!AirPlayPersistence.loadWirelessEnabled(this)) markReconnectNeeded()
             }

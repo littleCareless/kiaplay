@@ -7,7 +7,7 @@ import com.shilapi.xcertplay.iap2.wire.Iap2Frame
  * 导航输出中枢：把 iPhone 的控制消息分派到各车厂的仪表实现。
  *
  * 现存两路：
- *  - [KiaClusterBridge]  起亚/现代（HKMC），经 /vendor/bin/vhal_prop_set
+ *  - [KiaClusterBridge]  起亚/现代（HKMC），经 Android Car 属性服务
  *  - [FceClusterBridge]  FCE/Coagent，经 fce_misc_service_hal_property
  *
  * 另有一路与车厂无关的「下一转向」浮层状态，供屏幕上的转向卡片使用。
@@ -27,6 +27,7 @@ object NavigationOutputs {
 
     /** App 打开时恢复被中断的输出（即使 iPhone 还没连回来）。 */
     fun onAppOpened(context: Context) {
+        ClusterAccess.init(context)
         CarBluetoothSuspend.onAppOpened(context)
         com.shilapi.xcertplay.network.WifiScanPause.restoreIfNeeded(context)
     }

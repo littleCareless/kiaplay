@@ -22,7 +22,7 @@ class KiaClusterFastUpdateTest {
         override fun setBytes(propertyId: Int, value: ByteArray) = true
         fun reset() { ints.clear(); titles = 0; strings = 0 }
     }
-    private val first = KiaClusterGuidance(KiaMcanTable.LEFT, 80, "Road", 5000, 1_793_440_100)
+    private val first = KiaClusterGuidance(KiaMcanTable.LEFT, 80, "Road", 5000, 1_793_440_100, destination = "车站")
     @Test fun onlyDistanceIntegerChangesFrom80To79AndExplicitZeroIsPreserved() {
         val writer = Writer()
         val output = KiaClusterOutput(writer)
@@ -107,7 +107,8 @@ class KiaClusterFastUpdateTest {
         writer.fail = null
         writer.reset()
         output.stop()
-        assertTrue(writer.ints.contains(KiaClusterProperties.NAVI_STATUS to 0))
+        assertTrue(writer.ints.contains(KiaClusterProperties.TBT_DISP_TYPE to KiaMcanTable.NONE))
+        assertTrue(writer.ints.none { it == KiaClusterProperties.NAVI_STATUS to 0 })
         assertTrue(writer.ints.contains(KiaClusterProperties.TBT_DIST_OVER to 0))
     }
     @Test fun changingDistancesStillRefreshNavigationStatusPeriodically() {
@@ -134,7 +135,8 @@ class KiaClusterFastUpdateTest {
         assertEquals(0, writer.titles)
         assertEquals(0, writer.strings)
         output.stop()
-        assertTrue(writer.ints.contains(KiaClusterProperties.NAVI_STATUS to 0))
+        assertTrue(writer.ints.contains(KiaClusterProperties.TBT_DISP_TYPE to KiaMcanTable.NONE))
+        assertTrue(writer.ints.none { it == KiaClusterProperties.NAVI_STATUS to 0 })
     }
 
 }

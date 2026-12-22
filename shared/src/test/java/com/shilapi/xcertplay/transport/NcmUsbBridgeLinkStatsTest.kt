@@ -53,6 +53,8 @@ class NcmUsbBridgeLinkStatsTest {
                 "NCM bulk-out ready after 1 dropped frames",
                 "NCM link stats outFrames=2 outBytes=${2 * frame.size} outDropped=1 outWriteMaxMs=2000 " +
                     "outWriteTotalMs=2005 inReads=1 inBytes=${block.size} inFrames=1 inGapMaxMs=0 windowMs=5005",
+                // The session's own totals, written when the bridge closes.
+                NcmUsbBridge.resyncTotals(resyncs = 0, skippedBytes = 0, inBytes = block.size.toLong()),
             ),
             diagnostics,
         )
@@ -61,9 +63,11 @@ class NcmUsbBridgeLinkStatsTest {
     @Test fun aSessionShorterThanOneWindowAddsNoLine() {
         NcmLinkStatsReplay.writes.addAll(listOf(1L to true, 1L to true))
         val diagnostics = withBridge { ncm -> repeat(2) { assertTrue(ncm.send(frame, 2_000)) } }
-        assertEquals(listOf("NCM bulk-out ready after 0 dropped frames"), diagnostics)
+        assertEquals(
+            listOf("NCM bulk-out ready after 0 dropped frames", NcmUsbBridge.resyncTotals(0, 0, 0)),
+            diagnostics,
+        )
     }
-
 
     // The tunnel bridge that production builds on this bridge must hand its pump priority lines to the report.
     @Test fun theTunnelPumpsReportTheirPriorityThroughThisBridge() {
@@ -71,7 +75,8 @@ class NcmUsbBridgeLinkStatsTest {
         fun pumpLines() = diagnostics.filter { it.startsWith("NCM pump priority ") }.sorted()
         val tunFile = File.createTempFile("diplay-ncm-tun", null)
         try {
-            // An empty file: the out pump reads its end at once and stops, the in pump waits on the USB shadow.
+            // An empty file: the out pump reads its end at once and stops. The in pump polls the USB shadow, which has
+            // nothing for it, until the bridge closes.
             val tun = ParcelFileDescriptor.open(tunFile, ParcelFileDescriptor.MODE_READ_WRITE)
             withBridge(diagnostics) { ncm ->
                 val pumps = Ipv6NcmBridge(ncm, tun, ByteArray(6), ByteArray(16)) {}
