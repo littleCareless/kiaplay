@@ -130,6 +130,27 @@ class NavigationPromptFocusTest {
         assertEquals(AudioAttributes.USAGE_MEDIA, navigationRouteAttributes(AudioManager.STREAM_MUSIC).usage)
         // BYD's stream 15 is not an Android legacy stream; the track keeps usage attributes for it.
         assertEquals(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE, navigationRouteAttributes(15).usage)
+        // On the Humax T3113C even a valid legacy stream is ignored: it would drop the usage
+        // label the volume knob selects its group by.
+        assertEquals(
+            AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE,
+            navigationRouteAttributes(AudioManager.STREAM_MUSIC, humax = true).usage,
+        )
+    }
+
+    @Test fun expectedRouteSuffixIsAppendedToTheRequestReport() {
+        val focus = NavigationPromptFocus(
+            context, true, true, { navigationRouteAttributes(0, humax = true) }, reports::add,
+            expectedRouteSuffix = T3113cAudioRouting.expectedRouteSuffix(AudioChannel.NAVIGATION),
+        ).also(helpers::add)
+        focus.onDuck()
+        assertEquals(
+            listOf(
+                "Audio: navigation prompt focus requested gain=3 usage=12 contentType=1 granted=1" +
+                    " expectedRoute=usage=12 context=2 bus=1 volumeGroup=1 (expected, unverified on car)",
+            ),
+            reports,
+        )
     }
 
     @Test fun sinkAsksOnlyWithBothSettingsOnAndUsesTheChosenNavigationStream() {

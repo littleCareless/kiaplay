@@ -159,7 +159,8 @@ internal class AudioFocusCoordinator(
         val result = manager?.let(next::request)
         if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) setMediaVolume(FULL_VOLUME)
         val line = "Audio: focus requested channel=${primary.channel.reportName()} gain=$gain granted=$result " +
-            "activeTracks=${active.size}"
+            "activeTracks=${active.size}" +
+            if (humax) T3113cAudioRouting.expectedRouteSuffix(primary.channel) else ""
         Log.i(TAG, line)
         runCatching { report(line) }
     }
@@ -254,12 +255,19 @@ class AndroidMediaSink(
         onMediaFocusChange = ::onMediaFocusChange,
     )
 
+    private val humax = com.shilapi.xcertplay.hud.KiaVehiclePlatform.detected()
+
     private val navigationPromptFocus = NavigationPromptFocus(
         appContext,
         promptFocusEnabled = navigationPromptAudioFocus,
         audioFocusEnabled = audioFocusEnabled,
-        attributes = { navigationRouteAttributes(navigationChannel) },
+        attributes = { navigationRouteAttributes(navigationChannel, humax) },
         report = onAudioDiagnostic,
+        expectedRouteSuffix = if (humax) {
+            T3113cAudioRouting.expectedRouteSuffix(AudioChannel.NAVIGATION)
+        } else {
+            ""
+        },
     )
 
     override fun onAudioDuck(ducked: Boolean) {
@@ -1999,6 +2007,7 @@ private class AudioRenderer(
         var lostBefore = 0
     }
 
+    private val humax = com.shilapi.xcertplay.hud.KiaVehiclePlatform.detected()
     private val pcmChannels = if (format.channels >= 2) 2 else 1
     private val voiceFilter = if (voiceFilter && format.sampleRate > 0) VoiceFilter(format.sampleRate, pcmChannels) else null
 
@@ -2289,7 +2298,8 @@ private class AudioRenderer(
         }
         val selection = mappedSelection()
         mappedChannel = selection.channel
-        val streamOverride = channelOverride(selection.channel)
+        // On the T3113C a legacy track drops the usage label; keep usage routing there.
+        val streamOverride = effectiveLegacyStreamOverride(channelOverride(selection.channel), humax)
         actualLegacyStreamType = streamOverride.takeIf { it != 0 }
         var attributes = audioAttributesFor(selection, streamOverride)
         trackAttributes = attributes
@@ -2412,7 +2422,10 @@ private class AudioRenderer(
     private fun audioAttributesFor(
         selection: AudioChannelSelection,
         streamOverride: Int,
-    ): AudioAttributes = LegacyAudioFallback.attributes(streamOverride) ?: audioAttributesFor(selection)
+    ): AudioAttributes =
+        // Legacy attributes drop the usage label the T3113C volume knob selects its group by.
+        LegacyAudioFallback.attributes(effectiveLegacyStreamOverride(streamOverride, humax))
+            ?: audioAttributesFor(selection)
 
     /**
      * What the stream is, where [mappedChannel] is where it plays: a call on the media output still takes focus,

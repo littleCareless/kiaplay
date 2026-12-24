@@ -27,7 +27,8 @@ class AudioChannelPersistenceTest {
         assertEquals(0, AirPlayPersistence.loadNavigationAudioChannel(context))
         assertTrue(AirPlayPersistence.loadAdvancedAudioChannelMapping(context))
         assertTrue(AirPlayPersistence.loadAudioFocusEnabled(context))
-        assertTrue(AirPlayPersistence.loadNavigationPromptAudioFocus(context))
+        // Unset, navigation prompt focus defaults on only on the Humax T3113C; this is not one.
+        assertFalse(AirPlayPersistence.loadNavigationPromptAudioFocus(context))
         assertTrue(AirPlayPersistence.loadAudioFocusAutoYield(context))
         assertFalse(AirPlayPersistence.loadCarBluetoothAudio(context))
         assertFalse(AirPlayPersistence.loadDisableMediaKeyAudioFocus(context))
@@ -38,6 +39,13 @@ class AudioChannelPersistenceTest {
         org.junit.Assert.assertFalse(AirPlayPersistence.loadAudioFocusAutoYield(context))
         AirPlayPersistence.saveAudioFocusAutoYield(context, true)
         org.junit.Assert.assertTrue(AirPlayPersistence.loadAudioFocusAutoYield(context))
+    }
+
+    @Test fun explicitNavigationPromptAudioFocusChoiceIsRespected() {
+        AirPlayPersistence.saveNavigationPromptAudioFocus(context, true)
+        assertTrue(AirPlayPersistence.loadNavigationPromptAudioFocus(context))
+        AirPlayPersistence.saveNavigationPromptAudioFocus(context, false)
+        assertFalse(AirPlayPersistence.loadNavigationPromptAudioFocus(context))
     }
 
     @Test fun legacyNavigationChannelIsInheritedWithoutChangingMedia() {

@@ -8,12 +8,17 @@ import android.os.Looper
 import android.util.Log
 import com.shilapi.xcertplay.compat.AudioFocusRequestCompat
 
-/** The attributes the navigation renderer plays with, for a focus request made before its track exists. */
-internal fun navigationRouteAttributes(navigationChannel: Int): AudioAttributes =
-    LegacyAudioFallback.attributes(navigationChannel) ?: AudioAttributes.Builder()
-        .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
-        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-        .build()
+/**
+ * The attributes the navigation renderer plays with, for a focus request made before its track exists.
+ * On the Humax T3113C a legacy stream would drop the usage label the volume knob selects its
+ * group by (see [T3113cAudioRouting]), so the override is ignored there.
+ */
+internal fun navigationRouteAttributes(navigationChannel: Int, humax: Boolean = false): AudioAttributes =
+    LegacyAudioFallback.attributes(effectiveLegacyStreamOverride(navigationChannel, humax))
+        ?: AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+            .build()
 
 /**
  * Opt-in audio focus for navigation prompts (#946, #545). Navigation audio takes no focus by default,
@@ -29,6 +34,8 @@ internal class NavigationPromptFocus(
     private val audioFocusEnabled: Boolean,
     private val attributes: () -> AudioAttributes,
     private val report: (String) -> Unit = {},
+    /** Appended to the request report line on the T3113C: the expected route, for car reconciliation. */
+    private val expectedRouteSuffix: String = "",
     private val releaseDelayMillis: Long = RELEASE_DELAY_MILLIS,
     private val timeoutMillis: Long = TIMEOUT_MILLIS,
 ) {
@@ -81,7 +88,8 @@ internal class NavigationPromptFocus(
         val granted = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
         if (granted) request = next else runCatching { next.abandon(manager) }
         val line = "Audio: navigation prompt focus requested gain=${AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK} " +
-            "usage=${routeAttributes.usage} contentType=${routeAttributes.contentType} granted=$result"
+            "usage=${routeAttributes.usage} contentType=${routeAttributes.contentType} granted=$result" +
+            expectedRouteSuffix
         Log.i(TAG, line)
         runCatching { report(line) }
         return granted

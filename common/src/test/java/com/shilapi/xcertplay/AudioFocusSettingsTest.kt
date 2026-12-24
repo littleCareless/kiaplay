@@ -50,12 +50,14 @@ class AudioFocusSettingsTest {
         assertTrue(mute.isChecked)
     }
 
-    @Test fun navigationPromptFocusDefaultsOnAndIsShownOnlyWithAudioFocus() {
+    @Test fun navigationPromptFocusDefaultFollowsPlatformAndIsShownOnlyWithAudioFocus() {
         val activity = Robolectric.buildActivity(DiPlayActivity::class.java).get()
         activity.setTheme(android.R.style.Theme_Material_NoActionBar)
         activity.getSharedPreferences("xcertplay_airplay", 0).edit().clear().commit()
         assertTrue(AirPlayPersistence.loadAudioFocusEnabled(activity))
-        assertTrue(AirPlayPersistence.loadNavigationPromptAudioFocus(activity))
+        // Unset, the default is on only on the Humax T3113C; Robolectric is not one, and the
+        // switch must show that same default.
+        assertFalse(AirPlayPersistence.loadNavigationPromptAudioFocus(activity))
         val page = LinearLayout(activity)
         DiPlayActivity::class.java.getDeclaredMethod("audioFocusControls", LinearLayout::class.java)
             .apply { isAccessible = true }.invoke(activity, page)
@@ -69,16 +71,15 @@ class AudioFocusSettingsTest {
         assertSame(mute.parent.parent, prompts.parent.parent)
         assertEquals(View.VISIBLE, (prompts.parent.parent as View).visibility)
         assertTrue(focus.isChecked)
-        assertTrue(prompts.isChecked)
+        assertFalse(prompts.isChecked)
         focus.isChecked = false
         assertEquals(View.GONE, (prompts.parent.parent as View).visibility)
-        assertTrue(AirPlayPersistence.loadNavigationPromptAudioFocus(activity))
-        prompts.isChecked = false
-        assertFalse(prompts.isChecked)
+        assertFalse(AirPlayPersistence.loadNavigationPromptAudioFocus(activity))
+        prompts.isChecked = true
+        assertTrue(prompts.isChecked)
         focus.isChecked = true
         assertEquals(View.VISIBLE, (prompts.parent.parent as View).visibility)
-        assertFalse(prompts.isChecked)
-        prompts.isChecked = true
+        assertTrue(prompts.isChecked)
         assertTrue(AirPlayPersistence.loadNavigationPromptAudioFocus(activity))
         focus.isChecked = false
         assertTrue(AirPlayPersistence.loadNavigationPromptAudioFocus(activity))

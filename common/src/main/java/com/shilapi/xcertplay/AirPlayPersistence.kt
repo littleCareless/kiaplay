@@ -287,10 +287,23 @@ object AirPlayPersistence {
             .apply()
     }
 
-    /** Enabled by the KiaPlay preset: prompts request duckable focus only while audio focus is on. */
-    fun loadNavigationPromptAudioFocus(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getBoolean(KEY_NAVIGATION_PROMPT_AUDIO_FOCUS, true)
+    /**
+     * Prompts request duckable focus only while audio focus is on. Unset, this defaults on for
+     * the Humax T3113C (the request carries the navigation label the volume knob selects its
+     * group by) and off elsewhere; an explicit user choice always wins.
+     */
+    fun loadNavigationPromptAudioFocus(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val stored = if (prefs.contains(KEY_NAVIGATION_PROMPT_AUDIO_FOCUS)) {
+            prefs.getBoolean(KEY_NAVIGATION_PROMPT_AUDIO_FOCUS, false)
+        } else {
+            null
+        }
+        return com.shilapi.xcertplay.media.navigationPromptAudioFocusDefault(
+            stored,
+            com.shilapi.xcertplay.hud.KiaVehiclePlatform.detected(),
+        )
+    }
 
     fun saveNavigationPromptAudioFocus(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
