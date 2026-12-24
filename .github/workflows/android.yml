@@ -56,3 +56,9 @@ jobs:
             samples/home/build/reports/lint-results-debug.html
             samples/maphost/build/reports/lint-results-debug.html
           if-no-files-found: ignore
+      - name: Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: kiaplay-debug-apk
+          path: mobile/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
